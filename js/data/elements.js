@@ -171,7 +171,7 @@ const ITEMS={
   chaos:   {name:'混沌',    t:6,c:'#e08aff',kind:'pulse',dmg:500,rate:.8,  range:175,dot:120,dotT:3,slow:.6,slowT:1.2,desc:'炎と氷が渦を巻く'},
   mugen:   {name:'無間地獄',    t:6,c:'#ff4a6a',kind:'trap',                   range:44, slow:.88,slowT:.3,dot:400,dotT:2.5,curse:1.6,knock:8,desc:'罠：抜け出せない地獄'},
   // 特別な効果を持つ元素。聖灰・浄めの霧・竜の宝玉は浄めたり宝が残ったりして★が上がり、錆は崩れて★が下がる
-  seihai:  {name:'聖灰',    t:5,c:'#f4e6c8',kind:'relic',range:0,heal:3,desc:'砦へ運ぶと灯が 3 もどる'},
+  seihai:  {name:'聖灰',    t:5,c:'#f4e6c8',kind:'relic',range:0,heal:2,desc:'砦へ運ぶと灯が 2 もどる'},
   kayaku:  {name:'火薬',    t:3,c:'#e8503a',kind:'trap', range:30,boom:150,splash:70, desc:'罠：踏まれると大きく爆ぜて、消える'},
   ekibyo:  {name:'疫病',    t:4,c:'#a0d040',kind:'pulse',dmg:8, rate:1, range:105,dot:36,dotT:4,plague:70, desc:'毒で倒れた影から、まわりへ毒がうつる'},
   barbwire:{name:'有刺鉄線',t:3,c:'#b8865a',kind:'trap', range:36,slow:.4,slowT:.3,dot:18,dotT:2,rust:1, desc:'罠：絡めて遅くし、刺し続け、鎧を朽ちさせる'},
