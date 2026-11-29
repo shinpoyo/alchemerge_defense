@@ -40,7 +40,7 @@ const TX={ // [日本語, English]。{0}{1}… に値が入る
   dChg:['蓄電','Charge'],dChgVal:['最大 {0} 発（敵がいない間に蓄え、連射）','Up to {0} shots (stored while idle, then burst)'],
   dRico:['跳弾','Ricochet'],dRicoVal:['最大 {0} 回（近い別の敵へ・威力 0.75 倍）','Up to {0} bounces (nearest other foe, ×0.75 dmg)'],
   dPlaceTower:['魔法陣に置く','Goes on a magic circle'],dPlaceTrap:['道の上の罠マスに置く（飛ぶ影には効かない）','Goes on a trap tile on the road (no effect on flyers)'],
-  dBuyYes:['一覧から呼び出せる','Can be summoned now'],dBuyNo:['一覧から呼ぶには：この戦いで作るか、工房レベル {0}','To summon: make it this battle, or Workshop Lv{0}'],
+  dBuyYes:['一覧から呼び出せる','Can be summoned now'],
   dBase:['基本元素。一覧から呼び出す','A base element. Summon it from the list'],dMoreWays:['ほかに、まだ知らない作り方が {0} 通り','{0} more way(s) not found yet'],
   dNoUse:['これ以上は錬成できない','Cannot be merged further'],dUnknown:['<b>まだ見つけていない錬成が {0} 個</b>','<b>{0} merge(s) not found yet</b>'],dAllKnown:['この元素を使う錬成は、すべて発見済み','All merges with this are found'],
   dKnownN:['（発見 {0} / {1}）','(found {0} / {1})'],lpTip:['この帯をタップで詳細','Tap here for details'],
