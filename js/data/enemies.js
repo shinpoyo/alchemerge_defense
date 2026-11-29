@@ -65,3 +65,26 @@ function wavePreview(w){ // 次の波の予告情報（特徴的な敵のバッ�
   if(cnt.runner)tags.push({t:TT('pvRun'),c:'#ffd84a'});
   return{total:q.length,tags};
 }
+// 影の図鑑：並び（ふつうの敵）と名前・二つ名・説明（2026-11-29。名前は絵から付けた。二つ名はこれまでの呼び名）
+const FOE_ORDER=['shade','wisp','mite','golem','runner','flyer','splitter','healer','armored','boss'];
+addLang({
+  fN_shade:['小鬼','Imp'],fT_shade:['影','Shade'],fD_shade:['夜にまぎれて灯をめざす、いちばん数の多い影','The most common shade, slipping through the night toward the light'],
+  fN_wisp:['火とかげ','Fire Lizard'],fT_wisp:['すばしこい影','Swift Shade'],fD_wisp:['足が速いが、体は弱い','Fast on its feet, but frail'],
+  fN_mite:['角虫','Hornbug'],fT_mite:['群れる影','Swarming Shade'],fD_mite:['小さく弱いが、群れになって押し寄せる','Small and weak, but comes in swarms'],
+  fN_golem:['溶岩ゴーレム','Magma Golem'],fT_golem:['硬い影','Hard Shade'],fD_golem:['体力が多く、足が遅い','Tough and slow'],
+  fN_runner:['駆け竜','Raptor'],fT_runner:['駆ける影','Runner'],fD_runner:['減速が効きにくい（効き目が 3 割になる）','Resists slow (only 30% as effective)'],
+  fN_flyer:['夜こうもり','Night Bat'],fT_flyer:['飛ぶ影','Flyer'],fD_flyer:['道を無視して、入口から灯へまっすぐ飛ぶ。罠にかからない','Ignores the road and flies straight to the light. Traps can’t catch it'],
+  fN_splitter:['スライム','Slime'],fT_splitter:['分かれる影','Splitter'],fD_splitter:['倒すと、小さい影 3 体に分かれる','Splits into 3 small shades when defeated'],
+  fN_healer:['妖精','Fairy'],fT_healer:['癒す影','Mender'],fD_healer:['まわりの影の傷を少しずつ治す。主・王と、癒す影どうしは治さない','Slowly heals the shades around it. Won’t heal lords, kings or other menders'],
+  fN_armored:['鬼火','Will-o’-wisp'],fT_armored:['鎧の影','Armored'],fD_armored:['ある系統の攻撃を 4 分の 1 にする。どの系統を防ぐかは波ごとに変わり、鎧の色と紋でわかる','Takes only a quarter from one family. Which family changes each wave; the armor’s color and crest tell you'],
+  fN_boss:['紅竜','Crimson Drake'],fT_boss:['夜の主','Night Lord'],fD_boss:['大きく、とても硬い。灯にたどり着くと居座って攻撃を続け、やがて去っていく','Huge and very tough. If it reaches the light it stays and keeps striking before it leaves'],
+  fKingD:['{0}の最後の波に現れる。灯にたどり着くと、くり返し重い一撃を加える。倒すまで去らない','Appears in the final wave of {0}. At the light it strikes hard again and again, and never leaves until defeated'],
+  cTabEl:['元素','Elements'],cTabFoe:['影','Shades'],foeTitle:['影','Shades'],kingsTitle:['夜の王','Night Kings'],
+  foeFound:['出会った影 {0} / {1}','Shades met {0} / {1}'],foeRule:['出会った影だけが載る。カードをタップで詳細','Only shades you have met appear. Tap a card for details'],
+  foeNotYet:['まだ出会っていない','Not met yet'],kingWon:['✦ 撃退した','✦ Defeated'],kingNotWon:['まだ倒していない','Not defeated yet'],
+  fHabit:['くせ','Traits'],fHp:['体力','HP'],fSpd:['足の速さ','Speed'],fArmSeen:['出会った鎧','Armor met'],fRec:['記録','Records'],
+  fKills:['倒した数','Defeated'],fKillsV:['{0} 体','{0}'],fKingKillsV:['{0} 回','{0} times'],fFirst:['はじめて出会った所','First met at'],fWon:['撃退','Defeated on'],
+  fBig:['大型','Large'],fFly:['飛ぶ','Flying'],
+  fLv0:['少ない','Low'],fLv1:['ふつう','Normal'],fLv2:['多い','High'],fLv3:['とても多い','Very high'],
+  fSp0:['遅い','Slow'],fSp1:['ふつう','Normal'],fSp2:['速い','Fast'],fSp3:['とても速い','Very fast'],
+});

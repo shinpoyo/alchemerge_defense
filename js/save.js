@@ -18,6 +18,12 @@ const stats={kills:0,bosses:0,kings:0,merges:0,plays:0,time:0,waves:0};
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'{}');if(d.stats&&typeof d.stats==='object')for(const k in stats)if(d.stats[k]>0)stats[k]=+d.stats[k]||0}catch(e){}
 const ach={}; // 実績：解除したものの id → 解除した時刻（秒）。これも保存に足すだけの項目
 try{const d=JSON.parse(localStorage.getItem(SAVE)||'{}');if(d.ach&&typeof d.ach==='object')for(const k in d.ach)if(d.ach[k]>0)ach[k]=+d.ach[k]}catch(e){}
+// 影の図鑑：出会った敵（種類 → はじめて出会ったステージ）、倒した数、出会った鎧の系統、夜の王を撃退した難易度（[通常,悪夢,深淵]）。
+// 夜の王はステージ専用の絵の名前（king_corridor など）で数える。2026-11-29 から 0 で数えはじめる
+const foes={seen:{},kills:{},arm:[],kw:{}};
+try{const f=JSON.parse(localStorage.getItem(SAVE)||'{}').foes;if(f&&typeof f==='object'){
+  for(const k of['seen','kills','kw'])if(f[k]&&typeof f[k]==='object'&&!Array.isArray(f[k]))foes[k]=f[k];
+  if(Array.isArray(f.arm))foes.arm=f.arm.filter(x=>typeof x==='string')}}catch(e){}
 let dmgOff=false; // ダメージの数字を出さない設定（設定メニューで切りかえ）
 try{dmgOff=!!JSON.parse(localStorage.getItem(SAVE)||'{}').dmgOff}catch(e){}
 let vibOff=false; // 振動させない設定（設定メニューで切りかえ）
@@ -33,7 +39,7 @@ function save(){
   try{
     localStorage.setItem(SAVE,JSON.stringify({
       disc:[...disc],madeR:[...madeR],prog,run:RUN,
-      stats:{...stats,time:Math.round(stats.time)},ach,daily,
+      stats:{...stats,time:Math.round(stats.time)},ach,daily,foes,
       muted,musicOff,sfxOff,seVol,bgmVol,
       lang:LANG,tut:TUT>=9?1:0,
       dmgOff,vibOff,sparkOff,
