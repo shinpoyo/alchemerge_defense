@@ -171,6 +171,7 @@ const ITEMS={
   chaos:   {name:'混沌',    t:6,c:'#e08aff',kind:'pulse',dmg:500,rate:.8,  range:175,dot:120,dotT:3,slow:.6,slowT:1.2,desc:'炎と氷が渦を巻く'},
   mugen:   {name:'無間地獄',    t:6,c:'#ff4a6a',kind:'trap',                   range:44, slow:.88,slowT:.3,dot:400,dotT:2.5,curse:1.6,knock:8,desc:'罠：抜け出せない地獄'},
   // 特別な効果を持つ元素。聖灰・浄めの霧・竜の宝玉は浄めたり宝が残ったりして★が上がり、錆は崩れて★が下がる
+  elixir:  {name:'エリクサー',t:6,c:'#ffd8f0',kind:'relic',range:0,heal:5,desc:'砦へ運ぶと灯が 5 もどる'}, // 賢者の石＋世界樹（2026-11-29）
   seihai:  {name:'聖灰',    t:5,c:'#f4e6c8',kind:'relic',range:0,heal:2,desc:'砦へ運ぶと灯が 2 もどる'},
   kayaku:  {name:'火薬',    t:3,c:'#e8503a',kind:'trap', range:30,boom:150,splash:70, desc:'罠：踏まれると大きく爆ぜて、消える'},
   ekibyo:  {name:'疫病',    t:4,c:'#a0d040',kind:'pulse',dmg:8, rate:1, range:105,dot:36,dotT:4,plague:70, desc:'毒で倒れた影から、まわりへ毒がうつる'},
@@ -375,7 +376,7 @@ const RECIPES=[
   ['vampire','holylight','hai'],['hai','flower','sekken'],['hai','rock','cement'],
   ['sekken','sekken','awa'],['cement','raincloud','concrete'],['awa','awa','shabondama'],
   // 浄めたり、宝が残ったりするもの（特別な効果。錬成でしか作れない）
-  ['shinso','tenkou','seihai'],['wraith','tenkou','kiyome'],['dragon','holysword','hougyoku'],
+  ['shinso','tenkou','seihai'],['stone','yggdrasil','elixir'],['wraith','tenkou','kiyome'],['dragon','holysword','hougyoku'],
   ['sabi','venom','fushoku'],['charcoal','flame','kayaku'],['sabi','thorn','barbwire'],['sabi','tomb','kosenjo'],['sabi','twilight','haikyo'],['miasma','bog','ekibyo'],['kiyome','holysword','seiiki'],
   // 誰でも知っている弱点・結末で崩れて、★が下がるもの（吸血鬼＋聖光＝灰 の仲間）
   ['iron','raincloud','sabi'],['iron','yuukyuu','sabi'],['iceage','sun','water'],['golem','raincloud','earth'],
