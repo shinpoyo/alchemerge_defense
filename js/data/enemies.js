@@ -73,7 +73,7 @@ addLang({
   fN_mite:['角虫','Hornbug'],fT_mite:['群れる影','Swarming Shade'],fD_mite:['小さく弱いが、群れになって押し寄せる','Small and weak, but comes in swarms'],
   fN_golem:['溶岩ゴーレム','Magma Golem'],fT_golem:['硬い影','Hard Shade'],fD_golem:['体力が多く、足が遅い','Tough and slow'],
   fN_runner:['駆け竜','Raptor'],fT_runner:['駆ける影','Runner'],fD_runner:['減速が効きにくい（効き目が 3 割になる）','Resists slow (only 30% as effective)'],
-  fN_flyer:['夜こうもり','Night Bat'],fT_flyer:['飛ぶ影','Flyer'],fD_flyer:['道を無視して、入口から灯へまっすぐ飛ぶ。罠にかからない','Ignores the road and flies straight to the light. Traps can’t catch it'],
+  fN_flyer:['こうもり','Bat'],fT_flyer:['飛ぶ影','Flyer'],fD_flyer:['道を無視して、入口から灯へまっすぐ飛ぶ。罠にかからない','Ignores the road and flies straight to the light. Traps can’t catch it'],
   fN_splitter:['スライム','Slime'],fT_splitter:['分かれる影','Splitter'],fD_splitter:['倒すと、小さい影 3 体に分かれる','Splits into 3 small shades when defeated'],
   fN_healer:['妖精','Fairy'],fT_healer:['癒す影','Mender'],fD_healer:['まわりの影の傷を少しずつ治す。主・王と、癒す影どうしは治さない','Slowly heals the shades around it. Won’t heal lords, kings or other menders'],
   fN_armored:['鬼火','Will-o’-wisp'],fT_armored:['鎧の影','Armored'],fD_armored:['ある系統の攻撃を 4 分の 1 にする。どの系統を防ぐかは波ごとに変わり、鎧の色と紋でわかる','Takes only a quarter from one family. Which family changes each wave; the armor’s color and crest tell you'],
