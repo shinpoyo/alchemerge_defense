@@ -27,6 +27,7 @@ function codexList(){
 // 図鑑から開いたときは、図鑑に出ている並び（しぼりこみ・並べ替えのあと）で見つけた元素だけを前後に送れる
 const codexOrder=()=>codexList().filter(d=>d.id&&disc.has(d.id)).map(d=>d.id);
 function detailStep(dir){
+  if(detailFrom==='foes'){const o=foeOrder(),i=o.indexOf(foeId),j=i+dir;if(i<0||j<0||j>=o.length)return;openFoe(o[j]);shownAt=0;return} // 影の図鑑から開いた詳細
   if(detailFrom!=='codex'||!detailId)return;
   const o=codexOrder(),i=o.indexOf(detailId),j=i+dir;
   if(i<0||j<0||j>=o.length)return;
@@ -103,7 +104,7 @@ function openDetail(id,from){
 $('#dBody').addEventListener('click',ev=>{const bb=ev.target.closest('[data-buy]');
   if(bb){const r=undoable(()=>spawnBase(bb.dataset.buy));if(r){bb.textContent=r==='lock'?TT('earlyLockShort'):TT(r==='full'?'benchFull':'noMana');bb.classList.add('poor')}else{const y=$('#dBody').scrollTop;openDetail(bb.dataset.buy);$('#dBody').scrollTop=y}return}
   const p=ev.target.closest('[data-el]');if(p){openDetail(p.dataset.el);return}const c=ev.target.closest('.rc.go');if(c)openDetail(c.dataset.id)}); // できる元素をタップすると、その詳細へ
-$('#dClose').onclick=()=>{sfx.ui();if(detailFrom==='codex')openCodex();else show(null);detailFrom=null};
+$('#dClose').onclick=()=>{sfx.ui();if(detailFrom==='codex'||detailFrom==='foes')openCodex();else show(null);detailFrom=null};
 $('#dPrev').onclick=()=>detailStep(-1);$('#dNext').onclick=()=>detailStep(1);
 addEventListener('keydown',e=>{if(!$('#detail').classList.contains('on'))return;if(e.code==='ArrowLeft')detailStep(-1);else if(e.code==='ArrowRight')detailStep(1)});
 {let sx=null,sy=0; // スマホでは左右にはらっても前後へ
@@ -117,7 +118,63 @@ function buyBtn(d){
   if(buyLock())return`<button class="cbuy" disabled>${TT('earlyLockShort')}</button>`;
   const cost=itemValue(d);return`<button class="cbuy${S.mana<cost?' poor':''}" data-buy="${d.id}">◆${cost} ${TT('cBuy')}</button>`;
 }
+/* ---------------- 影の図鑑（図鑑の「影」タブ） ----------------
+   出会った敵だけを載せる。まだ出会っていないふつうの敵は「？」で伏せる。夜の王は出会った王だけを並べ、伏せたカードも総数も出さない（ボスの数のネタバレを避ける） */
+let CX='el',foeId=null; // CX：図鑑のタブ（el 元素／foe 影）
+const kingKeys=()=>{const o=[];for(const i of ORDER){const k=STAGES[i].king;if(k)for(const q of typeof k==='string'?[k]:Object.values(k))if(!o.includes(q))o.push(q)}return o};
+const foeOrder=()=>FOE_ORDER.concat(kingKeys()).filter(k=>foes.seen[k]!==undefined);
+const isKing=k=>!ENEMY[k];
+const foeName=k=>isKing(k)?kingName(k):TT('fN_'+k),foeTitle=k=>isKing(k)?kingSub(k):TT('fT_'+k);
+const foeRim=k=>isKing(k)?SPR_DEF[k].rim:k==='armored'&&foes.arm.length?ELEM[foes.arm[0]].c:ENEMY[k].rim;
+const FOE_IMG={};
+function foeImg(k){ // 敵の絵（縁どり＋体＋光る所）。鎧の影は、はじめて出会った鎧の系統の色で
+  const fam=k==='armored'?foes.arm[0]:null,ck=k+(fam||'');if(FOE_IMG[ck])return FOE_IMG[ck];
+  const S0=SPR[k];if(!S0)return'';
+  const pd=6,c=document.createElement('canvas');c.width=S0.w+pd*2;c.height=S0.h+pd*2;const g=c.getContext('2d'),B=fam?sprFam(S0,fam):S0,R=sprTint(S0,foeRim(k));
+  for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3]])g.drawImage(R,pd+dx,pd+dy);
+  g.drawImage(B.body,pd,pd);g.globalCompositeOperation='lighter';g.drawImage(B.glow,pd,pd);
+  return FOE_IMG[ck]=c.toDataURL();
+}
+const lvOf=(v,a)=>v<a[0]?0:v<a[1]?1:v<a[2]?2:3;
+function openFoes(){
+  const n=FOE_ORDER.filter(k=>foes.seen[k]!==undefined).length;
+  $('#cnt').innerHTML=TT('foeFound',n,FOE_ORDER.length)+'<br><small>'+TT('foeRule')+'</small>';
+  let h=`<div class="tier">${TT('foeTitle')}</div>`;
+  for(const k of FOE_ORDER)h+=foes.seen[k]!==undefined
+    ?`<div class="card tap foe" data-foe="${k}" style="--c:${foeRim(k)}"><img class="fo" alt="" src="${foeImg(k)}"><b>${foeName(k)}</b><small>${foeTitle(k)}</small></div>`
+    :`<div class="card q"><div class="o">？</div><b>？？？</b><em>${TT('foeNotYet')}</em></div>`;
+  const ks=kingKeys().filter(k=>foes.seen[k]!==undefined);
+  if(ks.length){h+=`<div class="tier">${TT('kingsTitle')}</div>`;
+    for(const k of ks){const won=(foes.kw[k]||[]).some(Boolean);
+      h+=`<div class="card tap foe king" data-foe="${k}" style="--c:${foeRim(k)}"><img alt="" src="${foeImg(k)}"><div><b>${foeName(k)}</b><small>${foeTitle(k)}</small><span class="${won?'won':''}">${TT(won?'kingWon':'kingNotWon')}</span></div></div>`}}
+  const g=$('#grid'),keep=$('#codex').classList.contains('on')?g.scrollTop:0;
+  g.innerHTML=h;g.scrollTop=keep;show('codex');
+}
+function openFoe(k){
+  const c=foeRim(k),kg=isKing(k),d=ENEMY[k],num=v=>(+v).toLocaleString(),st=STAGES[foes.seen[k]];
+  const bar=v=>`<span class="bar"><u style="width:${Math.round(clamp(v,.06,1)*100)}%"></u></span>`;
+  const tags=kg?[foeTitle(k)]:[foeTitle(k)].concat(d.big?[TT('fBig')]:[],d.fly?[TT('fFly')]:[]);
+  let h=`<img class="ebig${kg?' king':''}" alt="" src="${foeImg(k)}" style="--c:${c}"><div class="dh" style="--c:${c}"><div><b>${foeName(k)}</b>${tags.map(t=>`<i>${t}</i>`).join('')}</div></div>`;
+  h+=`<div class="dd">${kg?TT('fKingD',st?sn(st):'？'):TT('fD_'+k)}</div>`;
+  if(!kg){const hl=lvOf(d.hp,[.6,1.3,3]),sl=lvOf(d.spd,[32,50,75]);
+    h+=`<div class="dsec">${TT('fHabit')}</div><div class="dst" style="--c:${c}"><span>${TT('fHp')}</span><b>${TT('fLv'+hl)}${bar(Math.min(d.hp,4)/4)}</b><span>${TT('fSpd')}</span><b>${TT('fSp'+sl)}${bar(d.spd/85)}</b></div>`}
+  if(k==='armored')h+=`<div class="dsec">${TT('fArmSeen')}</div><div class="fchips">${ARMOR_FAMS.map(f=>foes.arm.includes(f)?`<span class="fchip" style="--c:${ELEM[f].c}">${TT('f_'+f)}</span>`:'<span class="fchip no">？</span>').join('')}</div>`;
+  h+=`<div class="dsec">${TT('fRec')}</div><div class="dst">`;
+  if(kg){const w=foes.kw[k]||[];h+=`<span>${TT('fWon')}</span><b>${['normal','night','abyss'].map((x,i)=>TT(x)+(w[i]?' ✦':' ―')).join('　')}</b>`}
+  h+=`<span>${TT('fKills')}</span><b>${TT(kg?'fKingKillsV':'fKillsV',num(foes.kills[k]||0))}</b>`;
+  if(st)h+=`<span>${TT('fFirst')}</span><b>${sn(st)}</b>`;
+  h+='</div>';
+  $('#dBody').innerHTML=h;$('#dBody').scrollTop=0;$('#dClose').textContent=TT('close');$('#dPrev').textContent=TT('dPrev');$('#dNext').textContent=TT('dNext');
+  detailFrom='foes';foeId=k;detailId=null;
+  {const o=foeOrder(),i=o.indexOf(k);$('#dPrev').hidden=$('#dNext').hidden=false;$('#dPrev').disabled=i<=0;$('#dNext').disabled=i<0||i>=o.length-1}
+  show('detail');shownAt=performance.now();sfx.ui();
+}
+$('#ctEl').onclick=()=>{if(CX==='el')return;CX='el';sfx.ui();$('#grid').scrollTop=0;openCodex()};
+$('#ctFoe').onclick=()=>{if(CX==='foe')return;CX='foe';sfx.ui();$('#grid').scrollTop=0;openCodex()};
 function openCodex(){
+  $('#ctEl').classList.toggle('on',CX==='el');$('#ctFoe').classList.toggle('on',CX==='foe');
+  $('#cfb').hidden=$('#bShare3').hidden=CX==='foe';
+  if(CX==='foe')return openFoes();
   const all=Object.values(ITEMS);
   $('#cnt').innerHTML=TT('found',disc.size,all.length)+'<br><small>'+TT('codexRule')+'</small>';
   $('#cfb').textContent=TT('cFlt');$('#cfb').classList.toggle('on',fltOn(CFLT)||CFLT.rank.size>0||CFLT.sort!=='rank');
@@ -149,6 +206,7 @@ function miniMap(c,st){ // ステージの縮図
   const e=st.paths[0][st.paths[0].length-1];g.fillStyle='#fff3cf';g.beginPath();g.moveTo(e[0],e[1]-30);g.lineTo(e[0]+20,e[1]);g.lineTo(e[0],e[1]+30);g.lineTo(e[0]-20,e[1]);g.fill();
 }
 $('#grid').addEventListener('click',ev=>{
+  const f=ev.target.closest('.card.foe');if(f){openFoe(f.dataset.foe);return}
   const c=ev.target.closest('.card.tap');if(c)openDetail(c.dataset.id,'codex')});
 function openStages(){
   if(nightSel!==null){NIGHT=nightSel;nightSel=null} // 今日の挑戦から戻ったら、難易度の選択を挑戦の前に戻す
@@ -351,7 +409,7 @@ function applyLang(){ // 画面の文言を、いまの言語に入れかえる
   document.documentElement.lang=LANG;document.title=TT('docTitle');$('#stage').classList.toggle('en',!ja);
   $('#t1').innerHTML=spanify(ja?'アルケマージ\nディフェンス':'ALCHEMERGE\nDEFENSE');
   set('#how','how',TOTAL);set('#bStart','start');set('#bLang','langBtn');set('#bHelp0','helpBtn');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
-  set('#hCodex','codexTitle');set('#bClose','close');set('#bShare3','shareCodex');set('#bShare1','shareResult');set('#bShare2','shareResult');
+  set('#hCodex','codexTitle');set('#ctEl','cTabEl');set('#ctFoe','cTabFoe');set('#bClose','close');set('#bShare3','shareCodex');set('#bShare1','shareResult');set('#bShare2','shareResult');
   set('#hOver','fallen');set('#bRetry','retry');set('#bStages1','toStages');set('#bAgain','toStages');set('#bEndless','endless');
   orbCache=new Map();bgCanvas=null;
 }
