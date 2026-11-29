@@ -133,7 +133,7 @@ function tutBuy(T){ // 一覧の元素をつまんで、空いた作業台へ運
   tutFinger(shopBtnX(i)+SHOP.bw/2,SHOP.y+SHOP.h/2,f.x,f.y,T);
 }
 function drawTut(T){
-  const bench=slots.filter(s=>s.bench&&s.item&&s.item.hide<=0),by=LY.benchY(1),pu=.5+.5*Math.sin(T*6);
+  const bench=slots.filter(s=>s.bench&&s.item&&s.item.hide<=0),by=TABS[0].y+TABS[0].h/2,pu=.5+.5*Math.sin(T*6);
   if(S.tut===0){ // 重ねる
     let A=null,B=null;for(const a of bench){B=bench.find(b=>b!==a&&!tryCombine(a.item,b.item).fail);if(B){A=a;break}}
     if(!A){if(S.mana>=BASE_COST){tutBuy(T);tutBubble(W/2,by,TT('tut3'))}return}
@@ -146,7 +146,7 @@ function drawTut(T){
   }else if(S.tut===2&&!S.active){ // 波を呼ぶ
     const b=btn('wave');tutArrow(b.x+b.w/2,b.y-4,T);tutBubble(W/2,by,TT('tut2'));
   }else if(S.tut===3&&S.mana>=BASE_COST){ // 一覧から呼び出す
-    tutBuy(T);tutBubble(W/2,TABS[0].y-22,TT('tut3'));
+    tutBuy(T);tutBubble(W/2,by,TT('tut3'));
   }
 }
 function drawHud(dt){

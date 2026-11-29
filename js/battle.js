@@ -6,7 +6,7 @@ function startWave(){
   if(S.active||S.over||(S.cleared&&!S.endless))return;
   saveRun();
   if(S.wave===0&&FX)stats.plays++; // 最初の波を呼んだときに 1 回と数える（途中保存からの再開は数えない）
-  S.wave++;S.active=true;S.wt=0;S.started=true;
+  S.wave++;S.active=true;S.wt=0;S.started=true;S.wGain=0;S.wKill=0; // 帯の「波の進み」用
   if(S.tut<3)S.tut=3;if(S.wave>=3&&S.tut<9)tutDone();
   S.queue=buildWave(S.wave);
   {const st=STAGES[STAGE];if(S.wave===1&&st.aff&&FX)fx.push({ty:'text',x:W/2,y:130,txt:affText(st),color:st.aff.c||'#6ab8ff',size:13,t:0,dur:5})} // 属性の地：最初の波で弱点を知らせる
@@ -222,7 +222,7 @@ function kill(e){
   const gm=e.reward>0?goldAt(e.x,e.y):1;if(gm>1&&FX)floatText(e.x,e.y-e.r-14,'◆×'+gm,'#ffd24a',FS.f1);
   if(HIT&&!e.dead){const sd=ITEMS[HIT.it.id];if(sd&&sd.soul&&(HIT.it.souls||0)*sd.soul<sd.soulMax){HIT.it.souls=(HIT.it.souls||0)+1; // 魂集め：倒した塔へ魂が飛んでいく
     if(FX)P(e.x,e.y,(HIT.x-e.x)/.5,(HIT.y-e.y)/.5,.5,3.2,sd.c,{drag:0})}}
-  e.dead=true;S.manaFrac=(S.manaFrac||0)+e.reward*gm*moonGold()*modMul('killMana',e);const gain=Math.floor(S.manaFrac+1e-9);S.manaFrac-=gain;S.mana+=gain;
+  e.dead=true;S.manaFrac=(S.manaFrac||0)+e.reward*gm*moonGold()*modMul('killMana',e);const gain=Math.floor(S.manaFrac+1e-9);S.manaFrac-=gain;S.mana+=gain;S.wGain=(S.wGain||0)+gain;S.wKill=(S.wKill||0)+1;
   if(e.final&&!S.enemies.some(o=>o.final&&!o.dead)){S.queue=[]; // 夜の王（2 体なら 2 体とも）を倒すと、残りの敵は消えて、その波は終わり（最後の波ならクリア）
     for(const o of S.enemies)if(!o.dead){o.dead=true;if(FX){smoke(o.x,o.y,'#1a1230',6,o.r,9,.7,.7);burst(o.x,o.y,o.def.rim,8,90)}}}
   if(!FX)return;

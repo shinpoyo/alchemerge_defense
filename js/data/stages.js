@@ -157,7 +157,7 @@ function loadStage(i){
     slots[a].mod='link';slots[b].mod='link';slots[a].linkTo=slots[b];slots[b].linkTo=slots[a];
   }
   for(const[x,y]of st.traps)slots.push({x,y,path:true,item:null});
-  for(let r=0;r<2;r++)for(let k=0;k<6;k++)slots.push({x:45+k*72,y:LY.benchY(r),bench:true,row:r,item:null});
+  for(let k=0;k<BENCH_N;k++)slots.push({x:45+k*72,y:LY.benchY(0),bench:true,row:0,item:null}); // 作業台は1列6マス（2026-11-29、12マスから減らした）
   bgCanvas=null;
 }
 function pathPoint(P,d){
