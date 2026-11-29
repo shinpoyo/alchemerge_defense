@@ -92,8 +92,8 @@ const ITEMS={
   icicle:  {name:'氷柱',    t:3,c:'#c8f0ff',kind:'pierce',dmg:28,rate:.9,  range:145,slow:.3,slowT:1.2,         desc:'一直線に貫いて凍えさせる'},
   eel:     {name:'雷魚',    t:3,c:'#7af0d8',kind:'chain',dmg:15, rate:1.2, range:115,chain:3,slow:.25,slowT:1, desc:'しびれさせて遅くする'},
   lantern: {name:'灯籠',    t:3,c:'#ffd08a',kind:'support',                range:140,buffD:.15,buffR:.10,       desc:'灯りでまわりの塔を強める'},
-  sekken:  {name:'石鹸',    t:3,c:'#98e4f8',kind:'trap',                   range:36, slow:.5,slowT:.3,          stun:.6,stunP:.35,stunCd:2,desc:'罠：踏むと滑って遅くなり、ときに転ぶ'},
-  cement:  {name:'セメント',t:3,c:'#a4acb4',kind:'trap',                   range:36, slow:.5,slowT:.3,          stop:.8,desc:'罠：踏むと固まって遅くなり、少し止まる'},
+  sekken:  {name:'石鹸',    t:3,c:'#98e4f8',kind:'trap',                   range:36, slow:.6,slowT:.3,          stun:.6,stunP:.5,stunCd:2,desc:'罠：踏むと滑って遅くなり、ときに転ぶ'},
+  cement:  {name:'セメント',t:3,c:'#a4acb4',kind:'trap',                   range:36, slow:.7,slowT:.3,          stop:1.2,bossStop:.5,desc:'罠：踏むと固まって止まる。主や王も短く止まる'},
   // ★4
   tank:    {name:'戦車',    t:4,c:'#a8b070',kind:'bolt', dmg:130,rate:.8,  range:150,splash:50,                 desc:'砲撃で吹き飛ばす'},
   wraith:  {name:'怨霊',    t:4,c:'#a890ff',kind:'bolt', dmg:40, rate:1.3, range:140,curse:1.5,   desc:'呪いと祟りでむしばむ'}, // 名前に合わない効き目を外した（2026-11-29）
@@ -237,7 +237,7 @@ const ITEMS={
   boukyaku:{name:'忘却',    t:2,c:'#a8a0d8',kind:'chain',dmg:8,  rate:1,   range:120,chain:3,rew:.5,           desc:'当てた敵が少し前の場所へ戻る。敵から敵へ跳ねる'},
   tokei:   {name:'時計',    t:2,c:'#e0f0ff',kind:'bolt', dmg:9,  rate:2,   range:120,                          desc:'チクタクと時を刻むように、休まず撃つ'},
   setsuna: {name:'刹那',    t:2,c:'#f0f6ff',kind:'bolt', dmg:3,  rate:5,   range:125,                          desc:'ほんの一瞬。とても速い連射'},
-  sunadokei:{name:'砂時計', t:3,c:'#e8d0a0',kind:'trap',                   range:36, slow:.75,slowT:.3,         rew:.8,desc:'罠：踏んだ敵の時をほとんど止め、少し巻き戻す'},
+  sunadokei:{name:'砂時計', t:3,c:'#e8d0a0',kind:'trap',                   range:36, slow:.75,slowT:.3,         rew:.4,desc:'罠：踏んだ敵の時をほとんど止め、少し巻き戻す'},
   kohaku:  {name:'琥珀',    t:3,c:'#ffb040',kind:'bolt', dmg:40, rate:.7,  range:120,stop:.9,stopP:.3,         desc:'当てた敵を閉じ込めて止める'},
   chisou:  {name:'地層',    t:3,c:'#c89a70',kind:'pulse',dmg:50, rate:.6,  range:75, knock:14,                 desc:'重い一撃で押し戻す'},
   shinshoku:{name:'侵食',   t:3,c:'#9ab8c8',kind:'pulse',dmg:12, rate:1,   range:110,desc:'周りの敵を削り、ひびを入れる'},

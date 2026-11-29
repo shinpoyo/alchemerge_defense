@@ -160,7 +160,8 @@ function applyHit(e,d,m,color,sl){
   }
   if(d.stop){
     if(isBoss){
-      if(d.kind!=='trap'&&(!d.stopP||Math.random()<d.stopP)){
+      if(d.bossStop&&!(e.stopT>0)&&!(e.stopRes>0)){e.stopT=d.stop*d.bossStop;e.stopRes=e.stopT+TRAP_STOP_RES;tag(e,'stStop',color)} // セメント：主・王も短く固まる
+      else if(d.kind!=='trap'&&(!d.stopP||Math.random()<d.stopP)){
         if(STOP_BOSS>=e.slow||e.slowT<=0){if(e.slowT<=0)tag(e,'stSlow','#8fe6ff');e.slow=STOP_BOSS;e.slowT=Math.max(e.slowT||0,d.stop*dmDur)}
       }
     }else if(!(e.stopT>0)&&!(e.stopRes>0)&&!(e.hazT>0)){
@@ -194,7 +195,7 @@ function applyHit(e,d,m,color,sl){
   if(d.drain&&d.drain>=(e.drainT>0?e.drain:0)-1e-6){if(!(e.drainT>0))tag(e,'stCurse','#d98aff');e.drain=d.drain;e.drainT=DRAIN_T*dmDur;e.drainSrc=d.id;e.drainIt=HIT?HIT.it:(sl&&sl.item||null)} // 呪い：命を削る
   const isTr=d.kind==='trap'&&!!sl,tk=isTr?trapK(e):null; // 罠：出たあとも遅さが残り、速い敵・重い敵によく効く
   if(isTr&&tk.dot!==1)m*=tk.dot;
-  const slw=((d.stun||0)>=1||(d.stop||0)>=1)&&d.kind==='trap'&&isBoss?d.slow*.5:d.slow,sT=(isTr?TRAP_LINGER*tk.lin:d.slowT)*dmDur;
+  const slw=((d.stun||0)>=1||(d.stop||0)>=1)&&d.kind==='trap'&&!d.bossStop&&isBoss?d.slow*.5:d.slow,sT=(isTr?TRAP_LINGER*tk.lin:d.slowT)*dmDur;
   if(slw&&(slw>=e.slow||e.slowT<=0)){if(e.slowT<=0)tag(e,'stSlow','#8fe6ff');e.slowNR=isTr;e.slow=slw;e.slowT=e.slow===slw?Math.max(e.slowT||0,sT):sT}
   if(d.dot&&(d.dot*m>=e.dot||e.dotT<=0)){const pz=POISON.has(d.id);if(e.dotT<=0)tag(e,pz?'stPoison':'stBurn',pz?'#a8f06a':'#ffa060');e.dot=d.dot*m;e.dotT=d.dotT*dmDur;e.dotC=color;e.dotK=pz?1:0;e.dotF=d.fam;e.dotSrc=d.id;e.dotIt=HIT?HIT.it:(sl&&sl.item||null)}
   if(d.plague&&e.dotT>0&&e.dotK){if(!e.plague)tag(e,'stPlague','#c8f070');e.plague=d.plague} // 疫病：この影が毒のまま倒れると、まわりへうつる
