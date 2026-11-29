@@ -87,7 +87,7 @@ function bossPhase(e){
 /* 属性シナジー：ある系統の直撃で影に状態をかけ、その状態の影は別の系統から SYN_MUL 倍の傷を受ける。ボスは持続が半分。状態は戦闘中のみ（セーブには入れない）
    from：おもにかける系統（目安）　by：かける元素　to：よく効く系統　k：影の残り秒数　st：状態名　c：色。組は 2 系統の元素で自分にかからないように選ぶ（MULTI を見る） */
 const SYN_MUL=1.5,SYN_T=2.5;
-const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','raincloud','geyser','tsunami','storm','typhoon','poseidon','swamp','pond','mud','bottomless']}, // 濡れ：雷と氷の両方がよく効く
+const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','raincloud','geyser','tsunami','storm','typhoon','poseidon','swamp','pond','mud','bottomless','awa','shabondama']}, // 濡れ：雷と氷の両方がよく効く
   {to:['earth'],k:'britT',st:'stBrit',c:'#e8f6ff',by:['blizzard','frost','iceage','absolutezero','sabi','fuka','shinshoku','iseki','sekka','permafrost']}, // ひび割れ：土で砕ける
   {to:['water'],k:'dryT',st:'stDry',c:'#f0d08a',by:['gust','tornado','sandstorm','fujin','kanbatsu','kouya']}, // 乾き：乾いた土や砂は水で崩れる
   {to:['flame'],k:'tinderT',st:'stTinder',c:'#ff9a4a',by:['leaves','kinosei','spore','swamp','bog']}, // 火種：木の葉・胞子・沼のガスなど燃えるものをまとわせる
@@ -160,7 +160,7 @@ function applyHit(e,d,m,color,sl){
   }
   if(d.stop){
     if(isBoss){
-      if(d.bossStop&&!(e.stopT>0)&&!(e.stopRes>0)){e.stopT=d.stop*d.bossStop;e.stopRes=e.stopT+TRAP_STOP_RES;tag(e,'stStop',color)} // セメント：主・王も短く固まる
+      if(d.bossStop&&!(e.stopT>0)&&!(e.stopRes>0)&&(!d.stopP||Math.random()<d.stopP)){e.stopT=d.stop*d.bossStop;e.stopRes=e.stopT+TRAP_STOP_RES;tag(e,'stStop',color)} // セメント：主・王も短く固まる
       else if(d.kind!=='trap'&&(!d.stopP||Math.random()<d.stopP)){
         if(STOP_BOSS>=e.slow||e.slowT<=0){if(e.slowT<=0)tag(e,'stSlow','#8fe6ff');e.slow=STOP_BOSS;e.slowT=Math.max(e.slowT||0,d.stop*dmDur)}
       }

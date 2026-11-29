@@ -132,8 +132,8 @@ const ITEMS={
   mirror:  {name:'鏡',      t:4,c:'#e8f0ff',kind:'mirror',     rate:1,   range:150,                           desc:'隣の塔の力を映して放つ'},
   desert:  {name:'砂漠',    t:4,c:'#e2c078',kind:'trap',                   range:40, slow:.55,slowT:.3,dot:50,dotT:2.5,desc:'罠：熱砂で足を奪い、焼く'}, // 名前から塔より罠が合うので罠にした（2026-11-29）
   kagerou: {name:'陽炎',    t:4,c:'#ffd9a0',kind:'trap',                   range:90, slow:.45,slowT:.3,stun:1,stunP:.5,stunCd:2,desc:'罠：ゆらめく熱気で遅くし、ときに足を止める'},
-  awa:     {name:'泡',      t:4,c:'#c0f0ff',kind:'pulse',dmg:30, rate:1,   range:120,slow:.4,slowT:1.2,         desc:'まわりを泡で包みこむ'},
-  concrete:{name:'コンクリート',t:4,c:'#9aa4b2',kind:'bolt',dmg:120,rate:.55,range:120,splash:45,knock:10,      desc:'固まった塊で押しつぶす'},
+  awa:     {name:'泡',      t:4,c:'#c0f0ff',kind:'pulse',dmg:70, rate:1,   range:120,slow:.5,slowT:1.2,rust:1,  desc:'まわりを泡で包み、濡らして鎧を洗い流す'}, // 石鹸からしか作れないので強めた（2026-11-29）
+  concrete:{name:'コンクリート',t:4,c:'#9aa4b2',kind:'bolt',dmg:440,rate:.55,range:120,splash:45,knock:10,stop:.8,stopP:.35,bossStop:.5,desc:'固まった塊で押しつぶし、ときに固めて止める。主や王も短く止まる'}, // セメントからしか作れないので強めた（2026-11-29）
   // ★5
   fortress:{name:'要塞',    t:5,c:'#c8a870',kind:'bolt', dmg:400,rate:1.1, range:185,splash:75,                 desc:'砲台が一斉に火を噴く'},
   thunderlord:{name:'雷神', t:5,c:'#fff08a',kind:'chain',dmg:250,rate:1.3, range:180,chain:12,                 desc:'12体を雷で撃つ'},
@@ -160,7 +160,7 @@ const ITEMS={
   moonlamp:{name:'月灯',    t:5,c:'#d8e4ff',kind:'support',                range:160,buffD:.40,buffR:.25,       desc:'月の光でまわりの塔を大きく強める'},
   kaleidoscope:{name:'万華鏡',t:5,c:'#ffb0e8',kind:'beam',dmg:260,rate:1.2,range:190,splash:38,kaleido:1,       desc:'撃つたび属性が変わる虹の光'},
   mirage:  {name:'蜃気楼',  t:5,c:'#a8d8e8',kind:'trap',                   range:90, slow:.4,slowT:.3,warp:120,warpP:.5,warpCd:3,desc:'罠：熱気で遅くし、幻に惑わせて後戻りさせる'}, // 陽炎（★4）の広さと減速を受け継ぎ、後戻りを強めた
-  shabondama:{name:'泡の檻',t:5,c:'#a8f0ff',kind:'trap',               range:60, slow:.6,slowT:.3,stun:1.5,stunP:.4,stunCd:3,desc:'罠：包んだ敵を止める'}, // 材料の泡（★4）や陽炎（★4）より弱かったので強めた
+  shabondama:{name:'泡の檻',t:5,c:'#a8f0ff',kind:'trap',               range:60, slow:.6,slowT:.3,stun:1.5,stunP:.4,stunCd:3,stop:1.5,bossStop:.5,desc:'罠：包んで濡らし、止める。主や王も短く止まる'}, // 材料の泡（★4）や陽炎（★4）より弱かったので強めた
   // ★6
   myth:    {name:'神話',    t:6,c:'#ffe0a0',kind:'bolt', dmg:900,rate:1.4, range:220,splash:90,dot:80,dotT:3,   desc:'神々の一撃'},
   eternity:{name:'永劫',    t:6,c:'#d8b0ff',kind:'chain',dmg:600,rate:1.4, range:210,chain:16,desc:'終わらない雷'}, // 名前に合わない効き目を外した（2026-11-29）

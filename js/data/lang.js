@@ -219,7 +219,7 @@ const EN={ // 英語の名前と説明
   mirror:['Mirror','Copies a nearby tower’s attack'],mirage:['Mirage','Trap: slows foes and warps them back along the road'],kaleidoscope:['Kaleidoscope','Rainbow beam changes element each shot'],
   desert:['Desert','Trap: hot sand trips and burns foes'],kagerou:['Heat Haze','Trap: slows and briefly stops foes'],
   hai:['Ash','Burned-out remains'],sekken:['Soap','Trap: foes slip, slow down and sometimes fall'],cement:['Cement','Trap: hardens and stops foes, even bosses briefly'],
-  awa:['Foam','Wraps nearby foes in foam'],concrete:['Concrete','Crushes foes with a solid block'],shabondama:['Bubble Cage','Trap: traps foes in bubbles to stop them'],
+  awa:['Foam','Wraps foes in bubbles, soaking them and washing off armor'],concrete:['Concrete','Crushes with hardened blocks and sometimes sets foes in place, even bosses'],shabondama:['Bubble Cage','Trap: wraps and soaks foes and stops them, even bosses briefly'],
   time:['Time','Sends nearby foes back to where they were a moment ago'],shio:['Tide','Its ebb and flow slows nearby foes'],fossil:['Fossil','Hurls hard fossils'],
   fuka:['Weathering','Cracks nearby foes'],nenrin:['Tree Rings','Raises the damage of nearby towers'],hidokei:['Sundial','Its shadow hand burns and slows foes'],boukyaku:['Oblivion','Bounces between foes, sending each one back a little'],
   tokei:['Clock','Shoots without rest, tick-tock like a clock'],setsuna:['Instant','A blink of time: very rapid fire'],yuukyuu:['Eternity of Ages','Endless flow of time: rewinds nearby foes far'],nendo:['Clay','Trap: grabs the feet of foes and slows them greatly'],sunadokei:['Hourglass','Trap: time nearly stops and rewinds a little'],kohaku:['Amber','Seals a foe and stops it'],
