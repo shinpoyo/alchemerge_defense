@@ -392,30 +392,13 @@ function render(dt){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   // 画面下の操作部
   drawHud(dt);
-  const bossBar=drawBossBar(dt),iy=bossBar?21+(bossBar-1)*BOSS_BAR_GAP:0; // 主の体力の帯が出ている間は、説明の帯を少し下げる
+  drawBossBar(dt);
   drawShop(dt);
   for(const b of buttons)drawBtn(b,dt);
-  // 説明の帯（選んでいる・運んでいる元素）
+  // 作業台の下の帯：選んでいる・運んでいる元素の早見／次の波／波の進み など（band.js）
   const inf=held?held.item:sel&&sel.item;
-  INFO_R=inf&&!held?{x:40,y:50+iy,w:W-80,h:44,id:inf.id}:null; // 説明の帯（と下の一言）を押すと詳細を開く
-  if(inf){const d=ITEMS[inf.id];ctx.fillStyle='#07060dd0';rr(ctx,40,50+iy,W-80,26,13);ctx.fill();ctx.strokeStyle=rgba(d.c,.5);ctx.lineWidth=1;ctx.stroke();
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT(FS.f2);ctx.fillStyle=d.c;ctx.fillText(`${nm(d)} ${'★'.repeat(d.t)} ― ${ds(d)}`,W/2,63.5+iy,W-92);ctx.font=FONT(FS.f1);
-    const hasStat=inf.dmg>0,ms=rs&&rs.field&&rs.mod;
-    ctx.fillStyle=hasStat?'#ffe9a0':ms?MOD_COL[rs.mod]:'#8d86a3';
-    ctx.fillText(hasStat?(TT('towerStat',fmtD(inf.dmg),inf.kills||0)+(ms?' · '+TT('modD_'+rs.mod):'　('+TT('lpTip')+')')):(ms?TT('modD_'+rs.mod):TT('lpTip')),W/2,84+iy,W-24)}
-  else if(!S.active&&!S.over&&!(S.cleared&&!S.endless)){ // 次の波の敵予告（波の待機中）
-    const nw=S.wave+1;
-    if(S._pvW!==nw||S._pvS!==STAGE||S._pvL!==LANG){S._pv=wavePreview(nw);S._pvW=nw;S._pvS=STAGE;S._pvL=LANG}
-    const pv=S._pv,py=52,ph=24;
-    ctx.save();ctx.font=FONT(FS.f1,800);ctx.textBaseline='middle';
-    const items=[{t:`${TT('pvNext')} ${nw} (${TT('pvFoes',pv.total)})`,c:'#cfc8e6'}].concat(pv.tags);
-    const gap=8,ws=items.map(o=>ctx.measureText(o.t).width);
-    const tot=ws.reduce((a,b)=>a+b,0)+gap*(items.length-1)+24,bw=Math.min(W-24,tot),bx=(W-bw)/2;
-    ctx.fillStyle='#07060dc8';rr(ctx,bx,py,bw,ph,12);ctx.fill();ctx.strokeStyle=rgba('#8b5cf6',.45);ctx.lineWidth=1;ctx.stroke();
-    let cx0=bx+12;ctx.textAlign='left';
-    items.forEach((o,i)=>{if(cx0+ws[i]>bx+bw-8)return;ctx.fillStyle=o.c;ctx.fillText(o.t,cx0,py+ph/2+.5);cx0+=ws[i]+gap});
-    ctx.restore();
-  }
+  INFO_R=inf&&!held?{x:BAND.x,y:BAND.y,w:BAND.w,h:BAND.h,id:inf.id}:null; // 帯を押すと詳細を開く
+  drawBand(T,inf,rs);
   // 早呼びチップ（敵が出切ったあと、次の波を前倒しで呼んでボーナス魔力）
   EARLY_R=null;
   if(canEarlyCall()){

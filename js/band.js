@@ -1,0 +1,122 @@
+'use strict';
+// 作業台の下の帯（2026-11-29。作業台を1列6マスにして空いた段）。場面で出し分ける：
+//  元素を選んでいる・運んでいる間 → 早見（名前・説明・威力・射程）
+//  戦う前 → 次の波に来る影　／　戦闘中 → 波の進み（残り・灯に近い影・この波の魔力）
+//  右端のボタンで「月の恵み」「重ねられる組み合わせ」に切りかえ（もう一度押すと戻る）
+// （index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
+const BAND={x:5,y:0,w:W-10,h:64};
+let BAND_HIT=[]; // 帯の中で押せる所 {x,y,w,h,act}
+addLang({
+  bandDmg:['威力','Power'],bandRange:['射程','Range'],bandNear:['灯に近い影 {0}','{0} near the light'],bandGain:['この波','This wave'],
+  bandMoon:['月の恵み','Moon gifts'],bandHint:['重ねられる','Can merge'],bandNoHint:['いま重ねられる組み合わせはない','Nothing to merge right now'],
+  bandBtnMoon:['月','Moon'],bandBtnHint:['錬成','Mix'],bandKill:['倒した {0}','{0} defeated'],
+});
+function bandPanel(edge){
+  const g=ctx.createLinearGradient(0,BAND.y,0,BAND.y+BAND.h);g.addColorStop(0,'#141030');g.addColorStop(1,'#08061a');
+  ctx.fillStyle=g;rr(ctx,BAND.x,BAND.y,BAND.w,BAND.h,12);ctx.fill();ctx.strokeStyle=edge||'#2c2650';ctx.lineWidth=1.2;ctx.stroke();
+}
+function bandText(t,x,y,sz,col,al,mw,wt){ctx.font=FONT(sz,wt||800);ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y,mw)}
+function bandOrb(id,x,y,sz){const s=sz*1.45;ctx.drawImage(orb(id),x-s/2,y-s/2,s,s)} // 元素の玉（絵の余白ぶん大きめに描く）
+function bandFoe(type,x,y,box,w){ // 影の絵を box の中に収めて描く
+  let key=type;
+  if(type==='boss'&&isKingWave(w)){const k=STAGES[STAGE].king;key=typeof k==='string'?k:k?Object.values(k)[0]:'boss';if(!SPR[key])key='boss'}
+  const S0=SPR[key];
+  const gl=ctx.createRadialGradient(x,y,0,x,y,box*.6);gl.addColorStop(0,'rgba(170,140,255,.28)');gl.addColorStop(1,'rgba(170,140,255,0)');ctx.fillStyle=gl;ctx.fillRect(x-box,y-box,box*2,box*2);
+  if(!S0){ctx.fillStyle='#3a2a6a';ctx.beginPath();ctx.arc(x,y,box*.3,0,TAU);ctx.fill();return}
+  const L=type==='armored'?sprFam(S0,armorFam(w)):S0,sc=box/Math.max(S0.w,S0.h),dw=S0.w*sc,dh=S0.h*sc;
+  ctx.drawImage(L.body,x-dw/2,y-dh/2,dw,dh);ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(L.glow,x-dw/2,y-dh/2,dw,dh);ctx.restore();
+}
+function bandPairs(){ // 盤面・作業台の元素どうしで、いま重ねられる組み合わせ（作業台どうしを先に、★の高い順）
+  const oc=slots.filter(s=>s.item&&s.item.hide<=0&&!s.item.held),out=[],seen=new Set();
+  for(let i=0;i<oc.length;i++)for(let j=i+1;j<oc.length;j++){
+    const a=oc[i],b=oc[j],r=tryCombine(a.item,b.item);if(r.fail)continue;
+    const k=[a.item.id,b.item.id].sort().join('+');if(seen.has(k))continue;seen.add(k);
+    out.push({a,b,res:r.id,sc:(a.bench&&b.bench?100:a.bench||b.bench?50:0)+ITEMS[r.id].t});
+  }
+  return out.sort((x,y)=>y.sc-x.sc);
+}
+function drawBand(T,inf,rs){
+  BAND_HIT=[];const{x:bx,y:by,w:bw,h:bh}=BAND,cy=by+bh/2;
+  if(S.over||(S.cleared&&!S.endless)){bandPanel();return}
+  if(inf){ // ① 早見
+    const d=ITEMS[inf.id];bandPanel(rgba(d.c,.55));
+    const oz=Math.min(40,bh*.56);bandOrb(inf.id,bx+12+oz/2,cy,oz);
+    const tx=bx+16+oz,hasNum=d.dmg>0,cw=hasNum?76:0,mw=bw-(tx-bx)-cw-10;
+    bandText(`${nm(d)} ${'★'.repeat(d.t)}`,tx,by+bh*.24,FS.f2,d.c,'left',mw);
+    bandText(ds(d),tx,cy+1,FS.f1*.95,'#d9d2ee','left',mw,600);
+    const hasStat=inf.dmg>0,ms=rs&&rs.field&&rs.mod;
+    bandText(hasStat?TT('towerStat',fmtD(inf.dmg),inf.kills||0)+(ms?' · '+TT('modD_'+rs.mod):''):ms?TT('modD_'+rs.mod):TT('lpTip'),tx,by+bh*.78,FS.f1*.85,hasStat?'#ffe9a0':ms?MOD_COL[rs.mod]:'#8d86a3','left',mw);
+    if(hasNum){const cx=bx+bw-cw-4,ch=(bh-16)/2;
+      [[TT('bandDmg'),fmtD(d.dmg)],[TT('bandRange'),d.range?Math.round(d.range)+'':'-']].forEach(([k,v],i)=>{const y=by+6+i*(ch+4);
+        ctx.fillStyle='#0b0918';rr(ctx,cx,y,cw,ch,8);ctx.fill();ctx.strokeStyle='#2c2650';ctx.lineWidth=1;ctx.stroke();
+        bandText(k,cx+7,y+ch/2,FS.f1*.78,'#8d86a3','left',30,700);bandText(v,cx+cw-7,y+ch/2,FS.f2,'#fff3cf','right',40)})}
+    return;
+  }
+  // 右端の切りかえボタン（月の恵みは取った札があるときだけ）
+  const hasMoon=moonGot().length>0,btns=[['hint',TT('bandBtnHint')]].concat(hasMoon?[['moon',TT('bandBtnMoon')]]:[]),btW=40,rx=bx+bw-btW-6;
+  bandPanel(S.bandTab==='moon'?'#6a5a30':S.bandTab==='hint'?'#8a7440':null);
+  const bH=(bh-12-(btns.length-1)*4)/btns.length;
+  btns.forEach(([k,lab],i)=>{const y=by+6+i*(bH+4),on=S.bandTab===k;
+    ctx.fillStyle=on?'#3a2a10':'#0e0c1c';rr(ctx,rx,y,btW,bH,8);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#3a3160';ctx.lineWidth=1.2;ctx.stroke();
+    bandText(lab,rx+btW/2,y+bH/2+.5,FS.f1*.85,on?'#ffe9a0':'#b9b1d0','center',btW-6);
+    BAND_HIT.push({x:rx-2,y:y-2,w:btW+4,h:bH+4,act:()=>{sfx.ui();S.bandTab=S.bandTab===k?null:k;S.bandI=k==='hint'?0:null}})});
+  const L=bx+10,R=rx-8;
+  if(S.bandTab==='moon'&&hasMoon){ // ③ 月の恵み（押すと説明）
+    const got=moonGot(),i0=S.bandI;
+    if(i0!=null&&got[i0]){const k=got[i0];moonIconAt(k,L+20,cy,30);
+      bandText(moonName(k),L+44,by+bh*.3,FS.f1,moonColor(k),'left',R-L-44);bandText(moonDesc(k),L+44,by+bh*.66,FS.f1*.85,'#d9d2ee','left',R-L-44,600);
+      BAND_HIT.push({x:bx,y:by,w:rx-bx,h:bh,act:()=>{sfx.ui();S.bandI=null}});return}
+    bandText(TT('bandMoon'),L,cy,FS.f1*.85,'#e8c36a','left',44);
+    const x0=L+50,cw=Math.min(110,(R-x0)/got.length);
+    got.forEach((k,i)=>{const x=x0+i*cw;moonIconAt(k,x+cw/2,by+bh*.38,Math.min(28,bh*.4));bandText(moonName(k),x+cw/2,by+bh*.82,FS.f1*.72,'#fff3cf','center',cw-4,700);
+      BAND_HIT.push({x,y:by,w:cw,h:bh,act:()=>{sfx.ui();S.bandI=i}})});
+    return;
+  }
+  if(S.bandTab==='hint'){ // ④ 重ねられる組み合わせ（押した組の元素を光らせる）
+    const P=bandPairs();
+    if(!P.length){bandText(TT('bandNoHint'),(L+R)/2,cy,FS.f1,'#8d86a3','center',R-L);return}
+    bandText(TT('bandHint'),L,cy,FS.f1*.8,'#8d86a3','left',44);
+    const x0=L+48,cw=Math.min(122,(R-x0)/Math.min(P.length,3)),n=Math.max(1,Math.floor((R-x0)/cw)),sel0=clamp(S.bandI||0,0,P.length-1),oz=Math.min(26,bh*.36);
+    P.slice(0,n).forEach((p,i)=>{const x=x0+i*cw,on=i===sel0;
+      ctx.fillStyle=on?'#2a2010':'#0b0918';rr(ctx,x+2,by+7,cw-4,bh-14,10);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#2c2650';ctx.lineWidth=1.2;ctx.stroke();
+      const u=(cw-4)/6.2;bandOrb(p.a.item.id,x+2+u,cy,oz);bandText('+',x+2+u*2.05,cy,FS.f1*.8,'#c9bff0','center');bandOrb(p.b.item.id,x+2+u*3.1,cy,oz);bandText('→',x+2+u*4.15,cy,FS.f1*.8,'#c9bff0','center');
+      if(disc.has(p.res))bandOrb(p.res,x+2+u*5.2,cy,oz*1.1);else{ctx.strokeStyle='#5a5080';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x+2+u*5.2,cy,oz*.42,0,TAU);ctx.stroke();ctx.setLineDash([]);bandText('?',x+2+u*5.2,cy+1,FS.f2,'#8d86a3','center')} // まだ見つけていない元素は伏せる
+      BAND_HIT.push({x,y:by,w:cw,h:bh,act:()=>{sfx.ui();S.bandI=i}})});
+    const p=P[sel0],pu=.5+.5*Math.sin(T*6); // 選んだ組の元素を光らせる
+    if(p)for(const s of[p.a,p.b]){ctx.save();ctx.strokeStyle=rgba('#ffe9a0',.55+pu*.45);ctx.lineWidth=2.5;ctx.shadowColor='#ffe9a0';ctx.shadowBlur=10;
+      if(s.bench){const ch=LY.pitch-6;rr(ctx,s.x-31,s.y-ch/2,62,ch,12)}else{ctx.beginPath();ctx.arc(s.x,s.y,31,0,TAU)}ctx.stroke();ctx.restore()}
+    return;
+  }
+  if(!S.active){ // ② 次の波に来る影
+    const nw=S.wave+1;
+    if(S._pvW!==nw||S._pvS!==STAGE||S._pvL!==LANG){S._pv=wavePreview(nw);S._pvW=nw;S._pvS=STAGE;S._pvL=LANG;S._pvT=[...new Set(buildWave(nw).map(e=>e.type))].sort((a,b)=>FOE_ORDER.indexOf(a)-FOE_ORDER.indexOf(b))}
+    bandText(TT('pvNext'),L,by+bh*.3,FS.f1*.8,'#8d86a3','left',70);bandText(TT('waveN',nw),L,by+bh*.56,FS.f2,'#fff3cf','left',70);bandText(TT('pvFoes',S._pv.total),L,by+bh*.8,FS.f1*.78,'#b9b1d0','left',70,700);
+    const ty=S._pvT,x0=L+74,cw=Math.min(62,(R-x0)/ty.length),box=Math.min(cw-4,bh*.62);
+    ty.forEach((t,i)=>{const x=x0+i*cw+cw/2,boss=t==='boss';
+      if(boss){ctx.strokeStyle=rgba('#ff6a88',.8);ctx.lineWidth=1.2;rr(ctx,x-cw/2+2,by+5,cw-4,bh-10,9);ctx.stroke()}
+      bandFoe(t,x,by+bh*.42,box,nw);
+      const nmT=boss?TT(isKingWave(nw)?'bossKing':'bossLord'):t==='armored'?TT('pvArm',TT('f_'+armorFam(nw))):TT('fT_'+t);
+      bandText(nmT,x,by+bh-10,FS.f1*.7,boss?'#ff9ab0':t==='armored'?ELEM[armorFam(nw)].c:'#c9bff0','center',cw-2,700)});
+    return;
+  }
+  // ⑤ 波の進み
+  const rem=S.queue.length+S.enemies.filter(e=>!e.dead).length,kill=S.wKill||0,near=S.enemies.filter(e=>!e.dead&&e.P&&e.d/e.P.len>.75).length;
+  bandText(TT('waveN',S.wave),L,by+bh*.32,FS.f2,'#fff3cf','left',80);bandText(TT('left',rem),L,by+bh*.7,FS.f1*.9,'#ffd2dc','left',80);
+  const gx=L+88,gw=R-gx-70,gy=cy-7;
+  ctx.fillStyle='#0b0918';rr(ctx,gx,gy,gw,14,7);ctx.fill();
+  const k=kill+rem>0?kill/(kill+rem):0;if(k>0){const g=ctx.createLinearGradient(gx,0,gx+gw,0);g.addColorStop(0,'#8b5cf6');g.addColorStop(1,'#e05ad8');ctx.fillStyle=g;rr(ctx,gx,gy,Math.max(14,gw*k),14,7);ctx.fill()}
+  bandText(TT('bandKill',kill),gx,gy-10,FS.f1*.78,'#c9bff0','left',gw,700);
+  if(near)bandText(TT('bandNear',near),gx+gw,gy+25,FS.f1*.78,'#ff9ab0','right',gw,700);
+  bandText(TT('bandGain'),R-32,by+bh*.32,FS.f1*.75,'#8d86a3','center',64,700);bandText('◆+'+(S.wGain||0),R-32,by+bh*.64,FS.f2,'#e8c36a','center',68);
+}
+function moonIconAt(k,x,y,sz){
+  const b=moonBase(k);
+  if(MOON_PHASE[b]){const c=moonColor(k),g=ctx.createRadialGradient(x,y,0,x,y,sz*.5);g.addColorStop(0,c);g.addColorStop(.7,rgba(c,.6));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,sz*.5,0,TAU);ctx.fill();return}
+  const id=b==='kago'?(ELEM[k.slice(5)]?ELEM[k.slice(5)].icon:k.slice(5)):MOON_ICON[b];
+  if(ITEMS[id])bandOrb(id,x,y,sz);else{ctx.fillStyle=moonColor(k);ctx.beginPath();ctx.arc(x,y,sz*.35,0,TAU);ctx.fill()}
+}
+function bandTap(p){ // 帯を押したとき。帯の中なら true
+  if(!(p.x>=BAND.x&&p.x<=BAND.x+BAND.w&&p.y>=BAND.y&&p.y<=BAND.y+BAND.h))return false;
+  const h=BAND_HIT.find(r=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h);if(h)h.act();
+  return true;
+}
