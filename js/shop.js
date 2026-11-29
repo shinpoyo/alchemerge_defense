@@ -1,15 +1,17 @@
 'use strict';
 // 下の操作部の並び・呼び出し一覧・しぼりこみ（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 // 下の操作部の並び。画面の高さ H に余裕があるほど、マス・タブ・一覧・ボタンを大きくする
-const LY={top:516,pitch:66,panelH:138,benchY:r=>516+5+33+r*66,k:1};
+const BENCH_N=6; // 作業台のマス数（1列）
+const LY={top:516,pitch:66,panelH:72,benchY:r=>516+5+33+r*66,k:1};
 function layout(){
   const e=clamp(H-H_MIN,0,H_MAX-H_MIN),q=e/(H_MAX-H_MIN); // q：0（9:16）〜1（縦長）
   LY.k=1+q*.16;                                            // 文字の拡大率
-  LY.pitch=62+q*18;LY.panelH=LY.pitch*2+6;LY.benchY=r=>LY.top+5+LY.pitch/2+r*LY.pitch; // マスを少し詰め、そのぶんタブと下のボタンを指で押しやすい大きさにする
-  let y=LY.top+LY.panelH+3+q*3;
-  for(const t of TABS){t.y=y;t.h=34+q*14}
-  y+=34+q*14+4+q*4;SHOP.y=y;SHOP.h=56+q*24;
-  y+=SHOP.h+5+q*6;for(const b of buttons){if(b.top)continue;b.y=y;b.h=52+q*20}
+  LY.pitch=62+q*18;LY.panelH=LY.pitch+6;LY.benchY=r=>LY.top+5+LY.pitch/2+r*LY.pitch; // マスを少し詰め、そのぶんタブと下のボタンを指で押しやすい大きさにする
+  const ex=LY.pitch; // 作業台を1列にして空いた高さ：タブ・一覧・下のボタンへ分ける
+  let y=LY.top+LY.panelH+3+q*3+ex*.06;
+  const th=34+q*14+ex*.12;for(const t of TABS){t.y=y;t.h=th}
+  y+=th+4+q*4+ex*.06;SHOP.y=y;SHOP.h=56+q*24+ex*.38;
+  y+=SHOP.h+5+q*6+ex*.06;for(const b of buttons){if(b.top)continue;b.y=y;b.h=52+q*20+ex*.24}
   for(const s of slots)if(s.bench)s.y=LY.benchY(s.row);
   bgCanvas=null;
 }
