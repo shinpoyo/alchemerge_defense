@@ -165,7 +165,7 @@ const ITEMS={
   myth:    {name:'神話',    t:6,c:'#ffe0a0',kind:'bolt', dmg:900,rate:1.4, range:220,splash:90,dot:80,dotT:3,   desc:'神々の一撃'},
   eternity:{name:'永劫',    t:6,c:'#d8b0ff',kind:'chain',dmg:600,rate:1.4, range:210,chain:16,desc:'終わらない雷'}, // 名前に合わない効き目を外した（2026-11-29）
   cosmos:  {name:'宇宙',    t:6,c:'#c0b0ff',kind:'beam', dmg:820,          range:230,beams:5,                   desc:'星々の光で焼きつくす'},
-  kamikaze:{name:'神嵐',    t:6,c:'#c8fff0',kind:'chain',dmg:700,rate:1.4, range:220,chain:18,slow:.4,slowT:1,  desc:'神の嵐が18体を撃つ'},
+  kamikaze:{name:'神嵐',    t:6,c:'#c8fff0',kind:'pulse',dmg:140,rate:.8,  range:190,slow:.4,slowT:1.2,knock:16,desc:'大嵐が広く吹き荒れ、押し戻す'}, // 海神＋風神なので風＋水の系統。雷の連鎖をやめ、嵐らしい範囲攻撃に（2026-12-01）
   rinne:   {name:'輪廻',    t:6,c:'#ffa060',kind:'bolt', dmg:850,rate:1.6, range:210,splash:70,dot:150,dotT:3, desc:'焼かれては蘇る炎'},
   gaia:    {name:'地母神',  t:6,c:'#b8e08a',kind:'pulse',dmg:420,rate:.8,  range:175,slow:.5,slowT:1.5,dot:100,dotT:3,desc:'大地が敵を飲みこむ'},
   chaos:   {name:'混沌',    t:6,c:'#e08aff',kind:'pulse',dmg:500,rate:.8,  range:175,dot:120,dotT:3,slow:.6,slowT:1.2,desc:'炎と氷が渦を巻く'},
