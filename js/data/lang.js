@@ -202,7 +202,7 @@ const EN={ // 英語の名前と説明
   galaxy:['Galaxy','Bands of starlight burn'],poseidon:['Sea God','Floods a whole line'],absolutezero:['Absolute Zero','Cold that stops all'],solarflare:['Solar Flare','Erupting solar fire'],
   kyoshin:['Giant God','Stomps foes backward'],fujin:['Fujin','Blasts a wide area and pushes foes back'],fujinraijin:['Wind & Thunder','Wind and bolts hit 14'],ninetails:['Nine Tails','Nine foxfires curse and burn'],photon:['Photon Cannon','Twin beams of light'],
   naraku:['Abyss Pit','Trap: drags foes to the depths'],paradise:['Paradise','Trap: flowers and water stop foes in awe'],
-  cosmos:['Cosmos','The light of all stars'],kamikaze:['Divine Storm','A god storm hits 18'],rinne:['Rebirth','Fire that burns and returns'],gaia:['Earth Mother','The earth swallows foes'],
+  cosmos:['Cosmos','The light of all stars'],kamikaze:['Divine Storm','A great storm sweeps a wide area and pushes foes back'],rinne:['Rebirth','Fire that burns and returns'],gaia:['Earth Mother','The earth swallows foes'],
   chaos:['Chaos','Fire and ice in a vortex'],mugen:['Endless Hell','Trap: no way out'],
   wood:['Wood','Clings and slows a little'],light:['Light','A thin, steady beam'],dark:['Dark','Fires a bolt of darkness'],
   thicket:['Thicket','Trap: thickets snag feet and scratch'],charcoal:['Charcoal','Throws burning embers'],flower:['Flower','Pollen that wears down'],root:['Roots','Trap: roots grab feet and hold foes briefly'],

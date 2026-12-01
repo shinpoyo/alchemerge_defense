@@ -145,7 +145,7 @@ const ITEMS={
   absolutezero:{name:'絶対零度',t:5,c:'#e0f8ff',kind:'pulse',dmg:160,rate:.8,range:150,slow:.75,slowT:1.5,stop:1.5,desc:'すべてを止める冷気'},
   solarflare:{name:'紅炎',  t:5,c:'#ff7a3a',kind:'pulse',dmg:200,rate:.8,  range:155,dot:70,dotT:3,             desc:'灼熱の炎を噴き上げる'},
   kyoshin: {name:'巨神',    t:5,c:'#d8b080',kind:'pulse',dmg:450,rate:.6,  range:100,knock:20,                  desc:'大地を踏みならし、押し返す'},
-  fujin:   {name:'風神',    t:5,c:'#9af8e0',kind:'pulse',dmg:90, rate:2.4, range:170,slow:.4,slowT:1.2,knock:16,desc:'大風で広く吹き荒らし、押し戻す'},
+  fujin:   {name:'風神',    t:5,c:'#9af8e0',kind:'pulse',dmg:90, rate:2.4, range:170,slow:.4,slowT:1.2,knock:8, desc:'大風で広く吹き荒らし、押し戻す'},
   fujinraijin:{name:'風神雷神',t:6,c:'#a8f0c8',kind:'chain',dmg:560,rate:1.5,range:210,chain:14,slow:.4,slowT:1,desc:'風と雷で14体を撃つ'},
   ninetails:{name:'九尾',   t:5,c:'#7af8d8',kind:'bolt', dmg:140,rate:1.8, range:180,dot:90,dotT:3,curse:1.4,   desc:'九つの狐火で呪い焼く'},
   photon:  {name:'光子砲',  t:5,c:'#ffb0f8',kind:'beam', dmg:320,          range:220,beams:2,                   desc:'二筋の光で貫く'},
@@ -165,7 +165,7 @@ const ITEMS={
   myth:    {name:'神話',    t:6,c:'#ffe0a0',kind:'bolt', dmg:900,rate:1.4, range:220,splash:90,dot:80,dotT:3,   desc:'神々の一撃'},
   eternity:{name:'永劫',    t:6,c:'#d8b0ff',kind:'chain',dmg:600,rate:1.4, range:210,chain:16,desc:'終わらない雷'}, // 名前に合わない効き目を外した（2026-11-29）
   cosmos:  {name:'宇宙',    t:6,c:'#c0b0ff',kind:'beam', dmg:820,          range:230,beams:5,                   desc:'星々の光で焼きつくす'},
-  kamikaze:{name:'神嵐',    t:6,c:'#c8fff0',kind:'chain',dmg:700,rate:1.4, range:220,chain:18,slow:.4,slowT:1,  desc:'神の嵐が18体を撃つ'},
+  kamikaze:{name:'神嵐',    t:6,c:'#c8fff0',kind:'pulse',dmg:365,rate:.8,  range:190,slow:.4,slowT:1.2,knock:8, desc:'大嵐が広く吹き荒れ、押し戻す'}, // 海神＋風神なので風＋水の系統。雷の連鎖をやめ、嵐らしい範囲攻撃に（2026-12-01）
   rinne:   {name:'輪廻',    t:6,c:'#ffa060',kind:'bolt', dmg:850,rate:1.6, range:210,splash:70,dot:150,dotT:3, desc:'焼かれては蘇る炎'},
   gaia:    {name:'地母神',  t:6,c:'#b8e08a',kind:'pulse',dmg:420,rate:.8,  range:175,slow:.5,slowT:1.5,dot:100,dotT:3,desc:'大地が敵を飲みこむ'},
   chaos:   {name:'混沌',    t:6,c:'#e08aff',kind:'pulse',dmg:500,rate:.8,  range:175,dot:120,dotT:3,slow:.6,slowT:1.2,desc:'炎と氷が渦を巻く'},
