@@ -51,7 +51,8 @@ const STAGES=[
    field:[[280,330],[200,380],[340,300],[200,230],[280,240],[270,400],[340,390],[110,240],[190,160],[270,160],[340,160],[110,170]],
    traps:[[60,200],[225,90],[390,280],[265,460],[140,380]]},
   // 水に沈んだ都。左上と右の水路が合わさり、下の灯へ。影はいつも濡れていて雷がよく効き、水は効きにくい
-  {name:'沈んだ都',king:'king_sunken',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:1,spice:1.1,
+  // 右の水路が短いので、夜の王は左の長い水路（kingPath:0）を通り、体力も軽め（kingHp。2026-12-01 自動プレイで王がほぼ無傷で灯に着いていたため）
+  {name:'沈んだ都',king:'king_sunken',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:.8,spice:1.1,kingPath:0,kingHp:.8,
    aff:{resist:'water',wet:true},neb:['#12506a','#1d3a6e'],
    bg:'img/stages/sunken.webp',
    paths:[[[-30,95],[330,95],[330,195],[120,195],[120,300],[225,300],[225,480]],[[480,300],[330,300],[330,400],[225,400],[225,480]]],
