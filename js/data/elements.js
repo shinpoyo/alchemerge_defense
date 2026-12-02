@@ -160,7 +160,7 @@ const ITEMS={
   moonlamp:{name:'月灯',    t:5,c:'#d8e4ff',kind:'support',                range:160,buffD:.40,buffR:.25,       desc:'月の光でまわりの塔を大きく強める'},
   kaleidoscope:{name:'万華鏡',t:5,c:'#ffb0e8',kind:'beam',dmg:260,rate:1.2,range:190,splash:38,kaleido:1,       desc:'撃つたび属性が変わる虹の光'},
   mirage:  {name:'蜃気楼',  t:5,c:'#a8d8e8',kind:'trap',                   range:90, slow:.4,slowT:.3,warp:120,warpP:.5,warpCd:3,desc:'罠：熱気で遅くし、幻に惑わせて後戻りさせる'}, // 陽炎（★4）の広さと減速を受け継ぎ、後戻りを強めた
-  shabondama:{name:'泡の檻',t:5,c:'#a8f0ff',kind:'trap',               range:60, slow:.6,slowT:.3,stun:1.5,stunP:.4,stunCd:3,stop:1.5,bossStop:.5,desc:'罠：包んで濡らし、止める。主や王も短く止まる'}, // 材料の泡（★4）や陽炎（★4）より弱かったので強めた
+  shabondama:{name:'泡の檻',t:5,c:'#a8f0ff',kind:'trap',               range:60, slow:.6,slowT:.3,stop:1.5,bossStop:.5,desc:'罠：包んで濡らし、止める。主や王も短く止まる'}, // 材料の泡（★4）や陽炎（★4）より弱かったので強めた
   // ★6
   myth:    {name:'神話',    t:6,c:'#ffe0a0',kind:'bolt', dmg:900,rate:1.4, range:220,splash:90,dot:80,dotT:3,   desc:'神々の一撃'},
   eternity:{name:'永劫',    t:6,c:'#d8b0ff',kind:'chain',dmg:600,rate:1.4, range:210,chain:16,desc:'終わらない雷'}, // 名前に合わない効き目を外した（2026-11-29）
