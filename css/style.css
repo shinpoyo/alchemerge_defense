@@ -40,12 +40,25 @@ h1{font-size:calc(var(--u)*54);margin:0;letter-spacing:.14em;font-weight:800;lin
 h1 span{display:inline-block;background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(.6em) scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
 .sub{color:var(--dim);letter-spacing:.3em;font-size:calc(var(--u)*var(--f2));margin:calc(var(--u)*6) 0 calc(var(--u)*22)}
-.how{list-style:none;padding:0;margin:0 0 calc(var(--u)*26);text-align:left;max-width:calc(var(--u)*340)}
-.how li{margin:calc(var(--u)*10) 0;padding-left:calc(var(--u)*38);position:relative;font-size:calc(var(--u)*var(--f2));line-height:1.65}
-.how li b{color:var(--gold)}
-.how li i{position:absolute;left:0;top:calc(var(--u)*1);width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:50%;
-  border:1px solid var(--violet);color:var(--gold);font-style:normal;display:grid;place-items:center;font-size:calc(var(--u)*var(--f2));
-  box-shadow:0 0 calc(var(--u)*10) #8b5cf688 inset}
+/* タイトル画面：背景イラスト＋段階式の登場演出（背景0.8s→文字0.25s〜→サブ1.0s〜→ボタン1.2s〜） */
+#title{background:#05040a;justify-content:flex-start;padding-top:calc(var(--u)*70);overflow:hidden}
+#title::before{content:"";position:absolute;inset:0;z-index:0;background:url(../img/title-bg.webp) center/cover no-repeat;animation:tBg .8s ease-out both}
+#title::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;z-index:0;pointer-events:none;background:linear-gradient(180deg,#05040af2 0%,#0a07149e 55%,#0a071400 100%)}
+#title>*{position:relative;z-index:1}
+@keyframes tBg{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+#title h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fffaf0;filter:none;
+  text-shadow:0 0 calc(var(--u)*2) #1a0b33,0 calc(var(--u)*2) calc(var(--u)*3) #0a0414,0 0 calc(var(--u)*6) #0a0414,0 0 calc(var(--u)*12) #2a1259,0 0 calc(var(--u)*22) #8b5cf6aa;
+  animation:tGlow .7s ease-out 1s both}
+#title h1 span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;animation-delay:calc(.25s + var(--d,0s))!important}
+@keyframes tGlow{0%{text-shadow:0 0 calc(var(--u)*2) #1a0b33,0 calc(var(--u)*2) calc(var(--u)*3) #0a0414,0 0 calc(var(--u)*6) #0a0414,0 0 calc(var(--u)*12) #2a1259,0 0 calc(var(--u)*22) #8b5cf6aa}
+  40%{text-shadow:0 0 calc(var(--u)*2) #1a0b33,0 calc(var(--u)*2) calc(var(--u)*3) #0a0414,0 0 calc(var(--u)*6) #0a0414,0 0 calc(var(--u)*16) #b794ffcc,0 0 calc(var(--u)*34) #c9a8ffee}
+  100%{text-shadow:0 0 calc(var(--u)*2) #1a0b33,0 calc(var(--u)*2) calc(var(--u)*3) #0a0414,0 0 calc(var(--u)*6) #0a0414,0 0 calc(var(--u)*12) #2a1259,0 0 calc(var(--u)*22) #8b5cf6aa}}
+#title .sub{color:#fff8ea;text-shadow:0 0 calc(var(--u)*3) #0a0414,0 calc(var(--u)*1) calc(var(--u)*4) #0a0414,0 0 calc(var(--u)*10) #1a0b33;animation:tUp .5s ease 1s both}
+#title .tBtns{margin-top:auto;padding-bottom:calc(var(--u)*30);animation:tUp .5s ease 1.2s both}
+@keyframes tUp{from{opacity:0;transform:translateY(calc(var(--u)*14))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #title::before,#title h1,#title h1 span,#title .sub,#title .tBtns{animation:none!important}
+}
 button.b{font-family:inherit;font-weight:800;font-size:calc(var(--u)*var(--f3));letter-spacing:.2em;color:#fff3cf;cursor:pointer;
   padding:calc(var(--u)*13) calc(var(--u)*36);margin:calc(var(--u)*6);border-radius:calc(var(--u)*30);
   border:1px solid #e8c36a;background:linear-gradient(180deg,#2a1f55,#120c2a);
@@ -67,7 +80,6 @@ button.lnk:hover,a.lnk:hover{color:#ff9aa8}
 button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(180deg,#4a1426,#1e0710)}
 .en h1{font-size:calc(var(--u)*41);letter-spacing:.07em}
 .en .big{font-size:calc(var(--u)*54)}
-.en .how li{font-size:calc(var(--u)*var(--f2))}
 .en .stg b{letter-spacing:.04em}
 .clear .sub{color:#fff3cf;text-shadow:0 0 calc(var(--u)*8) #05040a,0 0 calc(var(--u)*3) #05040a;font-size:calc(var(--u)*var(--f2))}
 .red h1{background:linear-gradient(180deg,#ffd0d0,#d0375a 60%,#5a1024);-webkit-background-clip:text;background-clip:text;

@@ -1,7 +1,7 @@
 'use strict';
 // 重ね合わせの画面（詳細・図鑑・実績・統計・共有・設定）（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 /* ---------------- 重ね合わせの画面（DOM） ---------------- */
-const spanify=t=>[...t].map((c,i)=>c==='\n'?'<br>':`<span style="animation-delay:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join(''); // \n で改行
+const spanify=t=>[...t].map((c,i)=>c==='\n'?'<br>':`<span style="animation-delay:${i*.09}s;--d:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join(''); // \n で改行
 let shownAt=-1e9;
 function show(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))}
 // スマホでは、タップのあとにブラウザが同じ場所へ「クリック」も送る。盤面のボタンで開いた画面が、
@@ -408,7 +408,7 @@ function applyLang(){ // 画面の文言を、いまの言語に入れかえる
   const ja=LANG==='ja',set=(id,k,...a)=>{$(id).innerHTML=TT(k,...a)};
   document.documentElement.lang=LANG;document.title=TT('docTitle');$('#stage').classList.toggle('en',!ja);
   $('#t1').innerHTML=spanify(ja?'アルケマージ\nディフェンス':'ALCHEMERGE\nDEFENSE');
-  set('#how','how',TOTAL);set('#bStart','start');set('#bLang','langBtn');set('#bHelp0','helpBtn');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
+  set('#tSub','genre');set('#bStart','start');set('#bLang','langBtn');set('#bHelp0','helpBtn');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
   set('#hCodex','codexTitle');set('#ctEl','cTabEl');set('#ctFoe','cTabFoe');set('#bClose','close');set('#bShare3','shareCodex');set('#bShare1','shareResult');set('#bShare2','shareResult');
   set('#hOver','fallen');set('#bRetry','retry');set('#bStages1','toStages');set('#bAgain','toStages');set('#bEndless','endless');
   orbCache=new Map();bgCanvas=null;
