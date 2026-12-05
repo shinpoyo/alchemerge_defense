@@ -129,10 +129,10 @@ function drawEnemy(e){
     for(const o of[-5,0,5]){ctx.beginPath();ctx.moveTo(e.x-vx*(r+3)-vy*o,e.y-vy*(r+3)+vx*o);ctx.lineTo(e.x-vx*(r+13+Math.abs(o))-vy*o,e.y-vy*(r+13+Math.abs(o))+vx*o);ctx.stroke()}}
   ctx.save();ctx.translate(e.x+sway-ux*back,e.y+bob-uy*back-lift);
   const rage=boss&&e.phase>1;
-  if(e.born>0){const q=1-e.born/BOSS_BORN,z=.25+.75*(1-(1-q)**3)+Math.sin(q*Math.PI)*.18;ctx.scale(z,z);ctx.globalAlpha=Math.min(1,q*2.5)} // 登場：ふくらんで現れる
+  if(e.born>0){const q=1-e.born/(e.bornMax||BOSS_BORN),z=.25+.75*(1-(1-q)**3)+Math.sin(q*Math.PI)*.18;ctx.scale(z,z);ctx.globalAlpha=Math.min(1,q*2.5)} // 登場：ふくらんで現れる
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.5;ctx.drawImage(glow(e.def.rim),-r*2.2,-r*2.2,r*4.4,r*4.4);
   if(rage){const pu=.5+.5*Math.sin(t*(e.phase>2?11:7)+e.ph),z=r*(5+pu*.8);ctx.globalAlpha=.4+.25*pu;ctx.drawImage(glow(e.phase>2?'#ffb040':'#ff5a2a'),-z/2,-z/2,z,z)} // 怒り：炎の色の光が脈打つ
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=e.born>0?Math.min(1,(1-e.born/BOSS_BORN)*2.5):1;
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=e.born>0?Math.min(1,(1-e.born/(e.bornMax||BOSS_BORN))*2.5):1;
   if(e.slowT>0&&!SPR[e.type]){ // 減速：足もとが凍りつく（強い減速ほど氷が大きい）
     const z=.7+e.slow;ctx.fillStyle=rgba('#8fe6ff',.3);ctx.beginPath();ctx.ellipse(0,r*.8,r*1.3*z,r*.45*z,0,0,TAU);ctx.fill();
     ctx.fillStyle='#e6f9ff';for(const sx of[-1,0,1]){const bx=sx*r*.75*z,h=(4+r*.35)*z*(sx?1:1.4);ctx.beginPath();ctx.moveTo(bx-3,r*.9);ctx.lineTo(bx,r*.9-h);ctx.lineTo(bx+3,r*.9);ctx.fill()}

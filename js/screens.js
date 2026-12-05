@@ -3,7 +3,13 @@
 /* ---------------- 重ね合わせの画面（DOM） ---------------- */
 const spanify=t=>[...t].map((c,i)=>c==='\n'?'<br>':`<span style="animation-delay:${i*.09}s;--d:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join(''); // \n で改行
 let shownAt=-1e9;
-function show(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))}
+const OV_CLOSE=250,ovTimer=new WeakMap(); // 閉じるときは .closing でフェードアウトしてから .on を外す
+function show(id){document.querySelectorAll('.ov').forEach(o=>{
+  const t=ovTimer.get(o);
+  if(o.id===id){if(t){clearTimeout(t);ovTimer.delete(o)}o.classList.remove('closing');o.classList.add('on');return}
+  if(!o.classList.contains('on')||t)return; // すでに閉じている／閉じ始めている
+  o.classList.add('closing');
+  ovTimer.set(o,setTimeout(()=>{ovTimer.delete(o);o.classList.remove('on','closing')},OV_CLOSE))})}
 // スマホでは、タップのあとにブラウザが同じ場所へ「クリック」も送る。盤面のボタンで開いた画面が、
 // その遅れてきたクリックで即座に閉じられないよう、開いた直後のクリックは捨てる
 document.addEventListener('click',e=>{if(performance.now()-shownAt<400&&e.target.closest&&e.target.closest('.ov')){e.stopPropagation();e.preventDefault()}},true);
