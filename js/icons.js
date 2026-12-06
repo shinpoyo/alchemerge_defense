@@ -519,8 +519,27 @@ function orb(id,named){
   ICON[id](g,d.c);
   orbCache.set(key,c);return c;
 }
+// 玉の絵を <img> に使うときの URL。図鑑のカードや詳細で毎回 toDataURL すると、1 枚 100KB を超える文字列を何百枚も作って重いので、
+// 玉ごとに 1 回だけ PNG にして、短い blob の URL で使い回す（玉の絵が作り直されたら、URL も作り直す）
+function orbURL(id){
+  const c=orb(id);
+  if(!c._url){const s=atob(c.toDataURL().split(',')[1]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);c._url=URL.createObjectURL(new Blob([u],{type:'image/png'}))}
+  return c._url;
+}
+// 見つけた元素の玉を、手の空いたときに裏で PNG にしておく（toBlob は画面を止めずに作れる）。初めて図鑑を開いたときも待たせない
+function warmOrbURLs(){
+  const c0=orbCache,ids=Object.keys(ITEMS).filter(k=>disc.has(k));let i=0;
+  const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,30);
+  const next=()=>{
+    while(c0===orbCache&&i<ids.length){ // 言葉を切り替えるなどで玉が作り直されたら、そこでやめる
+      const c=orb(ids[i++]);if(c._url||c._warm)continue;
+      c._warm=1;c.toBlob(b=>{c._warm=0;if(b&&!c._url)c._url=URL.createObjectURL(b);idle(next)},'image/png');return;
+    }
+  };
+  for(let n=0;n<6;n++)idle(next); // 6 枚ずつ並べて作る
+}
 if(document.fonts&&document.fonts.load){
-  document.fonts.load('800 25px "Shippori Mincho"',Object.values(ITEMS).map(d=>d.name).join('')+'第波アルケマージ・ディフェンス').then(()=>{orbCache=new Map();bgCanvas=null}).catch(()=>{});
+  document.fonts.load('800 25px "Shippori Mincho"',Object.values(ITEMS).map(d=>d.name).join('')+'第波アルケマージ・ディフェンス').then(()=>{orbCache=new Map();bgCanvas=null;warmOrbURLs()}).catch(()=>warmOrbURLs());
 }
 function drawItem(it,x,y,sc=1,alpha=1){
   const d=ITEMS[it.id],s=sc*it.s*(1+it.kick*.14);

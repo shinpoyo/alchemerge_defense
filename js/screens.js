@@ -40,7 +40,7 @@ function detailStep(dir){
   openDetail(o[j]);shownAt=0; // 続けて押せるよう、開いた直後のクリックを捨てる仕組みは使わない
 }
 function openDetail(id,from){
-  const d=ITEMS[id],pz=POISON.has(id),R=RANKMAX[d.t],img=i=>`<img alt="" src="${orb(i).toDataURL()}">`,num=v=>+(+v).toFixed(1);
+  const d=ITEMS[id],pz=POISON.has(id),R=RANKMAX[d.t],img=i=>`<img alt="" src="${orbURL(i)}">`,num=v=>+(+v).toFixed(1);
   const bar=(v,max)=>`<span class="bar"><u style="width:${Math.round(clamp(v/max,.03,1)*100)}%"></u></span>`;
   const st=[];
   const sup=d.kind==='support',ward=d.kind==='ward'||d.kind==='relic';
@@ -193,7 +193,7 @@ function openCodex(){
       if(disc.has(d.id)){
         // 作り方は、実際にその組み合わせで錬成したことがあるものだけ、最大 3 通り（材料を持っているだけでは出さない。詳細画面と同じ決まり）
         const rs=mk?mk.filter(m=>madeR.has(rkey(m[0],m[1]))).slice(0,3):[];
-        h+=`<div class="card tap" data-id="${d.id}" style="--c:${d.c}"><img class="o" alt="" src="${orb(d.id).toDataURL()}"><b>${nm(d)}</b>${rs.map(m=>`<em>${nm(ITEMS[m[0]])} ＋ ${nm(ITEMS[m[1]])}</em>`).join('')}${ds(d)}</div>`;
+        h+=`<div class="card tap" data-id="${d.id}" style="--c:${d.c}"><img class="o" alt="" src="${orbURL(d.id)}"><b>${nm(d)}</b>${rs.map(m=>`<em>${nm(ITEMS[m[0]])} ＋ ${nm(ITEMS[m[1]])}</em>`).join('')}${ds(d)}</div>`;
       }else{ // 材料が両方とも図鑑にあれば、片方だけ教える（作った組み合わせ基準だと、作った時点で発見済みになりヒントが出る場面がなくなるため）
         const kn=mk&&mk.find(m=>disc.has(m[0])&&disc.has(m[1]));
         const hint=UNLOCK[d.id]!==undefined?TT('unlockAt',sn(STAGES[UNLOCK[d.id]])):kn?`${nm(ITEMS[kn[0]])} ＋ ？`:'？ ＋ ？';
@@ -417,7 +417,7 @@ function applyLang(){ // 画面の文言を、いまの言語に入れかえる
   set('#tSub','genre');set('#bStart','start');set('#bLang','langBtn');set('#bHelp0','helpBtn');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
   set('#hCodex','codexTitle');set('#ctEl','cTabEl');set('#ctFoe','cTabFoe');set('#bClose','close');set('#bShare3','shareCodex');set('#bShare1','shareResult');set('#bShare2','shareResult');
   set('#hOver','fallen');set('#bRetry','retry');set('#bStages1','toStages');set('#bAgain','toStages');set('#bEndless','endless');
-  orbCache=new Map();bgCanvas=null;
+  orbCache=new Map();bgCanvas=null;warmOrbURLs();
 }
 const SPK='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
       SPK0='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>';

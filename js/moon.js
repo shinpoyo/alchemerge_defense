@@ -71,7 +71,7 @@ function moonIcon(k){
   const b=moonBase(k);
   if(MOON_PHASE[b])return `<i class="mi ph ${b}"></i>`;
   const id=b==='kago'?(ELEM[k.slice(5)]?ELEM[k.slice(5)].icon:k.slice(5)):MOON_ICON[b];
-  return ITEMS[id]?`<i class="mi"><img alt="" src="${orb(id).toDataURL()}"></i>`:'<i class="mi ph full"></i>';
+  return ITEMS[id]?`<i class="mi"><img alt="" src="${orbURL(id)}"></i>`:'<i class="mi ph full"></i>';
 }
 let moonBusy=false;
 function openMoon(){
