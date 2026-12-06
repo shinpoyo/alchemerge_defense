@@ -19,7 +19,7 @@ const TX={ // [日本語, English]。{0}{1}… に値が入る
   cleared:['✦ クリア済み','✦ Cleared'],bestWave:['最高 第 {0} 波','Best: wave {0}'],untried:['未挑戦','Not played yet'],
   codexTitle:['錬金図鑑','Codex'],close:['とじる','Close'],dPrev:['‹ 前へ','‹ Prev'],dNext:['次へ ›','Next ›'],shareCodex:['図鑑を共有','Share'],shareResult:['結果を共有','Share'],
   k_bolt:['弾','Shot'],k_chain:['連鎖','Chain'],k_pulse:['波動','Pulse'],k_beam:['照射','Beam'],k_pierce:['貫通','Pierce'],k_trap:['罠','Trap'],k_support:['支援','Support'],k_ward:['結界','Ward'],k_relic:['砦で使う','Use at fort'],k_mirror:['特殊','Special'],
-  dMirrorDmg:['射程内の最高★の塔を写す','Copies highest-★ tower in range'],
+  dMirrorDmg:['射程内の最高★の塔を写す（★5以上は半分）','Copies highest-★ tower in range (half for ★5+)'],dMirrorRate:['写した塔と同じ','Same as copied tower'],
   dWarp:['{0}% で道の手前へ戻す（再発動 {1} 秒・主と王には無効）','{0}% chance to warp back ({1}s CD, not bosses)'],
   dStun:['{0}% で {1} 秒止める（再発動 {2} 秒・主と王には無効）','{0}% chance to stop for {1}s ({2}s CD, not bosses)'],
   dStop:['{0} 秒止める（解けたあと {1} 秒は効かない・主と王は減速）','Stops for {0}s ({1}s immunity after; slows bosses)'],

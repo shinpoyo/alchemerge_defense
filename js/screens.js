@@ -48,7 +48,7 @@ function openDetail(id,from){
   else if(ward)st.push([TT('dSupAtk'),TT(d.dps?'dWardAtk':'dNoAtk2')]);
   else if(d.kind==='mirror'){
     st.push([TT('dDmg'),TT('dMirrorDmg')]);
-    st.push([TT('dRate'),TT('dTimes',num(d.rate))]);
+    st.push([TT('dRate'),TT('dMirrorRate')]);
   }else if(d.kind!=='trap'&&!ward){
     st.push([TT('dDmg'),d.kind==='beam'&&!d.rate?TT('dPerSec',num(d.dmg)):num(d.dmg)]);
     if(d.rate)st.push([TT('dRate'),TT('dTimes',num(d.rate))]);
