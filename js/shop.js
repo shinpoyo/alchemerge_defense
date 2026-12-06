@@ -45,11 +45,31 @@ const PLACE={tower:d=>d.kind!=='trap'&&d.kind!=='relic',trap:d=>d.kind==='trap'}
 const famOk=(d,k)=>k==='none'?!d.fam.length:d.fam.includes(k); // 2 系統の元素は、どちらの系統でも当てはまる
 const fltOk=(d,F=FLT)=>(!F.fam.size||[...F.fam].some(k=>famOk(d,k)))&&(!F.place.size||[...F.place].some(k=>PLACE[k](d)))&&(!F.role.size||[...F.role].some(k=>ROLE[k](d)));
 const power=d=>(d.dmg||0)*(d.rate||1)*(d.beams||1)+(d.dot||0);
+// 同じ★の中の並び順（2026-12-06 ユーザー決定）：★→系統→材料の順
+// 系統は ORD_FAM の順（基本元素の順。雷・氷は風の後、毒は闇の後）で、系統なしは最後。1 系統の元素が先、2 系統はその後（2 つ目の系統の順）
+// 同じ系統の中は、材料（作り方のうち一番前にある組）が前に並んでいる元素ほど前。★1 は基本元素の順（BASES のあと UNLOCK の順）
+// 系統（d.fam）は audio.js で入るので、初めて使うときに計算する
+const ORD_FAM=['flame','water','earth','wind','volt','ice','wood','light','dark','poison','sound','time','dream','soul','void'];
+let ORD=null;
+function elemOrd(){
+  if(ORD)return ORD;
+  const rank={},ids=Object.keys(ITEMS),def={},fi=f=>f===undefined?-1:ORD_FAM.indexOf(f);ids.forEach((k,i)=>def[k]=i);
+  const base=BASES.concat(Object.keys(UNLOCK));let n=0;base.forEach(k=>rank[k]=n++);
+  for(let t=2;t<=MAX_T;t++){
+    const mk=k=>{let b=[1e6,1e6];for(const[x,y]of MADE_BY[k]||[]){const a=[rank[x]??1e6,rank[y]??1e6].sort((p,q)=>p-q);if(a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]))b=a}return b}; // ★が上の材料（錆など）はまだ順位がないので後ろに回る
+    const key=k=>{const f=ITEMS[k].fam;return[f.length?fi(f[0]):99,fi(f[1]),...mk(k)]};
+    ids.filter(k=>ITEMS[k].t===t).map(k=>[k,key(k)]).sort((p,q)=>{for(let i=0;i<4;i++)if(p[1][i]!==q[1][i])return p[1][i]-q[1][i];return def[p[0]]-def[q[0]]}).forEach(([k])=>rank[k]=n++);
+  }
+  for(const k of ids)if(rank[k]===undefined)rank[k]=n++;
+  return ORD=rank;
+}
+const byOrd=(x,y)=>x.t-y.t||elemOrd()[x.id]-elemOrd()[y.id];
 function fltSort(a,F=FLT){
+  a.sort(byOrd); // 威力・値段が同じときも決まった並びにする
   if(F.sort==='cost')return a.sort((x,y)=>itemValue(x)-itemValue(y));
   if(F.sort==='pow')return a.sort((x,y)=>power(y)-power(x));
   if(F.sort==='new'){const m=[...S.made],r=id=>{const i=m.indexOf(id);return i<0?-1:i};return a.sort((x,y)=>r(y.id)-r(x.id))}
-  return a.sort((x,y)=>x.t-y.t);
+  return a;
 }
 function shopList(t){
   // t：1〜6 はその★だけ、0 は窓で選んだ★（何も選んでいなければ全部）

@@ -27,7 +27,7 @@ let detailFrom=null,detailId=null;
 function codexList(){
   const F=CFLT,a=Object.values(ITEMS).filter(d=>(!F.rank.size||F.rank.has(d.t))&&fltOk(d,F)),hideQ=fltOn(F);
   const found=a.filter(d=>disc.has(d.id)),q=hideQ?[]:a.filter(d=>!disc.has(d.id));
-  if(F.sort==='rank'){const o=[];for(let tr=1;tr<=6;tr++){const r=found.concat(q).filter(d=>d.t===tr);if(r.length)o.push({tier:tr},...r)}return o}
+  if(F.sort==='rank'){const o=[];for(let tr=1;tr<=6;tr++){const r=found.filter(d=>d.t===tr).sort(byOrd).concat(q.filter(d=>d.t===tr).sort(byOrd));if(r.length)o.push({tier:tr},...r)}return o}
   return fltSort(found,F).concat(q);
 }
 // 図鑑から開いたときは、図鑑に出ている並び（しぼりこみ・並べ替えのあと）で見つけた元素だけを前後に送れる
