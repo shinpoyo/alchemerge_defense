@@ -297,6 +297,7 @@ const KALEIDO=[
   {fam:'light',c:'#fff2a0',dmg:310,splash:52},
   {fam:'dark', c:'#c070ff',dmg:250,drain:.0225,splash:38},
 ];
+const MIRROR_T=4,MIRROR_HI=.5; // 鏡は自分（★4）より★の高い塔を、威力を半分にして映す
 // 鏡：射程内にいる攻撃系タワー（support / trap / mirror 以外）から最もティアが高いものを選ぶ
 function findMirrorSrc(sl,R){
   let best=null;
@@ -351,8 +352,9 @@ function towerFire(sl,it,dt){
   if(d.kind==='mirror'){
     ad=findMirrorSrc(sl,R);
     if(!ad){it.cd=0;return}
+    if(ad.t>MIRROR_T)ad=Object.assign({},ad,{dmg:ad.dmg*MIRROR_HI,dot:ad.dot&&ad.dot*MIRROR_HI}); // ★5以上は半分の威力で映す
   }
-  useChg(it,d,d.rate*rm);it.kick=1;
+  useChg(it,d,(d.kind==='mirror'&&ad.rate?ad.rate:d.rate)*rm); // 鏡の攻撃速度は映した塔に合わせる（照射し続ける塔は 1 秒に 1 回）it.kick=1;
   if(ad.kaleido)ad=Object.assign({},ad,pick(KALEIDO));
   if(ad.kind==='beam'){
     const bts=ts.slice(0,ad.beams||1);it.beamT=bts;it.beamC=ad.c;it.beamDur=.24;
