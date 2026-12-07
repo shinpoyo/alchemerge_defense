@@ -118,8 +118,8 @@ function ePath(e,t,r){ // 敵の輪郭：種類ごとのシルエットを描く
 }
 function drawEnemy(e){
   const t=e.stopT>0?0:S.time,r=e.r,boss=e.type==='boss';
-  const bob=e.stopT>0?0:e.type==='golem'?Math.sin(t*2.4+e.ph)*.8:e.type==='mite'?Math.sin(t*11+e.ph)*.7:Math.sin(t*5+e.ph)*1.5,
-        sway=e.stopT>0?0:e.type==='wisp'?Math.sin(t*3.1+e.ph)*2:(e.type==='shade'||boss)?Math.sin(t*1.7+e.ph)*1.2:0;
+  const wk=sprWalks(e),bob=e.stopT>0||wk?0:e.type==='golem'?Math.sin(t*2.4+e.ph)*.8:e.type==='mite'?Math.sin(t*11+e.ph)*.7:Math.sin(t*5+e.ph)*1.5,
+        sway=e.stopT>0||wk?0:e.type==='wisp'?Math.sin(t*3.1+e.ph)*2:(e.type==='shade'||boss)?Math.sin(t*1.7+e.ph)*1.2:0;
   const sg=e.P.seg[e.P.seg.length-1],ux=(sg.bx-sg.ax)/sg.l,uy=(sg.by-sg.ay)/sg.l,back=e.siege?30-Math.max(0,e.lunge||0)*14:0;
   if(e.siege){const k=clamp(1-e.atk/(e.atkEvery||SIEGE_EVERY),0,1);ctx.save();ctx.translate(e.x-ux*30,e.y-uy*30);ctx.strokeStyle=rgba('#ff3b6b',.35+k*.65);ctx.lineWidth=3;ctx.lineCap='round';
     ctx.beginPath();ctx.arc(0,0,r+9,-Math.PI/2,-Math.PI/2+TAU*k);ctx.stroke();ctx.restore()}
@@ -147,7 +147,7 @@ function drawEnemy(e){
     ctx.strokeStyle=rgba('#ffffff',e.kb/.3);ctx.lineWidth=2;ctx.lineCap='round';
     for(const oy of[-r*.5,0,r*.5]){ctx.beginPath();ctx.moveTo(r+4,oy);ctx.lineTo(r+14,oy);ctx.stroke();ctx.beginPath();ctx.moveTo(-r-4,oy);ctx.lineTo(-r-14,oy);ctx.stroke()}
   }
-  const spr=drawSprite(e,t,r,rage); // 絵で描く（sprites.js）。絵がまだ読みこめていなければ、これまでの形で描く
+  const spr=wk?sprWalk(e,t,r,rage):drawSprite(e,t,r,rage); // 絵で描く（sprites.js。歩き方のある絵は sprWalk で歩かせる）。絵がまだ読みこめていなければ、これまでの形で描く
   if(!spr){  ePath(e,t,r);
   if(e.flash>0)ctx.fillStyle='#ffffff';
   else{const bg2=ctx.createLinearGradient(0,-r*1.2,0,r),fc=rage?(e.phase>2?['#8a3a10','#1c0a04']:['#7a1c1c','#190505']):{shade:['#2a1e5c','#070512'],wisp:['#6b1e63','#14061e'],golem:['#6e4a26','#150d05'],mite:['#14523f','#03110c'],boss:['#57152c','#0d0307'],runner:['#5c4a12','#121003'],flyer:['#174a63','#04121a'],splitter:['#1d5226','#04140a'],healer:['#8a84a6','#1c1a2a'],armored:['#3e4c63','#0a0d15']}[e.type];bg2.addColorStop(0,fc[0]);bg2.addColorStop(1,fc[1]);ctx.fillStyle=bg2}
