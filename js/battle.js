@@ -408,6 +408,7 @@ function towerFire(sl,it,dt){
 function shotHit(s){HIT=s.src||null;shotHit0(s);HIT=null}
 function shotHit0(s){
   const d=s.d,dm=d.dmg*s.m;
+  if(d.fuse){(S.fuses=S.fuses||[]).push({t:d.fuse,T:d.fuse,x:s.x,y:s.y,d,m:s.m,dm,src:HIT});return} // 爆弾：落ちた場所で少し遅れて爆ぜる
   if(d.splash){sfx.hit(d);
     for(const e of S.enemies){if(e.dead)continue;if((e.x-s.x)**2+(e.y-s.y)**2<(d.splash+e.r)**2){if(s.hit)s.hit.add(e);applyHit(e,d,s.m,d.c);hurt(e,dm,d.fam)}}
     if(s.rico>0){if(!s.hit)s.hit=new Set();if(s.tg)s.hit.add(s.tg);spawnRico(s.x,s.y,d,s.m,s.rico,s.hit)}
@@ -420,6 +421,7 @@ function shotHit0(s){
 }
 function update(dt){
   S.time+=dt;
+  if(S.fuses&&S.fuses.length){for(const o of S.fuses){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of S.enemies)if(!e.dead&&(e.x-o.x)**2+(e.y-o.y)**2<(o.d.splash+e.r)**2)applyHit(e,o.d,o.m,o.d.c);blast(o.x,o.y,o.d.splash,o.dm,o.d,false);HIT=null}S.fuses=S.fuses.filter(o=>!o.done)}
   if(S.echoes&&S.echoes.length){for(const o of S.echoes){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of inRange(o.x,o.y,o.R)){applyHit(e,o.ad,o.m,o.ad.c);hurt(e,o.ad.dmg*o.m*ECHO_POW,o.ad.fam)}HIT=null;if(FX){pulseFx(VIS[o.ad.id],o.x,o.y,o.R*.85,o.ad);sfx.shoot(o.ad)}}S.echoes=S.echoes.filter(o=>!o.done)}
   if(S.active){
     S.wt+=dt;
@@ -467,7 +469,7 @@ function update(dt){
     if(it.hide>0||it.held||sl.bench){it.beamT.length=0;continue}
     if(sl.path){ // 罠：上を通る敵にかかり続ける
       const d=ITEMS[it.id],tr=d.range*moonTrap(); // 月の恵み：深い罠
-      if(d.boom){if(S.enemies.some(e=>!e.dead&&!e.def.fly&&(e.x-sl.x)**2+(e.y-sl.y)**2<(d.range+e.r*.5)**2))explode(sl,d);continue} // 火薬：踏まれたら爆ぜて消える
+      if(d.boom){if(it.cd>0){it.cd-=dt;continue}if(S.enemies.some(e=>!e.dead&&!e.def.fly&&(e.x-sl.x)**2+(e.y-sl.y)**2<(d.range+e.r*.5)**2))explode(sl,d);continue} // 火薬：踏まれたら爆ぜて消える（地雷・地雷原は消えずに、しばらくするとまた爆ぜる）
       for(const e of S.enemies){if(!e.dead&&!e.def.fly){if((e.x-sl.x)**2+(e.y-sl.y)**2<(tr+e.r*.5)**2)applyHit(e,d,enhM(it)*moonTrap(),d.c,sl);else if(e._mirSl===sl)e._mirSl=null}} // 飛ぶ敵は罠にかからない
       continue;
     }

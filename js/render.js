@@ -324,7 +324,7 @@ function render(dt){
     ctx.fillStyle=rgba(d.c,.2+pu*.08);ctx.strokeStyle=rgba(d.c,.55);ctx.lineWidth=1.5;
     ctx.beginPath();ctx.arc(s.x,s.y,d.range+pu*1.5,0,TAU);ctx.fill();ctx.stroke();
     trapFx(s,it,d,T,dt);
-    const off=rankOff(it);drawItem(it,it.rx,it.ry,.8,off?.3:.9);if(off)banMark(it.rx+17,it.ry-17)}
+    const off=rankOff(it);drawItem(it,it.rx,it.ry,.8,off?.3:it.cd>0?.4:.9);if(off)banMark(it.rx+17,it.ry-17)} // 地雷：爆ぜたあと、また爆ぜられるまでは薄く
   for(const e of S.enemies)if(!sprTall(e))drawEnemy(e);
   // 置いてある元素
   ctx.save();if(S.benchShake>0){S.benchShake-=dt}
@@ -352,6 +352,9 @@ function render(dt){
       ctx.save();ctx.translate(e.x,e.y);ctx.rotate(T*5+it.ph);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;const q=7+d.t*2;
       for(let i=0;i<2;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(-q,0);ctx.lineTo(q,0);ctx.stroke()}ctx.restore()}}
   for(const s of S.shots)drawShot(s);
+  if(S.fuses)for(const o of S.fuses){const p=1-o.t/o.T,bl=Math.sin(p*p*40)>0; // 爆弾：導火線が燃えて、爆ぜる直前ほど速く点滅
+    ctx.fillStyle='#2a2028';ctx.beginPath();ctx.arc(o.x,o.y,6,0,TAU);ctx.fill();ctx.strokeStyle=bl?'#ffe45c':o.d.c;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=bl?'#fffbe8':'#ffd27a';ctx.beginPath();ctx.arc(o.x+3,o.y-7,2+p*1.5,0,TAU);ctx.fill()}
   for(const f of fx){
     f.t+=dt;if(f.t<0)continue;const k=Math.min(1,f.t/f.dur);
     if(f.ty==='ring'){const e=1-(1-k)**3;ctx.strokeStyle=rgba(f.color,1-k);ctx.lineWidth=f.lw*(1-k*.6);ctx.beginPath();ctx.arc(f.x,f.y,f.r0+(f.r1-f.r0)*e,0,TAU);ctx.stroke()}

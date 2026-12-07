@@ -8,10 +8,14 @@ function tryCombine(a,b){
 }
 function dropOn(from,to){dropOn0(from,to);if(!S.active)saveRun()}
 const nearCore=(x,y)=>(x-CORE.x)**2+(y-CORE.y)**2<=42*42;
-function explode(sl,d){ // 火薬：まわりの影すべてに大きな威力。罠は消える
-  sl.item=null;
-  for(const e of S.enemies)if(!e.dead&&(e.x-sl.x)**2+(e.y-sl.y)**2<(d.splash+e.r)**2)hurt(e,d.boom,d.fam,d.id);
-  if(FX){ring(sl.x,sl.y,'#ffe45c',d.splash,.45,4);ring(sl.x,sl.y,d.c,d.splash*.6,.35,3);burst(sl.x,sl.y,d.c,28,220);sparks(sl.x,sl.y,'#ffd27a',24,300);shake(6);sfx.boom();buzz(30);floatText(sl.x,sl.y-26,TT('stBoom'),'#ffd27a',FS.f2)}
+function explode(sl,d){ // 火薬：まわりの影すべてに大きな威力。罠は消える／地雷・地雷原：消えずに rearm 秒でまた爆ぜられる
+  const it=sl.item,m=d.rearm?enhM(it)*moonTrap():1;
+  if(d.rearm)it.cd=d.rearm;else sl.item=null;
+  blast(sl.x,sl.y,d.splash,d.boom*m,d,!d.rearm);
+}
+function blast(x,y,R,dmg,d,big){ // 爆発：まわり R の影すべてに dmg（火薬・地雷・爆弾）
+  for(const e of S.enemies)if(!e.dead&&(e.x-x)**2+(e.y-y)**2<(R+e.r)**2)hurt(e,dmg,d.fam,d.id);
+  if(FX){ring(x,y,'#ffe45c',R,.45,4);ring(x,y,d.c,R*.6,.35,3);burst(x,y,d.c,big?28:18,220);sparks(x,y,'#ffd27a',big?24:14,300);shake(big?6:3);sfx.boom();if(big){buzz(30);floatText(x,y-26,TT('stBoom'),'#ffd27a',FS.f2)}}
 }
 function useRelic(sl){ // 聖灰：砦へ運ぶと消えて灯がもどる
   const it=sl.item,d=it&&ITEMS[it.id];if(!d||d.kind!=='relic')return false;

@@ -123,7 +123,7 @@ const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame'
   tank:'metal',katana:'metal',fortress:'metal',wraith:'dark',hyakki:'dark',forest:'poison',yggdrasil:'light',holysword:'light',myth:'light',
   ryugu:'water',seaserpent:'water',poseidon:'water',paradise:'water',thunderstorm:'volt',fujinraijin:'volt',kamikaze:'wind',particle:'light',photon:'light',galaxy:'light',cosmos:'light',
   icespear:'ice',absolutezero:'ice',foxfire:'flame',solarflare:'flame',ninetails:'flame',rinne:'flame',
-  seihai:'light',elixir:'light',kiyome:'light',sabi:'metal',hougyoku:'dragon',fushoku:'poison',seiiki:'light',kayaku:'flame',ekibyo:'poison',barbwire:'metal',kosenjo:'dark',haikyo:'earth',
+  seihai:'light',elixir:'light',kiyome:'light',sabi:'metal',hougyoku:'dragon',fushoku:'poison',seiiki:'light',kayaku:'flame',jirai:'flame',jiraigen:'flame',bakudan:'flame',ekibyo:'poison',barbwire:'metal',kosenjo:'dark',haikyo:'earth',
   wood:'wood',thicket:'wood',root:'wood',thorn:'wood',thornwall:'wood',leaves:'wind',charcoal:'flame',blackflame:'flame',gokuen:'flame',
   flower:'poison',venom:'poison',toxin:'poison',jungle:'wood',jukai:'wood',diamond:'light',
   light:'light',flash:'light',ray:'light',rainbow:'light',gem:'light',aurora:'light',firefly:'light',hotaru:'light',holylight:'light',laser:'light',tenkou:'light',
