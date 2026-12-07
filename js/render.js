@@ -153,8 +153,8 @@ function drawEnemy(e){
   else{const bg2=ctx.createLinearGradient(0,-r*1.2,0,r),fc=rage?(e.phase>2?['#8a3a10','#1c0a04']:['#7a1c1c','#190505']):{shade:['#2a1e5c','#070512'],wisp:['#6b1e63','#14061e'],golem:['#6e4a26','#150d05'],mite:['#14523f','#03110c'],boss:['#57152c','#0d0307'],runner:['#5c4a12','#121003'],flyer:['#174a63','#04121a'],splitter:['#1d5226','#04140a'],healer:['#8a84a6','#1c1a2a'],armored:['#3e4c63','#0a0d15']}[e.type];bg2.addColorStop(0,fc[0]);bg2.addColorStop(1,fc[1]);ctx.fillStyle=bg2}
   ctx.fill();
   if(e.stopT>0){ctx.fillStyle='rgba(200,242,255,.52)';ctx.fill()} // 停止：青白く凍りつく
-  ctx.strokeStyle=e.stopT>0?'#e6f9ff':e.slowT>0?'#8fe6ff':e.dotT>0?(e.dotK?'#a8f06a':'#ff8a3a'):e.def.rim;ctx.lineWidth=(boss?2.5:e.type==='armored'?2.4:1.6)+(e.stopT>0?1.2:e.slowT>0||e.dotT>0?.8:0);ctx.stroke();
-  if(e.dotT>0&&e.dotK){ctx.fillStyle='#a8f06a55';ctx.fill()} // 毒：体が緑がかる
+  ctx.strokeStyle=e.stopT>0?'#e6f9ff':e.slowT>0?'#8fe6ff':e.pdT>0?'#a8f06a':e.dotT>0?'#ff8a3a':e.def.rim;ctx.lineWidth=(boss?2.5:e.type==='armored'?2.4:1.6)+(e.stopT>0?1.2:e.slowT>0||e.dotT>0||e.pdT>0?.8:0);ctx.stroke();
+  if(e.pdT>0){ctx.fillStyle='#a8f06a55';ctx.fill()} // 毒：体が緑がかる
   if(e.stopT>0){ // 停止：体を包む氷の結晶と冷気の輪
     ctx.strokeStyle='rgba(230,249,255,.85)';ctx.lineWidth=1.5;ctx.beginPath();
     for(let i=0;i<6;i++){const a=i/6*TAU+Math.PI/6,rx=Math.cos(a)*(r+3.5),ry=Math.sin(a)*(r+3.5);ctx[i?'lineTo':'moveTo'](rx,ry)}
