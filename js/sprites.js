@@ -4,15 +4,15 @@
    img/enemies/<種類>.webp：左半分が体（種類の色で暗く塗った「影」）、右半分が光る所（目・溶岩・炎など）。
    鎧の影は体が灰色の明暗、光る所が白で、防ぐ系統の色にここで染める。
    絵がまだ読みこめていないあいだは、これまでの形（render.js の ePath）で描く */
-const SPR_DEF={ // face：絵の向き（-1 左向き、1 右向き、0 正面。進む向きに合わせて左右を返す）、k：絵の大きさ（半径の何倍）
-  shade:{face:0,k:2.7},wisp:{face:-1,k:2.9},golem:{face:0,k:2.5},mite:{face:-1,k:3.1},runner:{face:1,k:2.8},
-  flyer:{face:0,k:3.4},splitter:{face:0,k:2.6},healer:{face:0,k:2.9},armored:{face:1,k:3},boss:{face:0,k:2.9},
-  king_ice:{face:0,k:4.8,rim:'#8fe6ff',foot:1},king_fire:{face:-1,k:5.2,rim:'#ff7a2a',foot:1},
-  king_corridor:{face:0,k:4.3,rim:'#b48cff',foot:1},king_garden:{face:0,k:5.6,rim:'#7ac85a',foot:1},king_valley:{face:0,k:5,rim:'#c0a0ff',foot:1},
-  king_gates_flame:{face:-1,k:5.5,rim:'#ff7a2a',foot:1},king_gates_ice:{face:1,k:5.6,rim:'#8fe6ff',foot:1},king_throne:{face:0,k:5.4,rim:'#ff3b6b',foot:1},
-  king_hg_earth:{face:0,k:4,rim:'#e0a050',foot:1},king_hg_wind:{face:0,k:5.6,rim:'#7df0c0',foot:1},king_altar:{face:0,k:4.4,rim:'#ff9a5a',foot:1},
-  king_sunken:{face:0,k:5.5,rim:'#4aa8ff',foot:1},king_forest:{face:0,k:5.6,rim:'#6affc0',foot:1},king_swamp:{face:0,k:5.6,rim:'#b070ff',foot:1},
-  king_cathedral:{face:0,k:4.9,rim:'#fff2a0',foot:1},king_crossroads:{face:0,k:4.2,rim:'#ff6a4a',foot:1},king_starfall:{face:0,k:4,rim:'#a0c0ff',foot:1}}; // king_*：ステージ専用の夜の王（stages.js の king）。rim：縁どりの色、foot：足もとを道に合わせる（大きい絵）
+const SPR_DEF={ // face：絵の向き（-1 左向き、1 右向き、0 正面。進む向きに合わせて左右を返す）、k：絵の大きさ（半径の何倍）、walk：歩き方（sprWalk。ないものは今までどおり時間で揺れる＝飛ぶ影・炎のしずく）
+  shade:{walk:'hop',face:0,k:2.7},wisp:{face:-1,k:2.9},golem:{walk:'waddle',face:0,k:2.5},mite:{walk:'hop',face:-1,k:3.1},runner:{walk:'lean',face:1,k:2.8},
+  flyer:{face:0,k:3.4},splitter:{walk:'hop',face:0,k:2.6},healer:{walk:'float',face:0,k:2.9},armored:{walk:'waddle',face:1,k:3},boss:{walk:'waddle',face:0,k:2.9},
+  king_ice:{walk:'stomp',face:0,k:4.8,rim:'#8fe6ff',foot:1},king_fire:{walk:'stomp',face:-1,k:5.2,rim:'#ff7a2a',foot:1},
+  king_corridor:{walk:'jelly',face:0,k:4.3,rim:'#b48cff',foot:1},king_garden:{walk:'slither',face:0,k:5.6,rim:'#7ac85a',foot:1},king_valley:{walk:'stomp',face:0,k:5,rim:'#c0a0ff',foot:1},
+  king_gates_flame:{walk:'lean',face:-1,k:5.5,rim:'#ff7a2a',foot:1},king_gates_ice:{walk:'lean',face:1,k:5.6,rim:'#8fe6ff',foot:1},king_throne:{walk:'stomp',face:0,k:5.4,rim:'#ff3b6b',foot:1},
+  king_hg_earth:{walk:'stomp',face:0,k:4,rim:'#e0a050',foot:1},king_hg_wind:{walk:'float',face:0,k:5.6,rim:'#7df0c0',foot:1},king_altar:{walk:'stomp',face:0,k:4.4,rim:'#ff9a5a',foot:1},
+  king_sunken:{walk:'float',face:0,k:5.5,rim:'#4aa8ff',foot:1},king_forest:{walk:'scuttle',face:0,k:5.6,rim:'#6affc0',foot:1},king_swamp:{walk:'jelly',face:0,k:5.6,rim:'#b070ff',foot:1},
+  king_cathedral:{walk:'float',face:0,k:4.9,rim:'#fff2a0',foot:1},king_crossroads:{walk:'lean',face:0,k:4.2,rim:'#ff6a4a',foot:1},king_starfall:{walk:'slither',face:0,k:4,rim:'#a0c0ff',foot:1}}; // king_*：ステージ専用の夜の王（stages.js の king）。rim：縁どりの色、foot：足もとを道に合わせる（大きい絵）
 const SPR={};
 const sprKey=e=>{ // 最後の波の夜の王は、ステージ専用の絵があればそれ。門が 2 つのステージは king が {門の系統:絵} で、門ごとの王に別の絵
   if(!e.final)return e.type;const k=STAGES[STAGE].king,q=k&&(typeof k==='string'?k:k[e.gate]);return q&&SPR[q]?q:e.type};
@@ -72,6 +72,31 @@ function drawSprite(e,t,r,rage){
     ctx.fillStyle='#e6f9ff';for(const sx of[-1,0,1]){const bx=sx*rv*.55*z,hh=(4+r*.35)*z*(sx?1:1.4);ctx.beginPath();ctx.moveTo(bx-3,fy+r*.1);ctx.lineTo(bx,fy+r*.1-hh);ctx.lineTo(bx+3,fy+r*.1);ctx.fill()}}
   if(arm){famAura(e,t,rv*1.25);if(e.block>0){ctx.strokeStyle=rgba(fc,e.block/.3);ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,rv+4,0,TAU);ctx.stroke()}} // はじいた瞬間：系統の色の輪
   return true;
+}
+/* 歩き方：一歩の進みを「進んだ道のり」で決める（遅くなれば足どりも遅く、止まれば止まる）。足もとに影を置く。大きい王は動きを小さめにする
+   hop ぴょこぴょこ（跳ねて着地でつぶれる）／waddle よちよち（足もとを軸に左右へ傾く）／lean 前のめり（進む向きに傾き、一歩ごとに土ぼこり）／float 宙に浮く（ゆっくり上下）
+   jelly ぷるん（その場で伸び縮み）／slither くねる（左右にうねる）／stomp ずしん（一歩ごとに沈み、地面に輪と土ぼこり、画面が軽く揺れる）／scuttle カサカサ（細かく速い足どり） */
+const sprWalks=e=>{const k=sprKey(e);return!!(SPR[k]&&SPR_DEF[k].walk)};
+function sprWalk(e,t,r,rage){
+  const b=sprBox(e,r),W=b.D.walk,tall=b.D.foot,fy=b.y+b.h-(tall?r*.1:r*.25);
+  const stride=(tall?r*1.1:r*1.25)*(W==='scuttle'?.4:1),dd=Math.min(Math.abs(e.d-(e.pd??e.d)),stride); // 押し戻しなどで大きく動いても、一歩ぶんまで
+  e.pd=e.d;e.sp=(e.sp??e.ph)+dd/stride*Math.PI;
+  const s=Math.sin(e.sp),a=Math.abs(s),cs=e.P.seg.find(q=>e.d<=q.s+q.l)||e.P.seg[e.P.seg.length-1],vx=(cs.bx-cs.ax)/cs.l,dir=Math.abs(vx)>.2?Math.sign(vx):0;
+  let hop=0,rot=0,sx=1,sy=1,sh=1,ox=0;
+  const step=()=>{const st=Math.floor(e.sp/Math.PI),go=e.stp!=null&&st!==e.stp&&!e.dead&&FX;e.stp=st;return go}; // 足が地面に着いた瞬間
+  if(W==='hop'){hop=a*r*.4;sy=1-(1-a)*.1+a*.05;sx=2-sy;sh=1-a*.35}
+  else if(W==='waddle'){rot=s*(tall?.06:.13);hop=a*r*(tall?.05:.12);sh=1-a*.12}
+  else if(W==='lean'){rot=dir*(tall?.07:.15)+s*.02;hop=a*r*(tall?.06:.18);sh=1-a*.15;
+    if(step()){const n=tall?7:3;for(let i=0;i<n;i++)P(e.x+rnd(-r,r)*(tall?1:.6),e.y+fy+rnd(-2,2),rnd(-30,30)-vx*25,rnd(-22,-4),rnd(.35,.6),rnd(tall?2.4:1.4,tall?4:2.6),'#8a7a9a',{drag:3})}}
+  else if(W==='float'){hop=(.6+.4*Math.sin(t*2.2+e.ph))*r*.55;rot=Math.sin(t*1.3+e.ph)*.05;sh=1-hop/r*.5}
+  else if(W==='jelly'){const q=Math.sin(e.sp*.8);sy=1+q*.07;sx=1-q*.06;sh=1+q*.05}
+  else if(W==='slither'){const q=Math.sin(e.sp*.5);rot=q*.07;ox=q*r*.35}
+  else if(W==='scuttle'){hop=a*r*.05;rot=Math.sin(e.sp*2)*.025;sh=1-a*.05}
+  else if(W==='stomp'){hop=a*r*.05;sy=1-Math.max(0,.18-a)*.25;sx=2-sy;rot=dir*.03;sh=1-a*.1;
+    if(step()){shake(2.2);FXP({ty:'ring',x:e.x,y:e.y+fy,color:'#b8a8c8',r0:r*.6,r1:r*2.4,dur:.45,lw:2});for(let i=0;i<9;i++)P(e.x+rnd(-r,r)*1.4,e.y+fy+rnd(-2,2),rnd(-55,55),rnd(-26,-6),rnd(.4,.7),rnd(2.4,4.2),'#8a7a9a',{drag:3})}}
+  ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(0,fy,b.w*.32*sh,r*.28*sh+1,0,0,TAU);ctx.fill(); // 足もとの影
+  ctx.save();ctx.translate(ox,fy);ctx.rotate(rot);ctx.scale(sx,sy);ctx.translate(0,-fy-hop/sy);
+  const ok=drawSprite(e,t,r,rage);ctx.restore();return ok;
 }
 // 鎧の影：防ぐ系統ごとに、体のまわりを舞うもの
 function famAura(e,t,R){
