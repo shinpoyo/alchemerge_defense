@@ -75,7 +75,8 @@ function openDetail(id,from){
   if(d.gold)fx2.push([TT('dGoldK'),TT('dGoldV',d.gold)]);
   if(d.heal)fx2.push([TT('dHealK'),TT('dHealV',d.heal)]);
   if(d.rust)fx2.push([TT('dRustK'),TT('dRustV')]);
-  if(d.boom)fx2.push([TT('dBoomK'),TT('dBoomV',d.boom,d.splash)]);
+  if(d.boom)fx2.push([TT('dBoomK'),d.rearm?TT('dBoomRe',d.boom,d.splash,num(d.rearm)):TT('dBoomV',d.boom,d.splash)]);
+  if(d.fuse)fx2.push([TT('dFuseK'),TT('dFuseV',num(d.fuse))]);
   if(d.plague)fx2.push([TT('dPlagueK'),TT('dPlagueV',d.plague)]);
   if(d.echo)fx2.push([TT('dEchoK'),TT('dEchoV',num(d.echo),Math.round(ECHO_POW*100))]);
   if(d.knock)fx2.push([TT('stKnock'),TT('dKnock')]);

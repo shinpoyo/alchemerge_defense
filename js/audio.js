@@ -123,7 +123,7 @@ const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame'
   tank:'metal',katana:'metal',fortress:'metal',wraith:'dark',hyakki:'dark',forest:'poison',yggdrasil:'light',holysword:'light',myth:'light',
   ryugu:'water',seaserpent:'water',poseidon:'water',paradise:'water',thunderstorm:'volt',fujinraijin:'volt',kamikaze:'wind',particle:'light',photon:'light',galaxy:'light',cosmos:'light',
   icespear:'ice',absolutezero:'ice',foxfire:'flame',solarflare:'flame',ninetails:'flame',rinne:'flame',
-  seihai:'light',elixir:'light',kiyome:'light',sabi:'metal',hougyoku:'dragon',fushoku:'poison',seiiki:'light',kayaku:'flame',ekibyo:'poison',barbwire:'metal',kosenjo:'dark',haikyo:'earth',
+  seihai:'light',elixir:'light',kiyome:'light',sabi:'metal',hougyoku:'dragon',fushoku:'poison',seiiki:'light',kayaku:'flame',jirai:'flame',jiraigen:'flame',bakudan:'flame',daibakuhatsu:'flame',supernova:'light',bigbang:'flame',ekibyo:'poison',barbwire:'metal',kosenjo:'dark',haikyo:'earth',
   wood:'wood',thicket:'wood',root:'wood',thorn:'wood',thornwall:'wood',leaves:'wind',charcoal:'flame',blackflame:'flame',gokuen:'flame',
   flower:'poison',venom:'poison',toxin:'poison',jungle:'wood',jukai:'wood',diamond:'light',
   light:'light',flash:'light',ray:'light',rainbow:'light',gem:'light',aurora:'light',firefly:'light',hotaru:'light',holylight:'light',laser:'light',tenkou:'light',
@@ -138,7 +138,7 @@ Object.assign(FAMOF,{void:'void',shinkuu:'void',seijaku:'void',kanbatsu:'void',a
 // 鋼・竜の系統はなくした（無系統）。発射音の音色だけは元のまま残す
 const TONE={};for(const k in FAMOF)if(FAMOF[k]==='metal'||FAMOF[k]==='dragon'){TONE[k]=FAMOF[k];delete FAMOF[k]}
 // 2 つの系統を持つ元素（先に書いたほうが音色の系統）。鎧・結界・属性シナジーは、どれか 1 つが当てはまれば働く
-const MULTI={blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','flame'],blueflame:['flame','ice'],hotspring:['water','flame'],
+const MULTI={supernova:['light','flame'],bigbang:['flame','void'],blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','flame'],blueflame:['flame','ice'],hotspring:['water','flame'],
   cataclysm:['volt','ice'],typhoon:['wind','water'],storm:['wind','water'],sun:['flame','light'],
   forest:['wood','poison'],abyss:['poison','dark'],yggdrasil:['wood','light'],kagerou:['light','flame'],
   photon:['light','volt'],hellmouth:['flame','poison'],chaos:['flame','ice'],fujinraijin:['volt','wind'],eternity:['dark','volt'],mugen:['dark','ice'],
