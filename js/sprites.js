@@ -52,7 +52,7 @@ function drawSprite(e,t,r,rage){
   const arm=e.type==='armored',fc=arm?(ELEM[e.armor]||ELEM.earth).c:null,gc=e.gate&&ELEM[e.gate].c; // 門ごとの系統の敵：縁どりと体を系統の色にする
   ctx.save();
   if(D.face){const cs=e.P.seg.find(q=>e.d<=q.s+q.l)||e.P.seg[e.P.seg.length-1],vx=cs.bx-cs.ax;if(vx*D.face<-.01)ctx.scale(-1,1)}
-  const rim=e.stopT>0?'#e6f9ff':e.slowT>0?'#8fe6ff':e.dotT>0?(e.dotK?'#a8f06a':'#ff8a3a'):gc||fc||D.rim||e.def.rim,o=e.type==='boss'||gc?1.6:1.1,R=sprTint(S0,rim);
+  const rim=e.stopT>0?'#e6f9ff':e.slowT>0?'#8fe6ff':e.pdT>0?'#a8f06a':e.dotT>0?'#ff8a3a':gc||fc||D.rim||e.def.rim,o=e.type==='boss'||gc?1.6:1.1,R=sprTint(S0,rim);
   for(const[dx,dy]of[[o,0],[-o,0],[0,o],[0,-o]])ctx.drawImage(R,x+dx,y+dy,w,h); // 縁どり
   if(e.flash>0&&!D.foot)ctx.drawImage(S0.white,x,y,w,h);
   else{
@@ -62,7 +62,7 @@ function drawSprite(e,t,r,rage){
     if(rage){ctx.globalAlpha=.45;ctx.drawImage(sprTint(S0,e.phase>2?'#c0601a':'#b02020'),x,y,w,h);ctx.globalAlpha=1} // 怒り：体が赤く
     ctx.globalCompositeOperation='lighter';if(D.foot){ctx.globalAlpha=.4;ctx.drawImage(B.glow,x,y,w,h)}else{ctx.drawImage(B.glow,x,y,w,h);ctx.globalAlpha=.6;ctx.drawImage(B.glow,x,y,w,h)}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'; // 光る所を足す（大きい王は光る所が広いので弱めに 1 回だけ）
     if(e.stopT>0){ctx.globalAlpha=.52;ctx.drawImage(sprTint(S0,'#c8f2ff'),x,y,w,h);ctx.globalAlpha=1} // 停止：青白く凍りつく
-    if(e.dotT>0&&e.dotK){ctx.globalAlpha=.33;ctx.drawImage(sprTint(S0,'#a8f06a'),x,y,w,h);ctx.globalAlpha=1} // 毒：体が緑がかる
+    if(e.pdT>0){ctx.globalAlpha=.33;ctx.drawImage(sprTint(S0,'#a8f06a'),x,y,w,h);ctx.globalAlpha=1} // 毒：体が緑がかる
     if(e.flash>0){ctx.globalAlpha=.22;ctx.drawImage(S0.white,x,y,w,h);ctx.globalAlpha=1} // 大きい王の被弾：真っ白にせず、うっすら明るくするだけ（体が見えなくならないように）
   }
   ctx.restore();

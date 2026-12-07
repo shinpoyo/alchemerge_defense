@@ -54,7 +54,7 @@ function spawnEnemy(q){
   const armor=d.armor?armorFam(S.wave):null,sk=armor?'armored'+S.wave:q.type; // 鎧の影は、防ぐ系統が波ごとに変わるので、波ごとに紹介する
   if(!S.seen[sk]&&TX['e_'+q.type]){S.seen[sk]=1;if(FX)fx.push({ty:'text',x:W/2,y:96,txt:armor?TT('e_armored',TT('f_'+armor)):TT('e_'+q.type),color:armor?ELEM[armor].c:d.rim,size:13,t:0,dur:armor?4:3.2})} // 初めて出た種類は一言で紹介
   S.enemies.push({type:q.type,def:d,P,hp,max:hp,d:0,x:P.pts[0][0],y:P.pts[0][1],r:d.r*(q.m>1?1.25:1),
-    slow:0,slowT:0,dot:0,dotT:0,dotC:'#fff',silT:0,flash:0,ph:rnd(TAU),reward:q.call?S.budget*d.w/S.wsum*KING_CALL_MANA:q.free?0:S.budget*d.w/S.wsum,dead:false,final,armor,gate,healT:rnd(.5,HEAL_EVERY)});
+    slow:0,slowT:0,dot:0,dotT:0,pd:0,pdT:0,dotC:'#fff',silT:0,flash:0,ph:rnd(TAU),reward:q.call?S.budget*d.w/S.wsum*KING_CALL_MANA:q.free?0:S.budget*d.w/S.wsum,dead:false,final,armor,gate,healT:rnd(.5,HEAL_EVERY)});
   foeSeen(S.enemies[S.enemies.length-1]);
   if(q.type!=='boss'){const e=S.enemies[S.enemies.length-1];e.born=e.bornMax=SPAWN_BORN} // 通常の敵も短くふくらんで現れる（見た目だけ）
   if(q.type==='boss'){ // 主・王の登場：入口から闇が噴き出し、体がふくらんで現れる
@@ -199,8 +199,12 @@ function applyHit(e,d,m,color,sl){
   if(isTr&&tk.dot!==1)m*=tk.dot;
   const slw=((d.stun||0)>=1||(d.stop||0)>=1)&&d.kind==='trap'&&!d.bossStop&&isBoss?d.slow*.5:d.slow,sT=(isTr?TRAP_LINGER*tk.lin:d.slowT)*dmDur;
   if(slw&&(slw>=e.slow||e.slowT<=0)){if(e.slowT<=0)tag(e,'stSlow','#8fe6ff');e.slowNR=isTr;e.slow=slw;e.slowT=e.slow===slw?Math.max(e.slowT||0,sT):sT}
-  if(d.dot&&(d.dot*m>=e.dot||e.dotT<=0)){const pz=POISON.has(d.id);if(e.dotT<=0)tag(e,pz?'stPoison':'stBurn',pz?'#a8f06a':'#ffa060');e.dot=d.dot*m;e.dotT=d.dotT*dmDur;e.dotC=color;e.dotK=pz?1:0;e.dotF=d.fam;e.dotSrc=d.id;e.dotIt=HIT?HIT.it:(sl&&sl.item||null)}
-  if(d.plague&&e.dotT>0&&e.dotK){if(!e.plague)tag(e,'stPlague','#c8f070');e.plague=d.plague} // 疫病：この影が毒のまま倒れると、まわりへうつる
+  // 燃焼（e.dot）と毒（e.pd）は別々の枠：同じ敵が燃えながら毒にもかかる（2026-12-07。それまでは 1 つの枠を取り合い、燃やす塔の隣で毒がかからなかった）
+  // それぞれの枠の中では、強いほうが残る（重ねがけはしない）
+  if(d.dot){const it0=HIT?HIT.it:(sl&&sl.item||null);
+    if(POISON.has(d.id)){if(d.dot*m>=e.pd||e.pdT<=0){if(e.pdT<=0)tag(e,'stPoison','#a8f06a');e.pd=d.dot*m;e.pdT=d.dotT*dmDur;e.pdF=d.fam;e.pdSrc=d.id;e.pdIt=it0}}
+    else if(d.dot*m>=e.dot||e.dotT<=0){if(e.dotT<=0)tag(e,'stBurn','#ffa060');e.dot=d.dot*m;e.dotT=d.dotT*dmDur;e.dotC=color;e.dotF=d.fam;e.dotSrc=d.id;e.dotIt=it0}}
+  if(d.plague&&e.pdT>0){if(!e.plague)tag(e,'stPlague','#c8f070');e.plague=d.plague} // 疫病：この影が毒のまま倒れると、まわりへうつる
 }
 // 影の図鑑の記録（演出を出さない自動プレイ FX=false では数えない）
 const foeKey=e=>e.final?sprKey(e):e.type;
@@ -214,10 +218,10 @@ function kill(e){
   if(e.def.split&&!e.dead){ // 分かれる影：倒れた場所から小さい影が出る（魔力は親のぶんだけ）
     for(let i=0;i<e.def.split;i++){const hp=e.max*.3;
       S.enemies.push({type:'mite',def:ENEMY.mite,P:e.P,hp,max:hp,d:Math.max(0,e.d-i*9),x:e.x,y:e.y,r:ENEMY.mite.r*1.15,
-        slow:0,slowT:0,dot:0,dotT:0,dotC:'#fff',silT:0,flash:0,ph:rnd(TAU),reward:0,dead:false,final:false,gate:e.gate,prev:e.prev});foeSeen(S.enemies[S.enemies.length-1])}
+        slow:0,slowT:0,dot:0,dotT:0,pd:0,pdT:0,dotC:'#fff',silT:0,flash:0,ph:rnd(TAU),reward:0,dead:false,final:false,gate:e.gate,prev:e.prev});foeSeen(S.enemies[S.enemies.length-1])}
     if(FX){ring(e.x,e.y,e.def.rim,34,.35,3);burst(e.x,e.y,e.def.rim,12,150)}
   }
-  if(e.plague&&e.dotT>0&&!e.dead){const r=e.plague,pd={id:'ekibyo',dot:e.dot,dotT:4,fam:e.dotF,plague:r}; // 疫病：毒で倒れた影から、まわりの影へ同じ毒がうつる
+  if(e.plague&&e.pdT>0&&!e.dead){const r=e.plague,pd={id:'ekibyo',dot:e.pd,dotT:4,fam:e.pdF,plague:r}; // 疫病：毒で倒れた影から、まわりの影へ同じ毒がうつる
     for(const o of S.enemies)if(!o.dead&&o!==e&&(o.x-e.x)**2+(o.y-e.y)**2<r*r)applyHit(o,pd,1,'#a0d040');
     if(FX){ring(e.x,e.y,'#a0d040',r,.5,2.5);burst(e.x,e.y,'#bff070',14,120)}}
   const gm=e.reward>0?goldAt(e.x,e.y):1;if(gm>1&&FX)floatText(e.x,e.y-e.r-14,'◆×'+gm,'#ffd24a',FS.f1);
@@ -374,7 +378,7 @@ function towerFire(sl,it,dt){
   // 毒・氷・呪いは、まだ効いていない敵を先に狙う
   let tg=ts[0];
   if(ad.kind==='bolt'&&(ad.dot||ad.slow||ad.drain)){
-    tg=ts.find(e=>ad.drain?!(e.drainT>0):ad.slow?e.slowT<=0:e.dotT<=0)||ts[0];
+    tg=ts.find(e=>ad.drain?!(e.drainT>0):ad.slow?e.slowT<=0:POISON.has(ad.id)?e.pdT<=0:e.dotT<=0)||ts[0];
   }
   if(ad.kind==='chain'){
     const hit=[tg];let cur=tg,dm=ad.dmg*m;const pts=[[x,y],[tg.x,tg.y]];
@@ -440,7 +444,9 @@ function update(dt){
     if(e.drainT>0){e.drainT-=dt;const bs=e.type==='boss'||/[主王]$/.test(e.name||'');hurt(e,e.max*e.drain*(bs?DRAIN_BOSS:1)*dt,null,e.drainSrc,e.drainIt);if(e.dead)continue;e.flash=0} // 呪い：最大体力の割合で削るif(e.silT>0)e.silT-=dt;
     if(STAGES[STAGE].aff&&STAGES[STAGE].aff.wet)e.wetT=9;else if(e.wetT>0)e.wetT-=dt;for(const y of SYN)if(y.k!=='wetT'&&e[y.k]>0)e[y.k]-=dt; // 沈んだ都：影はいつも濡れている
     if(e.dotT>0){e.dotT-=dt;hurt(e,e.dot*dt,e.dotF,e.dotSrc,e.dotIt);if(e.dead)continue;e.flash=0;
-      if(FX&&Math.random()<dt*10){if(e.dotK)P(e.x+rnd(-e.r,e.r),e.y+rnd(-e.r,e.r)*.5,rnd(-6,6),rnd(-40,-20),.6,rnd(1.8,3),'#a8f06a',{ty:'w',g:-20,drag:.5});else flameP(e.x,e.y-e.r*.3,'#ff7a3a',1,e.r*.7)}}
+      if(FX&&Math.random()<dt*10)flameP(e.x,e.y-e.r*.3,'#ff7a3a',1,e.r*.7)}
+    if(e.pdT>0){e.pdT-=dt;hurt(e,e.pd*dt,e.pdF,e.pdSrc,e.pdIt);if(e.dead)continue;e.flash=0; // 毒（燃焼とは別の枠）
+      if(FX&&Math.random()<dt*10)P(e.x+rnd(-e.r,e.r),e.y+rnd(-e.r,e.r)*.5,rnd(-6,6),rnd(-40,-20),.6,rnd(1.8,3),'#a8f06a',{ty:'w',g:-20,drag:.5})}
     if(e.flash>0)e.flash-=dt;
     if(e.dn>0){e.dnT=(e.dnT||0)-dt;if(e.dnT<=0)dnumPop(e)}
     if(e.block>0)e.block-=dt;if(e.healed>0)e.healed-=dt;if(e.pulse>0)e.pulse-=dt*1.6;
