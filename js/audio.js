@@ -145,6 +145,7 @@ const MULTI={blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','f
   sandstorm:['earth','wind'],heat:['flame','wind'],thunderbird:['volt','wind'],kamikaze:['wind','water'],stasis:['ice','time'],
   leaves:['wood','wind'],flower:['wood','poison'],nemurigusa:['wood','dream'],poppy:['wood','dream'],nemurinomori:['wood','dream']}; // 木の系統（2026-11-23）：植物そのもので、攻め方が別の系統のものは 2 系統 // 時の檻は、時から作る別ルートもあるので時の系統も持つ
 for(const k in ITEMS){const d=ITEMS[k];d.fam=MULTI[k]||(FAMOF[k]?[FAMOF[k]]:[]);d.tone=d.fam[0]||TONE[k]} // fam：系統の配列（灰・鋼・竜の元素は空＝無系統）。音色のほか、鎧の影が防ぐ攻撃の判定にも使う
+for(const k in ITEMS){const d=ITEMS[k];if(d.t<3||!['bolt','pulse','beam','chain','pierce'].includes(d.kind))continue;const m=Math.max(1,...d.fam.map(f=>FAM_POW[f]||1));if(d.dmg)d.dmg*=m;if(d.dot)d.dot*=m} // 系統ごとの威力の倍率（FAM_POW、js/data/elements.js）。系統が決まったここでかける
 const famL=f=>Array.isArray(f)?f:f&&f!=='none'?[f]:[]; // 系統を配列にそろえる（万華鏡の 1 発などは文字列）
 const hsh=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 // 外部効果音ローダー（sfx/<key>.mp3 があればそちらを再生、未読込・欠損時は自動で従来の Web Audio 合成へフォールバック）
