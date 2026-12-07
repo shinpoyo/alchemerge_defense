@@ -177,6 +177,9 @@ const ITEMS={
   jirai:   {name:'地雷',    t:4,c:'#d8603a',kind:'trap', range:30,boom:320,splash:72,rearm:2.2, desc:'罠：踏まれると爆ぜる。消えずに、しばらくするとまた爆ぜる'}, // 火薬＋穴（2026-12-07）
   jiraigen:{name:'地雷原',  t:5,c:'#e8703a',kind:'trap', range:38,boom:720,splash:92,rearm:1.6, desc:'罠：一面に埋まった地雷。踏まれるたびに広く爆ぜる'}, // 地雷＋地雷（2026-12-07）
   bakudan: {name:'爆弾',    t:4,c:'#ff7a4a',kind:'bolt', dmg:230,rate:.6, range:140,splash:78,fuse:.6, desc:'爆弾を投げこむ。少し遅れて大きく爆ぜる'}, // 火薬＋鉄（2026-12-07）
+  daibakuhatsu:{name:'大爆発',t:5,c:'#ff6a3a',kind:'bolt', dmg:560,rate:.5, range:150,splash:105,fuse:.8, desc:'大きな爆弾を投げこむ。少し遅れて、広く爆ぜる'}, // 爆弾＋爆弾（2026-12-07）
+  supernova:{name:'超新星', t:5,c:'#fff0b0',kind:'pulse',dmg:600,rate:.35,range:165,dot:40,dotT:3, desc:'星が爆ぜる。光をためて、広い範囲を焼き払う'}, // 星＋爆弾（2026-12-07）
+  bigbang: {name:'ビッグバン',t:6,c:'#ffe8ff',kind:'pulse',dmg:1400,rate:.3,range:220,knock:10, desc:'すべての始まりの大爆発。広い範囲を吹き飛ばす'}, // 大爆発＋ブラックホール（2026-12-07）
   ekibyo:  {name:'疫病',    t:4,c:'#a0d040',kind:'pulse',dmg:8, rate:1, range:105,dot:36,dotT:4,plague:70, desc:'毒で倒れた影から、まわりへ毒がうつる'},
   barbwire:{name:'有刺鉄線',t:3,c:'#b8865a',kind:'trap', range:36,slow:.4,slowT:.3,dot:18,dotT:2,rust:1, desc:'罠：絡めて遅くし、刺し続け、鎧を朽ちさせる'},
   kosenjo: {name:'古戦場',  t:3,c:'#a89080',kind:'trap',                   range:36, curse:1.3,rust:1,desc:'罠：呪い、鎧を朽ちさせる'}, // 名前から塔より罠が合うので罠にした（2026-11-29）
@@ -380,7 +383,7 @@ const RECIPES=[
   ['sekken','sekken','awa'],['cement','raincloud','concrete'],['awa','awa','shabondama'],
   // 浄めたり、宝が残ったりするもの（特別な効果。錬成でしか作れない）
   ['shinso','tenkou','seihai'],['stone','yggdrasil','elixir'],['wraith','tenkou','kiyome'],['dragon','holysword','hougyoku'],
-  ['sabi','venom','fushoku'],['charcoal','flame','kayaku'],['kayaku','ana','jirai'],['jirai','jirai','jiraigen'],['kayaku','iron','bakudan'],['sabi','thorn','barbwire'],['sabi','tomb','kosenjo'],['sabi','twilight','haikyo'],['miasma','bog','ekibyo'],['kiyome','holysword','seiiki'],
+  ['sabi','venom','fushoku'],['charcoal','flame','kayaku'],['kayaku','ana','jirai'],['jirai','jirai','jiraigen'],['kayaku','iron','bakudan'],['bakudan','bakudan','daibakuhatsu'],['star','bakudan','supernova'],['daibakuhatsu','blackhole','bigbang'],['sabi','thorn','barbwire'],['sabi','tomb','kosenjo'],['sabi','twilight','haikyo'],['miasma','bog','ekibyo'],['kiyome','holysword','seiiki'],
   // 誰でも知っている弱点・結末で崩れて、★が下がるもの（吸血鬼＋聖光＝灰 の仲間）
   ['iron','raincloud','sabi'],['iron','yuukyuu','sabi'],['iceage','sun','water'],['golem','raincloud','earth'],
   // 音（基本元素）と、音から作る元素

@@ -353,8 +353,8 @@ function render(dt){
       for(let i=0;i<2;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.moveTo(-q,0);ctx.lineTo(q,0);ctx.stroke()}ctx.restore()}}
   for(const s of S.shots)drawShot(s);
   if(S.fuses)for(const o of S.fuses){const p=1-o.t/o.T,bl=Math.sin(p*p*40)>0; // 爆弾：導火線が燃えて、爆ぜる直前ほど速く点滅
-    ctx.fillStyle='#2a2028';ctx.beginPath();ctx.arc(o.x,o.y,6,0,TAU);ctx.fill();ctx.strokeStyle=bl?'#ffe45c':o.d.c;ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle=bl?'#fffbe8':'#ffd27a';ctx.beginPath();ctx.arc(o.x+3,o.y-7,2+p*1.5,0,TAU);ctx.fill()}
+    ctx.fillStyle='#2a2028';const br=o.d.splash>90?8:6;ctx.beginPath();ctx.arc(o.x,o.y,br,0,TAU);ctx.fill();ctx.strokeStyle=bl?'#ffe45c':o.d.c;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=bl?'#fffbe8':'#ffd27a';ctx.beginPath();ctx.arc(o.x+br*.5,o.y-br-1,2+p*1.5,0,TAU);ctx.fill()}
   for(const f of fx){
     f.t+=dt;if(f.t<0)continue;const k=Math.min(1,f.t/f.dur);
     if(f.ty==='ring'){const e=1-(1-k)**3;ctx.strokeStyle=rgba(f.color,1-k);ctx.lineWidth=f.lw*(1-k*.6);ctx.beginPath();ctx.arc(f.x,f.y,f.r0+(f.r1-f.r0)*e,0,TAU);ctx.stroke()}
