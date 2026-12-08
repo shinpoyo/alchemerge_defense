@@ -15,7 +15,6 @@ const TX={ // [日本語, English]。{0}{1}… に値が入る
   abyssHint:['（悪夢でクリアすると「深淵」が開く）',' (clear it to unlock Abyss)'],
   nightLocked:['ステージをクリアすると「悪夢」が開く','Clear a stage to unlock Nightmare'],
   carry:['見つけた元素は、どのステージにも持ち越される','Discovered elements carry over to every stage'],
-  needNormal:['通常でクリアすると開く','Clear on Normal to unlock'],needNight:['悪夢でクリアすると開く','Clear on Nightmare to unlock'],needPrev:['前のステージをクリアすると開く','Clear the previous stage to unlock'],
   cleared:['✦ クリア済み','✦ Cleared'],bestWave:['最高 第 {0} 波','Best: wave {0}'],untried:['未挑戦','Not played yet'],
   codexTitle:['錬金図鑑','Codex'],close:['とじる','Close'],dPrev:['‹ 前へ','‹ Prev'],dNext:['次へ ›','Next ›'],shareCodex:['図鑑を共有','Share'],shareResult:['結果を共有','Share'],
   k_bolt:['弾','Shot'],k_chain:['連鎖','Chain'],k_pulse:['波動','Pulse'],k_beam:['照射','Beam'],k_pierce:['貫通','Pierce'],k_trap:['罠','Trap'],k_support:['支援','Support'],k_ward:['結界','Ward'],k_relic:['砦で使う','Use at fort'],k_mirror:['特殊','Special'],
