@@ -36,7 +36,7 @@ const STAGES=[
    field:[[110,150],[110,280],[110,410],[210,150],[210,280],[210,410],[310,150],[310,280],[310,410],[410,110],[410,330],[410,440]],
    traps:[[60,215],[160,345],[260,215],[110,480],[210,80]]},
   // 14面：王の間（炎×闇の親衛隊エリート戦・11陣5罠、13面解放の void が輝く）
-  {name:'王の間',king:'king_throne',theme:'finale',note:'左上と右下から中央の灯へ',en:'Throne Room',noteEn:'Two roads close in on the center',hp:.62,spice:1.05,gates:['flame','dark'],
+  {name:'王の間',king:'king_throne',theme:'finale',note:'左上と右下から中央の灯へ',en:'Throne Room',noteEn:'Two roads close in on the center',hp:.66,spice:1.05,gates:['flame','dark'],
    bg:'img/stages/throne.webp',
    paths:[[[-30,90],[400,90],[400,290],[225,290]],[[480,490],[50,490],[50,290],[225,290]]],
    field:[[100,170],[180,170],[260,170],[340,170],[150,235],[300,235],[150,345],[300,345],[120,410],[200,410],[360,410]],
@@ -50,7 +50,7 @@ const STAGES=[
    mods:[{i:0,m:'power'},{i:4,m:'link',to:5}],
    traps:[[60,90],[390,90],[225,230],[225,320],[225,420]]},
   // 15面：最果ての祭壇（四隅四属性の集大成・12陣6罠）
-  {name:'最果ての祭壇',king:'king_altar',theme:'finale',note:'四隅の門から中央の灯へ',en:'Altar at World\'s End',noteEn:'Four gates close in on the center',hp:.52,spice:1.15,gates:['flame','ice','volt','dark'],
+  {name:'最果ての祭壇',king:'king_altar',theme:'finale',note:'四隅の門から中央の灯へ',en:'Altar at World\'s End',noteEn:'Four gates close in on the center',hp:.56,spice:1.15,gates:['flame','ice','volt','dark'],
    bg:'img/stages/altar.webp',
    paths:[[[-30,110],[120,110],[120,290],[225,290]],[[480,110],[330,110],[330,290],[225,290]],[[-30,470],[120,470],[120,290],[225,290]],[[480,470],[330,470],[330,290],[225,290]]],
    field:[[190,180],[260,180],[190,400],[260,400],[225,110],[225,470],[50,190],[50,290],[50,390],[400,190],[400,290],[400,390]],
@@ -64,7 +64,7 @@ const STAGES=[
    mods:[{i:0,m:'power'},{i:7,m:'range'}],
    traps:[[60,200],[225,90],[390,280],[265,460],[140,380]]},
   // 6面：沈んだ都（癒しの水路・12陣5罠、5面解放の dark＋濡れ雷氷が刺さる）
-  {name:'沈んだ都',king:'king_sunken',theme:'regen',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:.69,spice:1,kingPath:0,kingHp:.62,
+  {name:'沈んだ都',king:'king_sunken',theme:'regen',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:.72,spice:1,kingPath:0,kingHp:.64,
    aff:{resist:'water',wet:true},neb:['#12506a','#1d3a6e'],
    bg:'img/stages/sunken.webp',
    paths:[[[-30,95],[330,95],[330,195],[120,195],[120,300],[225,300],[225,480]],[[480,300],[330,300],[330,400],[225,400],[225,480]]],
@@ -72,11 +72,11 @@ const STAGES=[
    mods:[{i:2,m:'power'},{i:1,m:'link',to:4}],
    traps:[[100,95],[330,145],[120,250],[225,440],[400,300]]},
   // 4面：火の山（飛来する影・10陣4罠の対空特化、3面解放の light＋水が刺さる）
-  {name:'火の山',theme:'air',note:'つづら折りを登って火口の灯へ',en:'Fire Mountain',noteEn:'Switchbacks up to the crater',hp:1.12,spice:1,
+  {name:'火の山',theme:'air',note:'つづら折りを登って火口の灯へ',en:'Fire Mountain',noteEn:'Switchbacks up to the crater',hp:1.08,spice:1,
    aff:{weak:'water',resist:'flame',c:'#ff6a3d'},neb:['#6e2a1d','#5a1d3a'],king:'king_fire',
    bg:'img/stages/volcano.webp',
    paths:[[[-30,470],[380,470],[380,370],[70,370],[70,270],[380,270],[380,170],[225,170],[225,80]]],
-   field:[[320,110],[120,130],[220,220],[310,220],[130,220],[220,320],[310,320],[130,320],[220,420],[310,420]],
+   field:[[320,110],[120,130],[220,220],[310,220],[130,220],[60,140],[220,320],[310,320],[130,320],[220,420]],
    mods:[{i:2,m:'range'},{i:0,m:'link',to:1}],
    traps:[[200,470],[225,370],[300,270],[225,125]]},
   // 10面：光の届かぬ森（分裂の闇森・12陣5罠、9面解放の time＋光が刺さり、クリアで dream 解放）

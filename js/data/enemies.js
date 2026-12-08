@@ -36,7 +36,7 @@ const WAVE_THEMES={
   basic: {c:'#a9a2c0',miteFrom:3,miteMul:1,   wispMul:1,   golemMul:1,   runnerFrom:6,runnerMul:.8, flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
   golem: {c:'#e0913a',miteFrom:6,miteMul:.65, wispMul:.75, golemMul:1.45,runnerFrom:7,runnerMul:.65,flyerFrom:99,flyerMul:0,  healerFrom:9, healerMul:1,  splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:1},
   swarm: {c:'#7ae08a',miteFrom:2,miteMul:1.5, wispMul:1.25,golemMul:.7,  runnerFrom:6,runnerMul:.85,flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:6, splitterMul:1.3,armorFrom:99,armorMul:0},
-  air:   {c:'#6ad8ff',miteFrom:4,miteMul:.75, wispMul:.95, golemMul:.75, runnerFrom:6,runnerMul:.8, flyerFrom:5, flyerMul:1.5,healerFrom:9, healerMul:.9, splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:.9},
+  air:   {c:'#6ad8ff',miteFrom:4,miteMul:.75, wispMul:.95, golemMul:.75, runnerFrom:6,runnerMul:.8, flyerFrom:5, flyerMul:1.25,healerFrom:9,healerMul:.9, splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:.9},
   rush:  {c:'#ffd84a',miteFrom:3,miteMul:1.2, wispMul:1.35,golemMul:.65, runnerFrom:4,runnerMul:1.4,flyerFrom:7, flyerMul:.9,healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
   regen: {c:'#9affc8',miteFrom:4,miteMul:.8,  wispMul:.9,  golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:9, flyerMul:.8,healerFrom:6, healerMul:1.4,splitterFrom:11,splitterMul:.85,armorFrom:7, armorMul:.95},
   armor: {c:'#8fa6c4',miteFrom:6,miteMul:.75, wispMul:.85, golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:10,flyerMul:.7,healerFrom:8, healerMul:1.1,splitterFrom:12,splitterMul:.85,armorFrom:5, armorMul:1.5},
@@ -54,9 +54,9 @@ addLang({
   th_regen:['癒しの水路（闇・沈黙・雷が有効）','Mender Canals (Dark, Silence & Volt)'],
   th_armor:['鎧の要塞（音・風が有効）','Armored Marsh (Sound & Wind)'],
   th_split:['分裂の闇森（時・光が有効）','Splitting Woods (Time & Light)'],
-  th_siege:['重装と飛空の複合戦（夢・属性使い分け）','Combined Siege (Dream & Elements)'],
+  th_siege:['重装と飛空の複合戦（属性使い分けが有効）','Combined Siege (Elemental Matchups)'],
   th_meteor:['星雨の高速群（魂集めが有効）','Meteor Rush (Soul Scaling)'],
-  th_finale:['全軍総力戦（虚・全系統の集大成）','All-Out Finale (Void & All Families)'],
+  th_finale:['全軍総力戦（全系統の集大成）','All-Out Finale (All Families Combined)'],
 });
 const waveHp=w=>HP0*GROW_BY[waveTier()]**(w-1)*STAGES[STAGE].hp*DIFF[NIGHT].hp*modMul('enemyHp',w);
 function buildWave(w){
