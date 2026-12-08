@@ -11,7 +11,7 @@ const STAGES=[
    mods:[{i:3,m:'power'},{i:5,m:'link',to:6}],
    traps:[[225,125],[375,195],[225,265],[75,335],[240,405]]},
   // 3面：螺旋の庭（群れと分裂・9陣6罠の罠＆範囲特化、クリアで light 解放）
-  {name:'螺旋の庭',king:'king_garden',theme:'swarm',note:'渦を巻いて中心へ',en:'Spiral Garden',noteEn:'Winds into the center',hp:1.18,spice:.9,
+  {name:'螺旋の庭',king:'king_garden',theme:'swarm',note:'渦を巻いて中心へ',en:'Spiral Garden',noteEn:'Winds into the center',hp:1.15,spice:.9,
    bg:'img/stages/garden.webp',
    paths:[[[-30,100],[390,100],[390,460],[60,460],[60,220],[270,220],[270,345]]],
    field:[[130,160],[200,160],[330,160],[330,296],[330,370],[130,290],[200,290],[130,372],[270,405]],
@@ -25,7 +25,7 @@ const STAGES=[
    mods:[{i:4,m:'power'},{i:1,m:'link',to:3}],
    traps:[[200,95],[200,485],[110,240],[110,340],[300,290]]},
   // 12面：三叉の谷（三門総力戦・12陣5罠、クリアで soul 解放）
-  {name:'三叉の谷',king:'king_valley',theme:'finale',note:'三つの入口が真ん中で合流',en:'Three Forks',noteEn:'Three entrances merge',hp:.52,spice:1.05,gates:['volt','ice','poison'],
+  {name:'三叉の谷',king:'king_valley',theme:'finale',note:'三つの入口が真ん中で合流',en:'Three Forks',noteEn:'Three entrances merge',hp:.48,spice:1,gates:['volt','ice','poison'],
    bg:'img/stages/valley.webp',
    paths:[[[-30,95],[170,95],[170,290],[425,290]],[[-30,290],[425,290]],[[-30,485],[170,485],[170,290],[425,290]]],
    field:[[60,190],[120,190],[60,390],[120,390],[240,190],[320,190],[400,190],[240,390],[320,390],[400,390],[285,110],[285,470]],
@@ -35,60 +35,60 @@ const STAGES=[
    paths:[[[-30,80],[60,80],[60,480],[160,480],[160,80],[260,80],[260,480],[360,480],[360,200],[425,200]]],
    field:[[110,150],[110,280],[110,410],[210,150],[210,280],[210,410],[310,150],[310,280],[310,410],[410,110],[410,330],[410,440]],
    traps:[[60,215],[160,345],[260,215],[110,480],[210,80]]},
-  // 14面：王の間（炎×闇の親衛隊エリート戦・10陣5罠、13面解放の void が輝く）
-  {name:'王の間',king:'king_throne',theme:'finale',note:'左上と右下から中央の灯へ',en:'Throne Room',noteEn:'Two roads close in on the center',hp:.68,spice:1.15,gates:['flame','dark'],
+  // 14面：王の間（炎×闇の親衛隊エリート戦・11陣5罠、13面解放の void が輝く）
+  {name:'王の間',king:'king_throne',theme:'finale',note:'左上と右下から中央の灯へ',en:'Throne Room',noteEn:'Two roads close in on the center',hp:.62,spice:1.05,gates:['flame','dark'],
    bg:'img/stages/throne.webp',
    paths:[[[-30,90],[400,90],[400,290],[225,290]],[[480,490],[50,490],[50,290],[225,290]]],
-   field:[[100,170],[260,170],[340,170],[150,235],[300,235],[150,345],[300,345],[120,410],[200,410],[360,410]],
-   mods:[{i:3,m:'power'},{i:6,m:'range'},{i:4,m:'link',to:5}],
+   field:[[100,170],[180,170],[260,170],[340,170],[150,235],[300,235],[150,345],[300,345],[120,410],[200,410],[360,410]],
+   mods:[{i:4,m:'power'},{i:7,m:'range'},{i:5,m:'link',to:6}],
    traps:[[200,90],[400,190],[250,490],[50,390],[100,290]]},
-  // 9面：砂時計の峠（土×風の二門・10陣5罠、クリアで time 解放）
-  {name:'砂時計の峠',king:{earth:'king_hg_earth',wind:'king_hg_wind'},theme:'siege',note:'左右の門が細い首でひとつに',en:'Hourglass Pass',noteEn:'Two gates pinch into one neck',hp:.82,spice:1.1,gates:['earth','wind'],
+  // 9面：砂時計の峠（土×風の二門・11陣5罠、クリアで time 解放）
+  {name:'砂時計の峠',king:{earth:'king_hg_earth',wind:'king_hg_wind'},theme:'siege',note:'左右の門が細い首でひとつに',en:'Hourglass Pass',noteEn:'Two gates pinch into one neck',hp:.75,spice:1.05,gates:['earth','wind'],
    bg:'img/stages/hourglass.webp',
    paths:[[[-30,90],[130,90],[130,230],[225,230],[225,480]],[[480,90],[320,90],[320,230],[225,230],[225,480]]],
-   field:[[225,150],[55,175],[395,175],[75,310],[150,310],[300,310],[375,310],[150,390],[300,390],[150,465]],
+   field:[[225,150],[55,175],[395,175],[75,310],[150,310],[300,310],[375,310],[75,390],[150,390],[300,390],[150,465]],
    mods:[{i:0,m:'power'},{i:4,m:'link',to:5}],
    traps:[[60,90],[390,90],[225,230],[225,320],[225,420]]},
-  // 15面：最果ての祭壇（四隅四属性の集大成・12陣6罠・ラスボス格の王HP）
-  {name:'最果ての祭壇',king:'king_altar',theme:'finale',note:'四隅の門から中央の灯へ',en:'Altar at World\'s End',noteEn:'Four gates close in on the center',hp:.62,spice:1.25,kingHp:1.25,gates:['flame','ice','volt','dark'],
+  // 15面：最果ての祭壇（四隅四属性の集大成・12陣6罠）
+  {name:'最果ての祭壇',king:'king_altar',theme:'finale',note:'四隅の門から中央の灯へ',en:'Altar at World\'s End',noteEn:'Four gates close in on the center',hp:.52,spice:1.15,gates:['flame','ice','volt','dark'],
    bg:'img/stages/altar.webp',
    paths:[[[-30,110],[120,110],[120,290],[225,290]],[[480,110],[330,110],[330,290],[225,290]],[[-30,470],[120,470],[120,290],[225,290]],[[480,470],[330,470],[330,290],[225,290]]],
    field:[[190,180],[260,180],[190,400],[260,400],[225,110],[225,470],[50,190],[50,290],[50,390],[400,190],[400,290],[400,390]],
    mods:[{i:0,m:'power'},{i:3,m:'haste'},{i:1,m:'link',to:2}],
    traps:[[60,110],[390,110],[60,470],[390,470],[170,290],[280,290]]},
   // 2面：凍てつく湖（重装の氷軍・10陣5罠、1面解放の wood＋炎が刺さる）
-  {name:'凍てつく湖',theme:'golem',note:'凍った湖をめぐって中央の灯へ',en:'Frozen Lake',noteEn:'Circle the frozen lake to its heart',hp:1.1,spice:.8,
+  {name:'凍てつく湖',theme:'golem',note:'凍った湖をめぐって中央の灯へ',en:'Frozen Lake',noteEn:'Circle the frozen lake to its heart',hp:1.08,spice:.8,
    aff:{weak:'flame',resist:'ice',c:'#8fe6ff'},neb:['#1d4a6e','#2a3a7e'],bg:'img/stages/ice.webp',king:'king_ice', // king：最後の波の夜の王の絵（img/enemies/）
    paths:[[[-30,300],[60,300],[60,90],[390,90],[390,460],[140,460],[140,300],[225,300]]],
    field:[[280,330],[200,380],[340,300],[200,230],[280,240],[270,400],[110,240],[190,160],[270,160],[340,160]],
    mods:[{i:0,m:'power'},{i:7,m:'range'}],
    traps:[[60,200],[225,90],[390,280],[265,460],[140,380]]},
-  // 6面：沈んだ都（癒しの水路・11陣5罠、5面解放の dark＋濡れ雷氷が刺さる）
-  {name:'沈んだ都',king:'king_sunken',theme:'regen',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:.73,spice:1.05,kingPath:0,kingHp:.65,
+  // 6面：沈んだ都（癒しの水路・12陣5罠、5面解放の dark＋濡れ雷氷が刺さる）
+  {name:'沈んだ都',king:'king_sunken',theme:'regen',note:'いつも濡れた影が水路を進む',en:'Sunken City',noteEn:'Ever-wet shades flood the canals',hp:.69,spice:1,kingPath:0,kingHp:.62,
    aff:{resist:'water',wet:true},neb:['#12506a','#1d3a6e'],
    bg:'img/stages/sunken.webp',
    paths:[[[-30,95],[330,95],[330,195],[120,195],[120,300],[225,300],[225,480]],[[480,300],[330,300],[330,400],[225,400],[225,480]]],
-   field:[[290,460],[160,370],[270,250],[400,370],[190,245],[160,455],[400,220],[55,250],[200,145],[270,145],[400,150]],
+   field:[[290,460],[160,370],[270,250],[400,370],[190,245],[160,455],[400,220],[55,250],[200,145],[270,145],[400,150],[60,150]],
    mods:[{i:2,m:'power'},{i:1,m:'link',to:4}],
    traps:[[100,95],[330,145],[120,250],[225,440],[400,300]]},
-  // 4面：火の山（飛来する影・10陣3罠の対空特化、3面解放の light＋水が刺さる）
-  {name:'火の山',theme:'air',note:'つづら折りを登って火口の灯へ',en:'Fire Mountain',noteEn:'Switchbacks up to the crater',hp:1.15,spice:1,
+  // 4面：火の山（飛来する影・10陣4罠の対空特化、3面解放の light＋水が刺さる）
+  {name:'火の山',theme:'air',note:'つづら折りを登って火口の灯へ',en:'Fire Mountain',noteEn:'Switchbacks up to the crater',hp:1.12,spice:1,
    aff:{weak:'water',resist:'flame',c:'#ff6a3d'},neb:['#6e2a1d','#5a1d3a'],king:'king_fire',
    bg:'img/stages/volcano.webp',
    paths:[[[-30,470],[380,470],[380,370],[70,370],[70,270],[380,270],[380,170],[225,170],[225,80]]],
    field:[[320,110],[120,130],[220,220],[310,220],[130,220],[220,320],[310,320],[130,320],[220,420],[310,420]],
    mods:[{i:2,m:'range'},{i:0,m:'link',to:1}],
-   traps:[[200,470],[300,270],[225,125]]},
-  // 10面：光の届かぬ森（分裂の闇森・11陣5罠、9面解放の time＋光が刺さり、クリアで dream 解放）
-  {name:'光の届かぬ森',king:'king_forest',theme:'split',note:'上下の入口が森の奥で合わさる',en:'Lightless Wood',noteEn:'Two trails meet deep in the wood',hp:.78,spice:1.1,
+   traps:[[200,470],[225,370],[300,270],[225,125]]},
+  // 10面：光の届かぬ森（分裂の闇森・12陣5罠、9面解放の time＋光が刺さり、クリアで dream 解放）
+  {name:'光の届かぬ森',king:'king_forest',theme:'split',note:'上下の入口が森の奥で合わさる',en:'Lightless Wood',noteEn:'Two trails meet deep in the wood',hp:.71,spice:1.05,
    aff:{weak:'light',resist:'dark',c:'#b89aff'},neb:['#2a1d4e','#1a1030'],
    bg:'img/stages/darkwoods.webp',
    paths:[[[-30,90],[200,90],[200,200],[340,200],[340,290],[425,290]],[[-30,490],[200,490],[200,380],[340,380],[340,290],[425,290]]],
-   field:[[400,200],[400,380],[260,260],[260,320],[290,140],[290,440],[130,290],[100,240],[100,340],[100,150],[100,430]],
+   field:[[400,200],[400,380],[260,260],[260,320],[290,140],[290,440],[130,290],[100,240],[100,340],[40,290],[100,150],[100,430]],
    mods:[{i:6,m:'haste'},{i:2,m:'link',to:3}],
    traps:[[100,90],[100,490],[270,200],[270,380],[340,250]]},
   // 8面：瘴気の沼（鎧の要塞沼・10陣5罠、7面解放の sound＋風が刺さる。王HP逆転を解消）
-  {name:'瘴気の沼',king:'king_swamp',theme:'armor',note:'渦を巻いて沼の真ん中へ',en:'Miasma Marsh',noteEn:'Spirals into the heart of the marsh',hp:1.18,spice:1.05,kingHp:.82,
+  {name:'瘴気の沼',king:'king_swamp',theme:'armor',note:'渦を巻いて沼の真ん中へ',en:'Miasma Marsh',noteEn:'Spirals into the heart of the marsh',hp:1.14,spice:1.05,kingHp:.78,
    aff:{weak:'wind',resist:'poison',c:'#8be04a'},neb:['#2e5a1d','#3a4a1d'],
    bg:'img/stages/swamp.webp',
    paths:[[[480,100],[60,100],[60,470],[390,470],[390,200],[160,200],[160,370],[290,370]]],
@@ -96,26 +96,26 @@ const STAGES=[
    mods:[{i:1,m:'power'},{i:8,m:'range'}],
    traps:[[300,100],[60,300],[220,470],[390,330],[270,200]]},
   // 11面：白夜の聖堂（重装＋癒しの聖堂騎士団・12陣5罠、10面解放の dream＋闇が刺さる）
-  {name:'白夜の聖堂',king:'king_cathedral',theme:'siege',note:'左右の扉から身廊を奥の祭壇へ',en:'Cathedral of White Night',noteEn:'Two doors, one aisle to the altar',hp:.76,spice:1.1,
+  {name:'白夜の聖堂',king:'king_cathedral',theme:'siege',note:'左右の扉から身廊を奥の祭壇へ',en:'Cathedral of White Night',noteEn:'Two doors, one aisle to the altar',hp:.76,spice:1.05,
    aff:{weak:'dark',resist:'light',c:'#fff2a0'},neb:['#6e5a2a','#4a3a6e'],
    bg:'img/stages/cathedral.webp',
    paths:[[[-30,440],[120,440],[120,300],[225,300],[225,110]],[[480,440],[330,440],[330,300],[225,300],[225,110]]],
    field:[[150,150],[300,150],[150,230],[300,230],[70,180],[380,180],[175,380],[275,380],[60,300],[390,300],[60,380],[390,380]],
    mods:[{i:0,m:'power'},{i:2,m:'link',to:3}],
    traps:[[60,440],[390,440],[120,370],[330,370],[225,200]]},
-  // 5面：十字の辻（疾風の交差・9陣6罠の罠＆高速戦、第1幕卒業試験・クリアで dark 解放）
-  {name:'十字の辻',king:'king_crossroads',theme:'rush',note:'ふたつの道が交わって下の灯へ',en:'Crossroads',noteEn:'Two roads cross on the way down',hp:.65,spice:1,
+  // 5面：十字の辻（疾風の交差・10陣6罠の罠＆高速戦、第1幕卒業試験・クリアで dark 解放）
+  {name:'十字の辻',king:'king_crossroads',theme:'rush',note:'ふたつの道が交わって下の灯へ',en:'Crossroads',noteEn:'Two roads cross on the way down',hp:.58,spice:1,
    bg:'img/stages/crossroads.webp',
    paths:[[[-30,90],[330,90],[330,380],[225,380],[225,480]],[[480,220],[120,220],[120,380],[225,380],[225,480]]],
-   field:[[130,155],[270,155],[190,300],[260,300],[400,150],[400,300],[55,300],[150,450],[300,450]],
-   mods:[{i:2,m:'haste'},{i:1,m:'link',to:3}],
+   field:[[55,155],[130,155],[270,155],[190,300],[260,300],[400,150],[400,300],[55,300],[150,450],[300,450]],
+   mods:[{i:3,m:'haste'},{i:2,m:'link',to:4}],
    traps:[[90,90],[225,90],[330,220],[420,220],[120,310],[225,440]]},
-  // 13面：星降りの道（星雨の超高速群・8陣5罠の少数精鋭＆12面解放の soul 魂集め特化、クリアで void 解放）
-  {name:'星降りの道',king:'king_starfall',theme:'meteor',note:'上からまっすぐ下の灯へ',en:'Starfall Road',noteEn:'Straight down to the light',hp:.82,spice:1.2,
+  // 13面：星降りの道（星雨の超高速群・10陣5罠＆12面解放の soul 魂集め特化、クリアで void 解放）
+  {name:'星降りの道',king:'king_starfall',theme:'meteor',note:'上からまっすぐ下の灯へ',en:'Starfall Road',noteEn:'Straight down to the light',hp:.74,spice:1.15,
    aff:{weak:'volt',resist:'earth',c:'#ffe45c'},neb:['#3a3560','#1a2448'],
    bg:'img/stages/starfall.webp',
    paths:[[[225,-30],[225,480]]],
-   field:[[150,110],[300,110],[150,200],[300,200],[150,290],[300,290],[150,380],[300,380]],
+   field:[[150,110],[300,110],[150,200],[300,200],[150,290],[300,290],[150,380],[300,380],[70,155],[380,155]],
    mods:[{i:2,m:'power'},{i:5,m:'haste'},{i:3,m:'link',to:4}],
    traps:[[225,110],[225,200],[225,290],[225,380],[225,440]]},
 ];

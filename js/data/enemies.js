@@ -33,17 +33,17 @@ const waveTier=(i=STAGE)=>WAVES_BY_TIER.indexOf(maxWave(i));
 const ARMOR_FROM=13,ARMOR_AFF_FROM=7;
 // ステージごとの波テーマ：各面の「お題（敵の偏りと登場タイミング）」を決める
 const WAVE_THEMES={
-  basic: {c:'#a9a2c0',miteFrom:3,miteMul:1,wispMul:1,golemMul:1,runnerFrom:6,runnerMul:.8,flyerFrom:99,flyerMul:0,healerFrom:99,healerMul:0,splitterFrom:99,splitterMul:0,armorFrom:99,armorMul:0},
-  golem: {c:'#e0913a',miteFrom:6,miteMul:.7,wispMul:.8,golemMul:1.55,runnerFrom:7,runnerMul:.7,flyerFrom:99,flyerMul:0,healerFrom:9,healerMul:1,splitterFrom:99,splitterMul:0,armorFrom:7,armorMul:1},
-  swarm: {c:'#7ae08a',miteFrom:2,miteMul:1.6,wispMul:1.3,golemMul:.8,runnerFrom:6,runnerMul:1,flyerFrom:99,flyerMul:0,healerFrom:99,healerMul:0,splitterFrom:6,splitterMul:1.4,armorFrom:99,armorMul:0},
-  air:   {c:'#6ad8ff',miteFrom:4,miteMul:.8,wispMul:1.1,golemMul:.9,runnerFrom:6,runnerMul:1,flyerFrom:4,flyerMul:1.8,healerFrom:9,healerMul:1,splitterFrom:99,splitterMul:0,armorFrom:7,armorMul:1},
-  rush:  {c:'#ffd84a',miteFrom:3,miteMul:1.3,wispMul:1.55,golemMul:.75,runnerFrom:3,runnerMul:1.65,flyerFrom:7,flyerMul:1,healerFrom:99,healerMul:0,splitterFrom:99,splitterMul:0,armorFrom:99,armorMul:0},
-  regen: {c:'#9affc8',miteFrom:4,miteMul:.9,wispMul:1,golemMul:1.25,runnerFrom:7,runnerMul:.9,flyerFrom:9,flyerMul:1,healerFrom:5,healerMul:1.7,splitterFrom:11,splitterMul:1,armorFrom:7,armorMul:1.1},
-  armor: {c:'#8fa6c4',miteFrom:6,miteMul:.8,wispMul:.9,golemMul:1.25,runnerFrom:7,runnerMul:.9,flyerFrom:10,flyerMul:.9,healerFrom:8,healerMul:1.2,splitterFrom:12,splitterMul:1,armorFrom:5,armorMul:1.75},
-  split: {c:'#b89aff',miteFrom:3,miteMul:1.2,wispMul:1.1,golemMul:.9,runnerFrom:5,runnerMul:1.25,flyerFrom:8,flyerMul:1.1,healerFrom:10,healerMul:1,splitterFrom:6,splitterMul:1.75,armorFrom:9,armorMul:1},
-  siege: {c:'#ffb070',miteFrom:4,miteMul:1,wispMul:1,golemMul:1.25,runnerFrom:6,runnerMul:1.1,flyerFrom:7,flyerMul:1.25,healerFrom:7,healerMul:1.4,splitterFrom:10,splitterMul:1.1,armorFrom:8,armorMul:1.25},
-  meteor:{c:'#ffe45c',miteFrom:2,miteMul:1.6,wispMul:1.75,golemMul:.75,runnerFrom:4,runnerMul:1.6,flyerFrom:6,flyerMul:1.5,healerFrom:12,healerMul:.9,splitterFrom:11,splitterMul:1.1,armorFrom:9,armorMul:1},
-  finale:{c:'#ff6a88',miteFrom:3,miteMul:1.2,wispMul:1.2,golemMul:1.2,runnerFrom:5,runnerMul:1.25,flyerFrom:6,flyerMul:1.25,healerFrom:7,healerMul:1.3,splitterFrom:8,splitterMul:1.25,armorFrom:7,armorMul:1.3},
+  basic: {c:'#a9a2c0',miteFrom:3,miteMul:1,   wispMul:1,   golemMul:1,   runnerFrom:6,runnerMul:.8, flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
+  golem: {c:'#e0913a',miteFrom:6,miteMul:.65, wispMul:.75, golemMul:1.45,runnerFrom:7,runnerMul:.65,flyerFrom:99,flyerMul:0,  healerFrom:9, healerMul:1,  splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:1},
+  swarm: {c:'#7ae08a',miteFrom:2,miteMul:1.5, wispMul:1.25,golemMul:.7,  runnerFrom:6,runnerMul:.85,flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:6, splitterMul:1.3,armorFrom:99,armorMul:0},
+  air:   {c:'#6ad8ff',miteFrom:4,miteMul:.75, wispMul:.95, golemMul:.75, runnerFrom:6,runnerMul:.8, flyerFrom:5, flyerMul:1.5,healerFrom:9, healerMul:.9, splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:.9},
+  rush:  {c:'#ffd84a',miteFrom:3,miteMul:1.2, wispMul:1.35,golemMul:.65, runnerFrom:4,runnerMul:1.4,flyerFrom:7, flyerMul:.9,healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
+  regen: {c:'#9affc8',miteFrom:4,miteMul:.8,  wispMul:.9,  golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:9, flyerMul:.8,healerFrom:6, healerMul:1.4,splitterFrom:11,splitterMul:.85,armorFrom:7, armorMul:.95},
+  armor: {c:'#8fa6c4',miteFrom:6,miteMul:.75, wispMul:.85, golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:10,flyerMul:.7,healerFrom:8, healerMul:1.1,splitterFrom:12,splitterMul:.85,armorFrom:5, armorMul:1.5},
+  split: {c:'#b89aff',miteFrom:3,miteMul:1.1, wispMul:1,   golemMul:.8,  runnerFrom:6,runnerMul:.8, flyerFrom:9, flyerMul:.75,healerFrom:10,healerMul:.9,splitterFrom:8, splitterMul:1.35,armorFrom:9, armorMul:.85},
+  siege: {c:'#ffb070',miteFrom:4,miteMul:.85, wispMul:.85, golemMul:1.25,runnerFrom:7,runnerMul:.8, flyerFrom:8, flyerMul:.95,healerFrom:7, healerMul:1.2,splitterFrom:11,splitterMul:.8, armorFrom:8, armorMul:1.15},
+  meteor:{c:'#ffe45c',miteFrom:2,miteMul:1.45,wispMul:1.45,golemMul:.6,  runnerFrom:4,runnerMul:1.25,flyerFrom:6,flyerMul:1.15,healerFrom:13,healerMul:.75,splitterFrom:12,splitterMul:.75,armorFrom:11,armorMul:.7},
+  finale:{c:'#ff6a88',miteFrom:3,miteMul:1.05,wispMul:1.05,golemMul:1.05,runnerFrom:5,runnerMul:1.05,flyerFrom:6,flyerMul:1.1,healerFrom:7, healerMul:1.1,splitterFrom:8, splitterMul:1.05,armorFrom:7, armorMul:1.1},
 };
 addLang({
   th_basic:['基礎の行軍','Balanced March'],
