@@ -31,27 +31,56 @@ let MOB_HP=.25;const KING_SPD=.75; // 雑魚（主・王以外）の体力の上
 const mobHp=w=>1+MOB_HP*clamp((w-3)/5,0,1);
 const waveTier=(i=STAGE)=>WAVES_BY_TIER.indexOf(maxWave(i));
 const ARMOR_FROM=13,ARMOR_AFF_FROM=7;
+// ステージごとの波テーマ：各面の「お題（敵の偏りと登場タイミング）」を決める
+const WAVE_THEMES={
+  basic: {c:'#a9a2c0',miteFrom:3,miteMul:1,   wispMul:1,   golemMul:1,   runnerFrom:6,runnerMul:.8, flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
+  golem: {c:'#e0913a',miteFrom:6,miteMul:.65, wispMul:.75, golemMul:1.45,runnerFrom:7,runnerMul:.65,flyerFrom:99,flyerMul:0,  healerFrom:9, healerMul:1,  splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:1},
+  swarm: {c:'#7ae08a',miteFrom:2,miteMul:1.5, wispMul:1.25,golemMul:.7,  runnerFrom:6,runnerMul:.85,flyerFrom:99,flyerMul:0,  healerFrom:99,healerMul:0,  splitterFrom:6, splitterMul:1.3,armorFrom:99,armorMul:0},
+  air:   {c:'#6ad8ff',miteFrom:4,miteMul:.75, wispMul:.95, golemMul:.75, runnerFrom:6,runnerMul:.8, flyerFrom:5, flyerMul:1.25,healerFrom:9,healerMul:.9, splitterFrom:99,splitterMul:0,  armorFrom:7, armorMul:.9},
+  rush:  {c:'#ffd84a',miteFrom:3,miteMul:1.2, wispMul:1.35,golemMul:.65, runnerFrom:4,runnerMul:1.4,flyerFrom:7, flyerMul:.9,healerFrom:99,healerMul:0,  splitterFrom:99,splitterMul:0,  armorFrom:99,armorMul:0},
+  regen: {c:'#9affc8',miteFrom:4,miteMul:.8,  wispMul:.9,  golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:9, flyerMul:.8,healerFrom:6, healerMul:1.4,splitterFrom:11,splitterMul:.85,armorFrom:7, armorMul:.95},
+  armor: {c:'#8fa6c4',miteFrom:6,miteMul:.75, wispMul:.85, golemMul:1.2, runnerFrom:7,runnerMul:.75,flyerFrom:10,flyerMul:.7,healerFrom:8, healerMul:1.1,splitterFrom:12,splitterMul:.85,armorFrom:5, armorMul:1.5},
+  split: {c:'#b89aff',miteFrom:3,miteMul:1.1, wispMul:1,   golemMul:.8,  runnerFrom:6,runnerMul:.8, flyerFrom:9, flyerMul:.75,healerFrom:10,healerMul:.9,splitterFrom:8, splitterMul:1.35,armorFrom:9, armorMul:.85},
+  siege: {c:'#ffb070',miteFrom:4,miteMul:.85, wispMul:.85, golemMul:1.25,runnerFrom:7,runnerMul:.8, flyerFrom:8, flyerMul:.95,healerFrom:7, healerMul:1.2,splitterFrom:11,splitterMul:.8, armorFrom:8, armorMul:1.15},
+  meteor:{c:'#ffe45c',miteFrom:2,miteMul:1.45,wispMul:1.45,golemMul:.6,  runnerFrom:4,runnerMul:1.25,flyerFrom:6,flyerMul:1.15,healerFrom:13,healerMul:.75,splitterFrom:12,splitterMul:.75,armorFrom:11,armorMul:.7},
+  finale:{c:'#ff6a88',miteFrom:3,miteMul:1.05,wispMul:1.05,golemMul:1.05,runnerFrom:5,runnerMul:1.05,flyerFrom:6,flyerMul:1.1,healerFrom:7, healerMul:1.1,splitterFrom:8, splitterMul:1.05,armorFrom:7, armorMul:1.1},
+};
+addLang({
+  th_basic:['基礎の行軍','Balanced March'],
+  th_golem:['重装の氷軍（毒・炎が有効）','Armored Giants (Poison & Fire)'],
+  th_swarm:['群れと分裂（範囲・罠が有効）','Swarm & Splitters (AoE & Traps)'],
+  th_air:  ['飛来する影（光・対空が有効）','Aerial Raid (Light & Anti-Air)'],
+  th_rush: ['疾風の交差（罠・足止めが有効）','High-Speed Cross (Traps & Slow)'],
+  th_regen:['癒しの水路（闇・沈黙・雷が有効）','Mender Canals (Dark, Silence & Volt)'],
+  th_armor:['鎧の要塞（音・風が有効）','Armored Marsh (Sound & Wind)'],
+  th_split:['分裂の闇森（時・光が有効）','Splitting Woods (Time & Light)'],
+  th_siege:['重装と飛空の複合戦（属性使い分けが有効）','Combined Siege (Elemental Matchups)'],
+  th_meteor:['星雨の高速群（魂集めが有効）','Meteor Rush (Soul Scaling)'],
+  th_finale:['全軍総力戦（全系統の集大成）','All-Out Finale (All Families Combined)'],
+});
 const waveHp=w=>HP0*GROW_BY[waveTier()]**(w-1)*STAGES[STAGE].hp*DIFF[NIGHT].hp*modMul('enemyHp',w);
 function buildWave(w){
   const q=[];let t=0;
+  const st=STAGES[STAGE],th=WAVE_THEMES[st.theme]||WAVE_THEMES.basic;
   const add=(type,n,gap,m=1)=>{for(let i=0;i<n;i++){q.push({type,at:t,m});t+=gap}};
   const gap=Math.max(.38,.95-w*.028);
-  if(w>=3&&w%3===0){add('mite',8+w,gap*.38);t+=1}
-  const sp=(STAGES[STAGE].spice??1)*DIFF[NIGHT].spice; // くせのある敵の多さ（最初のステージは半分）
-  // 癒す影（第 9 波から）と鎧の影（第 13 波から。系統ステージは第 7 波から）は、数を足すのではなく、影・硬い影と入れかわる（敵の総数と魔力の入りはこれまでと同じ）
-  const a0=STAGES[STAGE].aff?ARMOR_AFF_FROM:ARMOR_FROM; // 系統ステージ（属性の地）は鎧の影が早く出る（10 波のステージでも出るように）
-  const nHeal=w>=9?Math.ceil((1+Math.floor((w-9)/4))*sp):0,nArm=w>=a0?Math.ceil((1+Math.floor((w-a0)/3))*sp):0;
-  add('shade',5+Math.floor(w*1.25)-nHeal,gap);
-  if(w>=2)add('wisp',1+(w>>1),gap*.7);
-  if(w>=4){const ng=Math.max(1,Math.floor(w/2.5)-nArm);
+  if(w>=th.miteFrom&&((w-th.miteFrom)%3===0||th.miteMul>=1.5&&w%2===0)){add('mite',Math.max(4,Math.round((8+w)*th.miteMul)),gap*.38);t+=1}
+  const sp=(st.spice??1)*DIFF[NIGHT].spice; // くせのある敵の多さ（最初のステージは半分）
+  // 癒す影・鎧の影はテーマごとの登場波から出現し、影・硬い影と入れかわる（魔力総量は S.budget で一定）
+  const a0=Math.min(th.armorFrom,st.aff?ARMOR_AFF_FROM:ARMOR_FROM);
+  const nHeal=w>=th.healerFrom&&th.healerMul>0?Math.max(1,Math.ceil((1+Math.floor((w-th.healerFrom)/4))*sp*th.healerMul)):0;
+  const nArm=w>=a0&&th.armorMul>0?Math.max(1,Math.ceil((1+Math.floor((w-a0)/3))*sp*th.armorMul)):0;
+  add('shade',Math.max(2,5+Math.floor(w*1.25)-nHeal),gap);
+  if(w>=2)add('wisp',Math.max(1,Math.round((1+(w>>1))*th.wispMul)),gap*.7);
+  if(w>=4){const ng=Math.max(1,Math.round(Math.floor(w/2.5)*th.golemMul)-nArm);
     for(let i=0;i<ng;i++){q.push({type:'golem',at:t,m:1});if(i<nHeal)q.push({type:'healer',at:t+gap*.8,m:1});t+=gap*1.6}} // 癒す影は、硬い影のあいだに混ざって出る
   if(nArm)add('armored',nArm,gap*1.6);
-  if(w>=6)add('runner',Math.ceil((2+Math.floor((w-6)*.5))*sp),gap*.8);
-  if(w>=8)add('flyer',Math.ceil((2+Math.floor((w-8)*.5))*sp),gap);
-  if(w>=11)add('splitter',Math.ceil((1+Math.floor((w-11)/2))*sp),gap*1.7);
-  if(w%5===0||isKingWave(w)){t+=1;add('boss',1,1,isKingWave(w)?FINAL_BY[waveTier()]:w===5?.75:1);if(isKingWave(w)){const k=q[q.length-1],st=STAGES[STAGE];k.final=true;if(st.kingPath!=null)k.path=st.kingPath;if(st.kingHp)k.m*=st.kingHp}} // 最後の波（エンドレスでは波数の倍数ごと）に「夜の王」、ほかの 5 の倍数に「夜の主」
-  {const g=STAGES[STAGE].gates,k=q[q.length-1]; // 門が 2 つで系統の敵が出るステージ（双つの門・砂時計の峠）：夜の王は門ごとに 1 体ずつ、その門の系統で出る
-    if(g&&g.length===2&&k.final){k.path=0;k.m*=KING2_M;q.push({...k,path:1})}}
+  if(w>=th.runnerFrom&&th.runnerMul>0)add('runner',Math.max(1,Math.ceil((2+Math.floor((w-th.runnerFrom)*.5))*sp*th.runnerMul)),gap*.8);
+  if(w>=th.flyerFrom&&th.flyerMul>0)add('flyer',Math.max(1,Math.ceil((2+Math.floor((w-th.flyerFrom)*.5))*sp*th.flyerMul)),gap);
+  if(w>=th.splitterFrom&&th.splitterMul>0)add('splitter',Math.max(1,Math.ceil((1+Math.floor((w-th.splitterFrom)/2))*sp*th.splitterMul)),gap*1.7);
+  if(w%5===0||isKingWave(w)){t+=1;add('boss',1,1,isKingWave(w)?FINAL_BY[waveTier()]:w===5?.75:1);if(isKingWave(w)){const k=q[q.length-1];k.final=true;if(st.kingPath!=null)k.path=st.kingPath;if(st.kingHp)k.m*=st.kingHp}} // 最後の波（エンドレスでは波数の倍数ごと）に「夜の王」、ほかの 5 の倍数に「夜の主」
+  {const g=st.gates,k=q[q.length-1]; // 門が 2 つで双王（king がオブジェクト）のステージ（双つの門・砂時計の峠）：夜の王は門ごとに 1 体ずつ、その門の系統で出る
+    if(g&&g.length===2&&k.final&&typeof st.king==='object'){k.path=0;k.m*=KING2_M;q.push({...k,path:1})}}
   return q;
 }
 function wavePreview(w){ // 次の波の予告情報（特徴的な敵のバッジ一覧と総数）
