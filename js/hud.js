@@ -22,7 +22,10 @@ function drawBtn(b,dt){
     const pulse=on&&!S.over?.5+.5*Math.sin(S.time*4):0;
     if(on){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.12+pulse*.12;ctx.fillStyle='#e8c36a';rr(ctx,b.x,b.y,b.w,b.h,12);ctx.fill();ctx.globalCompositeOperation='source-over'}
     ctx.globalAlpha=on?1:.85;ctx.font=FONT(FS.f3*LY.k,800);ctx.fillStyle=on?'#fff3cf':'#b9b1d0';
-    ctx.fillText(S.active?TT('fighting'):TT('nextWave',S.wave+1),cx,cy+1,b.w-10);on=!S.active;
+    if(S.active&&canEarlyCall()){ // 早呼び：盤面に重ねず、波のボタンの中に出す（2026-12-11）
+      ctx.fillStyle='#fff3cf';ctx.fillText(TT('earlyBtn',earlyBonus()),cx,cy-7,b.w-10);
+      ctx.font=FONT(FS.f1*.85*LY.k,700);ctx.fillStyle='#ffb0c0';ctx.fillText(TT('earlyCostS'),cx,cy+14,b.w-12);on=true;
+    }else{ctx.fillText(S.active?TT('fighting'):TT('nextWave',S.wave+1),cx,cy+1,b.w-10);on=!S.active}
   }else{
     const fg=hot?'#ff8a9a':'#cfc8e6';
     if(b.id==='speed'){ // 右上の丸ボタン：早送りの印と倍率
@@ -210,11 +213,11 @@ function drawBossBar1(e,dt,y){
 function drawWarn(dt){
   S.warn-=dt;const k=1-Math.max(0,S.warn)/WARN_T,a=k<.1?k/.1:k>.82?(1-k)/.18:1,T=performance.now()/1000,pu=.5+.5*Math.sin(T*11);
   let g=ctx.createRadialGradient(W/2,282,140,W/2,282,340);g.addColorStop(0,'rgba(255,42,74,0)');g.addColorStop(1,rgba('#ff2a4a',a*(.22+.2*pu)));ctx.fillStyle=g;ctx.fillRect(0,46,W,472);
-  const y=150,h=46;ctx.globalAlpha=a;ctx.fillStyle='#14040ae0';ctx.fillRect(0,y,W,h);
+  const y=150,h=46;ctx.globalAlpha=a;ctx.fillStyle='#14040a59';ctx.fillRect(0,y,W,h); // 帯は薄くして、下の塔や敵が透けて見えるように（2026-12-11）
   ctx.save();ctx.beginPath();ctx.rect(0,y,W,5);ctx.rect(0,y+h-5,W,5);ctx.clip();ctx.fillStyle='#ff3b6b';
   for(let x=-40+((T*40)%20);x<W+20;x+=20){ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x+10,y+h);ctx.lineTo(x+10+h,y);ctx.lineTo(x+h,y);ctx.fill()}ctx.restore();
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT(LANG==='ja'?23:19,800);ctx.fillStyle=rgba('#ffd0d8',.75+.25*pu);
-  const txt=TT(S.warnFinal?'warnKing':'warnLord'),tw=ctx.measureText(txt).width;ctx.fillText(txt,W/2,y+h/2+1);
+  const txt=TT(S.warnFinal?'warnKing':'warnLord'),tw=ctx.measureText(txt).width;ctx.lineWidth=4;ctx.strokeStyle='#14040acc';ctx.strokeText(txt,W/2,y+h/2+1);ctx.fillText(txt,W/2,y+h/2+1);
   ctx.fillStyle='#ff3b6b';for(const sx of[-1,1]){const cx=W/2+sx*(tw/2+22),cy=y+h/2+1;ctx.beginPath();ctx.moveTo(cx,cy-9);ctx.lineTo(cx+9,cy+7);ctx.lineTo(cx-9,cy+7);ctx.closePath();ctx.fill();
     ctx.fillStyle='#14040a';ctx.fillRect(cx-1,cy-3.5,2,6);ctx.fillRect(cx-1,cy+3.5,2,2);ctx.fillStyle='#ff3b6b'}
   ctx.globalAlpha=1;

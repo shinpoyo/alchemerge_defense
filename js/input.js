@@ -91,7 +91,7 @@ addEventListener('keydown',e=>{
 function press(b){
   if(b.id==='undo'){undo();return}
   if(b.id==='trash'){if(sel){const f=sel;undoable(()=>sell(f));sel=null}else floatText(b.x+b.w/2,b.y-8,TT('trashHint'),'#b9b1d0',FS.f1);return}
-  if(b.id==='wave'){startWave();return}
+  if(b.id==='wave'){if(S.active&&canEarlyCall()){buzz(12);earlyCall();return}startWave();return} // 早呼びできる間は、波のボタンが早呼びになる
   sfx.ui();
   if(b.id==='speed')S.speed=S.speed>=3?1:S.speed+1; // ×1 → ×2 → ×3 → ×1
   if(b.id==='menu'){openMenu();shownAt=performance.now()}

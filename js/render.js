@@ -404,7 +404,7 @@ function render(dt){
   drawBand(T,inf,rs);
   // 早呼びチップ（敵が出切ったあと、次の波を前倒しで呼んでボーナス魔力）
   EARLY_R=null;
-  if(canEarlyCall()){
+  if(false){ // 早呼びは波のボタンの中に移した（hud.js。盤面の魔法陣に重なっていたため 2026-12-11）
     const eb=earlyBonus(),bw=130,bh=28,bx=W-bw-10,by=LY.top-bh-8,pu=.5+.5*Math.sin(T*6);
     EARLY_R={x:bx,y:by,w:bw,h:bh};
     ctx.save();

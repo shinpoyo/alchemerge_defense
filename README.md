@@ -10,7 +10,7 @@
 1. 画面下の一覧から **火・水・土・風** を呼び出す（各 魔力 10）
 2. 元素を **重ねる** と新しい元素になる。ちがうもの同士（火＋水＝蒸気）でも、おなじもの同士（水＋水＝池、池＋池＝海）でも変わる
 3. できた元素を **魔法陣** に置くと塔になって戦う。沼などの **罠は道の上** に置く。灯籠などの **支援の塔** は攻撃せず、まわりの塔を強める
-4. **20 の夜波** を退ければクリア。その先はエンドレス
+4. ステージごとに決まった数（**10〜20**）の夜波を退ければクリア。その先はエンドレス
 5. ステージは 15（宵の回廊・凍てつく湖・螺旋の庭・火の山・十字の辻・沈んだ都・双つの門・瘴気の沼・砂時計の峠・光の届かぬ森・白夜の聖堂・三叉の谷・星降りの道・王の間・最果ての祭壇の順）。双つの門・砂時計の峠・三叉の谷では、いつもの敵に混ざって門ごとに系統の敵が出る（弱い系統と効きにくい系統がある）。クリアすると次のステージと、難しい「悪夢」が開く。悪夢でクリアすると、さらに上の「深淵」（敵の体力 2.2 倍・灯 8・くせのある敵 1.5 倍）が開く。見つけた元素はどのステージにも持ち越される
 6. 基本元素の **木・光・闇・音・時・夢・魂・無** は、それぞれ宵の回廊・螺旋の庭・十字の辻・双つの門・砂時計の峠・光の届かぬ森・三叉の谷・星降りの道をクリアすると届く（図鑑の数では開かない）。**音** から作る元素は鎧の影に弱められず、ひるませる・もろくする・まわりの塔を強めるなどの効果を持つ（山彦は少し遅れてもう一度当たる、天地鳴動は攻撃しながら塔を強める）
 7. 強いもの同士を重ねても、誰でも知っている弱点や結末なら崩れて★が下がる（吸血鬼＋聖光＝灰、鉄＋雨雲＝錆 など）。**聖灰・浄めの霧・竜の宝玉・錆** と、そこから作る **腐蝕・聖域**、それに **火薬・疫病**、錆から作る **有刺鉄線・古戦場・廃墟** は特別な効果を持つ（聖灰は砦へ運ぶと灯がもどる、火薬は踏まれると爆ぜて消える など）
@@ -19,7 +19,7 @@
 
 ## そのほかの機能
 
-- **音**：効果音も音楽も、その場で合成している（音声ファイルなし）。設定で「音（すべて）」と「音楽」を別々に切れ、効果音と音楽の音量もそれぞれ 0〜100% で変えられる
+- **音**：音楽はその場で合成している。効果音は `sfx/*.mp3` を鳴らし、読めないものだけその場で合成する。設定で「音（すべて）」と「音楽」を別々に切れ、効果音と音楽の音量もそれぞれ 0〜100% で変えられる
 - **言語**：日本語／English。タイトル画面のボタンで切りかえ（最初は端末の言語に合わせる）
 - **共有**：クリア・陥落・図鑑の画面から、結果の文章と盤面の画像を共有できる
 - **記録**：ステージ×難易度ごとの最高到達波とクリア、見つけた元素、音と言語の設定を端末内に保存
@@ -30,7 +30,7 @@
 
 ## English
 
-**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (198 elements, 226 recipes), place them on magic circles as towers, and put traps on the road. Eight stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
+**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (198 elements, 226 recipes), place them on magic circles as towers, and put traps on the road. Fifteen stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
 
 ## ファイル
 
