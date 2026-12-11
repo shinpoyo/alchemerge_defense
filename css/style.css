@@ -326,3 +326,6 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 .fchip{display:inline-block;margin:calc(var(--u)*2);padding:0 calc(var(--u)*8);border-radius:calc(var(--u)*10);font-size:calc(var(--u)*var(--f1));border:1px solid var(--c);color:var(--c)}
 .fchip.no{border-color:#3a3355;color:#5d5580}
 #cfb[hidden],#bShare3[hidden]{display:none}
+/* スクロールバーを暗い画面になじませる（白い既定のバーが浮いていたため 2026-12-11） */
+*{scrollbar-width:thin;scrollbar-color:#4a3a7acc transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#4a3a7acc;border-radius:3px}

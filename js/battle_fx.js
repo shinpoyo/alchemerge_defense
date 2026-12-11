@@ -35,7 +35,9 @@ const flakes=(x,y,n=8,sp=120)=>{for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.
 const FXP=(o)=>{if(FX)fx.push(Object.assign({t:0},o))};
 // 敵の頭上に「燃焼」「減速」などを小さく出す（同じ言葉は 0.7 秒に 1 回まで）
 function tag(e,key,color){
-  if(!FX||S.time-(S.tagT[key]??-9)<.7)return;S.tagT[key]=S.time;floatText(e.x,e.y-e.r-12,TT(key),color,FS.f1);
+  if(!FX||S.time-(S.tagT[key]??-9)<.7)return;S.tagT[key]=S.time;
+  let y=e.y-e.r-12;for(let i=0;i<4&&fx.some(f=>f.ty==='text'&&f.t<.45&&Math.abs(f.x-e.x)<44&&Math.abs(f.y-y)<11);i++)y-=13; // 近くに出たばかりの文字があれば上へずらして重ねない（2026-12-11）
+  floatText(e.x,y,TT(key),color,FS.f1);
 }
 function shotTrail(s){ // 飛んでいる弾の尾
   const c=s.d.c,x=s.x,y=s.y-s.h,r=Math.random();
