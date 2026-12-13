@@ -105,6 +105,9 @@ function drawShop(dt){
     ctx.restore();
   });
   ctx.restore();
+  if(!list.some(d=>!d.ws)){ // 作った元素・図鑑から呼んだ元素だけが並ぶので、空のタブには何をすれば並ぶかを出す
+    const x0=list.length?SHOP.x+SHOP.pitch:SHOP.x,w=SHOP.x+SHOP.w-x0;
+    ctx.font=FONT(FS.f1*LY.k,700);ctx.fillStyle='#8d86a3';ctx.fillText(TT('shopEmpty'),x0+w/2,SHOP.y+SHOP.h/2,w-12)}
   if(lock){ // 早呼びの代償：呼び出せない間は、一覧に帯をかけて残りの敵の数を出す
     const by=SHOP.y+SHOP.h/2,bh=Math.min(SHOP.h-10,30*LY.k),pu=.5+.5*Math.sin(T*4);
     ctx.fillStyle='rgba(8,5,14,.55)';rr(ctx,SHOP.x,SHOP.y,SHOP.w,SHOP.h,11);ctx.fill();

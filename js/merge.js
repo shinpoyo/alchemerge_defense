@@ -113,6 +113,7 @@ function spawnBase(id,b,to){ // 失敗したら理由（'full'／'mana'）を返
   if(!free){S.benchShake=.4;sfx.fail();floatText(W/2,LY.top+14,TT('benchFull'),'#ff8a9a',FS.f2);return'full'}
   if(S.mana<cost){S.manaErr=.5;sfx.fail();floatText(W-110,48,TT('noMana'),'#ff8a9a',FS.f1);return'mana'}
   S.mana-=cost;
+  if(!S.made.has(id)&&ITEMS[id].t>1){S.made.add(id);SHOP.dotT[ITEMS[id].t]=6} // 図鑑から呼んだ元素は、この戦いの間は一覧にも並べる
   const it=mkItem(id,to?ptr.x:b?b.x+b.w/2:free.x,to?ptr.y:b?b.y+b.h/2:free.y);it.s=.4;it.sv=6;free.item=it;noteChal(id,free);
   if(S.tut===3)tutDone();
   if(to){if(!to.bench)S.started=true;if(to.field&&S.tut<2)S.tut=2}

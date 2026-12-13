@@ -64,7 +64,7 @@ const TX={ // [日本語, English]。{0}{1}… に値が入る
   wipeTxt:['図鑑・ステージのクリア・解放した元素・実績・統計・今日の挑戦の記録・途中の戦いを、すべて消して最初からにします。\n<b>消した進捗は元に戻せません。</b>\n音・言語・ダメージ数字の設定は残ります。',
     'This erases your codex, stage clears, unlocked elements, achievements, stats, daily records and any saved battle, and starts over.\n<b>This cannot be undone.</b>\nSound, language and damage number settings are kept.'],
   wipeYes:['初期化する','Reset'],wipeNo:['やめる','Cancel'],mBack:['つづける','Resume'],trapMark:['罠','TRAP'],
-  bTrash:['還す','Sell'],bUndo:['戻す','Undo'],undone:['ひとつ戻した','Undone'],noUndo:['戻せる操作がない','Nothing to undo'],
+  bTrash:['還す','Sell'],bUndo:['戻す','Undo'],undone:['ひとつ戻した','Undone'],noUndo:['戻せる操作がない','Nothing to undo'],shopEmpty:['作るか、図鑑から呼ぶとここに並ぶ','Merge it or summon it from the Codex to list it here'],
   dragBuy:['つかんで作業台か魔法陣へ置くと呼び出せる','Drag it onto the bench or a circle to summon'],cBuy:['購入','Buy'],cWs:['工房Lv{0}で呼べる','Needs Workshop Lv{0}'],bCodex:['図鑑','Codex'],bMute:['無音','Muted'],bSound:['音','Sound'],
   unknown:['未発見','Unknown'],lives:['灯','Lives'],wave:['夜波','Wave'],nightDot:['・悪夢',' · Nightmare'],nightParen:['（悪夢）',' (Nightmare)'],abyssDot:['・深淵',' · Abyss'],abyssParen:['（深淵）',' (Abyss)'],
   tut0:['元素を、べつの元素に重ねてみよう','Drag one element onto another'],tut1:['できた元素を魔法陣へ運ぶと、塔になる','Drag it onto a circle to make a tower'],
