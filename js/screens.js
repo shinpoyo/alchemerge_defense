@@ -118,7 +118,7 @@ addEventListener('keydown',e=>{if(!$('#detail').classList.contains('on'))return;
   $('#dBody').addEventListener('touchstart',e=>{const t=e.touches[0];sx=e.touches.length===1?t.clientX:null;sy=t.clientY},{passive:true});
   $('#dBody').addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)detailStep(dx<0?1:-1)},{passive:true});}
-// 図鑑・詳細の呼び出しボタン。一覧と同じ canBuy（★1／この戦いで作った／工房レベル以下の★）で判定し、届かないものは押せない札にする
+// 図鑑・詳細の呼び出しボタン。canBuy（★1／この戦いで作った・呼んだ／工房レベル以下の★）で判定し、届かないものは押せない札にする。呼ぶと一覧にも並ぶ
 function buyBtn(d){
   if(!disc.has(d.id))return'';
   if(!canBuy(d.id))return`<button class="cbuy" disabled>${TT('cWs',d.t)}</button>`;
@@ -328,7 +328,7 @@ function openFilter(cx=fltCx){
   grp('#fPlace','place',[['tower','fTower'],['trap','fTrap']]);
   grp('#fRole','role',[['burn','fBurn'],['slow','fSlow'],['area','fArea'],['chain','fChain'],['pierce','fPierce'],['buff','fBuff']]);
   grp('#fSort','sort',[['rank','sRank'],['cost','sCost'],['pow','sPow']].concat(cx?[]:[['new','sNew']])); // 最近作った順はその戦いの記録なので、図鑑には出さない
-  $('#fOnlyL').textContent=TT(cx?'cOnly':'fOnly');$('#fOnly').classList.toggle('on',F.only);
+  $('#fOnlyL').textContent=TT('cOnly');$('#fOnly').hidden=!cx; // 一覧は呼べるものしか並ばないので、図鑑だけ$('#fOnly').classList.toggle('on',F.only);
   $('#fReset').textContent=TT('fReset');$('#fClose').textContent=TT('close');
   $('#fltPs').textContent=TT('fPaused');$('#fltPs').hidden=cx||!S.active; // 波の最中は止めていることを知らせる
   $('#fltP').style.bottom=cx?`calc(var(--u)*8)`:`calc(var(--u)*${(H-TABS[0].y+6).toFixed(1)})`; // ★の行のすぐ上に開き、下の札で結果が見えるようにする（図鑑では画面の下に）

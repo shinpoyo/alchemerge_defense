@@ -23,21 +23,23 @@ const btn=id=>buttons.find(b=>b.id===id);
 const SHOP={x:12,y:683,w:426,h:58,bw:62,pitch:67,tab:0,scroll:{0:0,1:0,2:0,3:0,4:0,5:0,6:0},newId:null,newT:0,press:null,pressT:0,dotT:{}};
 // ★のタブ：★1〜★6（窓の★の近道。光っているタブをもう一度押すと全部に戻る）、右端の ⇅（t:'f'）でしぼりこみと並べ替えの窓を開く
 const TABS=[1,2,3,4,5,6].map((t,i)=>({t,x:12+i*(58.7+5),y:660,w:58.7,h:34})).concat([{t:'f',x:W-12-44,y:660,w:44,h:34}]);
-// 一覧から買える元素：★1（解放済みの基本元素）／この戦いで作ったもの／工房レベル以下の★で、図鑑にあるもの
+// 一覧に並ぶ元素：★1（解放済みの基本元素）／この戦いで作ったもの・図鑑から呼んだもの（S.made）だけ。図鑑の全部は並べない（選ぶのが大変なので）
 const WS_COST={2:40,3:100,4:240,5:560,6:1200}; // 工房レベルを上げる魔力
 // ★t を錬成するには工房レベル t-1 が要る（序盤に上位元素ひとつで押し切れないように）
 const rankLv=t=>t-1,rankOpen=t=>S.ws>=rankLv(t);
 // 早呼びの代償：早呼びした時点で残っていた敵（prev）が全部いなくなるまで、一覧から呼び出せない（元素も工房レベルも。合成・配置・還す・強化は止めない）
 const lockLeft=()=>S.active?S.enemies.filter(e=>e.prev&&!e.dead).length:0,buyLock=()=>lockLeft()>0;
 function lockMsg(x,y){sfx.fail();floatText(clamp(x,110,W-110),y,TT('earlyLock',lockLeft()),'#ff9ab0',FS.f1)}
-const canBuy=id=>{const d=ITEMS[id];return disc.has(id)&&(d.t===1||S.made.has(id)||(dailyMut()!=='craftOnly'&&d.t<=S.ws))};
+const inList=id=>disc.has(id)&&(ITEMS[id].t===1||S.made.has(id));
+// 呼び出せる元素：一覧に並ぶもの＋工房レベル以下の★で図鑑にあるもの（図鑑の詳細から呼ぶ。呼ぶと S.made に入り、一覧にも並ぶ）
+const canBuy=id=>{const d=ITEMS[id];return inList(id)||disc.has(id)&&dailyMut()!=='craftOnly'&&d.t<=S.ws};
 // しぼりこみと並べ替え（⇅の窓で選ぶ）。rank・place・role は複数選べ、何も選んでいなければ全部を出す
 // rank：1〜6、place：tower/trap、role：burn/slow/area/chain/pierce/buff
 // fam：系統（none は系統なし）。図鑑は CFLT に別に持つ（only は「見つけたものだけ」）
 const FLT={rank:new Set(),fam:new Set(),place:new Set(),role:new Set(),sort:'rank',only:false};
 const CFLT={rank:new Set(),fam:new Set(),place:new Set(),role:new Set(),sort:'rank',only:false};
 const FAMS=['flame','water','earth','wind','wood','volt','ice','poison','dark','light','sound','time','dream','soul','void'];
-const fltOn=(F=FLT)=>F.fam.size>0||F.place.size>0||F.role.size>0||F.only; // ★以外で札をしぼっているか（並べ替えだけなら札は減らない）
+const fltOn=(F=FLT)=>F.fam.size>0||F.place.size>0||F.role.size>0||F===CFLT&&F.only; // 「見つけたものだけ」は図鑑だけ（一覧は呼べるものしか並ばない） // ★以外で札をしぼっているか（並べ替えだけなら札は減らない）
 const rankKey=()=>FLT.rank.size===1?[...FLT.rank][0]:0; // ★が 1 つだけなら、その★のタブとして扱う（横に流した位置を★ごとに覚える）
 function setRank(a){FLT.rank=new Set(a);SHOP.tab=rankKey();SHOP.scroll[SHOP.tab]=0}
 const ROLE={burn:d=>!!d.dot,slow:d=>!!(d.slow||d.stop||d.stun||d.rew||d.conf||d.lure),area:d=>!!d.splash||d.kind==='pulse',chain:d=>d.kind==='chain',pierce:d=>d.kind==='pierce',buff:d=>d.kind==='support'};
@@ -75,7 +77,7 @@ function shopList(t){
   // t：1〜6 はその★だけ、0 は窓で選んだ★（何も選んでいなければ全部）
   const rk=t?new Set([t]):FLT.rank,a=Object.values(ITEMS).filter(d=>(!rk.size||rk.has(d.t))&&fltOk(d)),f=fltOn(),nx=S.ws+1;
   const head=t>1&&S.ws<t?[{id:'__ws',ws:t}]:t===0&&nx<=6&&!f&&(!rk.size||rk.has(nx))?[{id:'__ws',ws:nx}]:[]; // まだ届いていない★のタブの先頭に、工房レベルを上げる札
-  return head.concat(fltSort(a.filter(d=>canBuy(d.id))),FLT.only?[]:fltSort(a.filter(d=>disc.has(d.id)&&!canBuy(d.id))),f?[]:a.filter(d=>!disc.has(d.id))); // しぼっている間は、まだ見つけていない札は出さない
+  return head.concat(fltSort(a.filter(d=>inList(d.id)))); // 作ったもの・図鑑から呼んだものだけ（呼べない札や、まだ見つけていない札は並べない）
 }
 function wsHint(t,delay=0){ // 工房の札が初めて目に入ったとき、何をする札かを一言で知らせる（その戦いで 1 回）
   if(S.wsHinted||!(t>1&&S.ws<t))return;S.wsHinted=true;
