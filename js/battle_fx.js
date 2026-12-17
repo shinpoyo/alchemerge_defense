@@ -7,25 +7,25 @@ const VIS={
   fire:'fireball',flame:'fireball',phoenix:'feather',wisp:'ghost',water:'drop',sea:'wave',
   earth:'rock',rock:'rock',mountain:'rock',peak:'rock',wind:'blade',gust:'blade',sand:'grain',desert:'grain',
   lava:'glob',ice:'shard',engine:'bullet',crystal:'snipe',curse:'hex',iron:'slug',sabi:'slug',fushoku:'slug',spore:'puff',titan:'shell',ragnarok:'meteor',reaper:'scythe',
-  steam:'steam',pond:'ripple',river:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',storm:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
+  steam:'steam',river:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
   miasma:'fog',abyss:'fog',mist:'fog',golem:'slam',colossus:'slam',
   obsidian:'blade2',tsunami:'tide',heat:'heat',railgun:'rail',dragon:'breath',
   hotspring:'steam',raincloud:'rain',glacier:'rock',volcano:'glob',blueflame:'fireball',geyser:'geyser',icicle:'blade2',
   tank:'shell',wraith:'ghost',forest:'fog',iceage:'snow',eruption:'glob',katana:'blade2',
   fortress:'shell',hyakki:'fog',yggdrasil:'fog',holysword:'rail',myth:'meteor',
-  ryugu:'ripple',icespear:'blade2',foxfire:'ghost',poseidon:'tide',absolutezero:'snow',solarflare:'flames',kyoshin:'slam',ninetails:'ghost',paradise:'ripple',
+  icespear:'blade2',foxfire:'ghost',poseidon:'tide',absolutezero:'snow',solarflare:'flames',kyoshin:'slam',ninetails:'ghost',
   rinne:'feather',gaia:'slam',chaos:'spin',
   wood:'blade',leaves:'blade',bat:'blade',dark:'hex',shadow:'hex',charcoal:'glob',gokuen:'glob',blackflame:'fireball',venom:'drop',toxin:'drop',
-  gem:'snipe',diamond:'snipe',vampire:'ghost',shinso:'ghost',thicket:'fog',jungle:'fog',jukai:'fog',tomb:'fog',twilight:'fog',nightfall:'fog',
-  flower:'ripple',rainbow:'rays',aurora:'rays',holylight:'rays',
+  gem:'snipe',vampire:'ghost',shinso:'ghost',thicket:'fog',jungle:'fog',jukai:'fog',tomb:'fog',twilight:'fog',nightfall:'fog',
+  flower:'ripple',holylight:'rays',
   hai:'puff',awa:'ripple',concrete:'rock',
-  sound:'sonic',hanabi:'sonic',hamon:'sonic',jibiki:'sonic',suzu:'sonic',shakudama:'sonic',furin:'sonic',taiko:'sonic',seseragi:'sonic',komoriuta:'sonic',chinkonka:'sonic',yamabiko:'sonic',siren:'sonic',soukyoku:'sonic',goon:'sonic',mateki:'sonic',tenchi:'sonic',choonpa:'blade2',
-  chisou:'slam',ancient:'slam',gentou:'fog',nemurigusa:'fog',maboroshi:'fog',poppy:'fog',kagee:'fog',muyuu:'fog',mugenyume:'fog',nemurinomori:'fog',hypnos:'fog',morpheus:'fog',slumber:'fog',
+  sound:'sonic',hanabi:'sonic',jibiki:'sonic',suzu:'sonic',shakudama:'sonic',furin:'sonic',taiko:'sonic',komoriuta:'sonic',chinkonka:'sonic',yamabiko:'sonic',siren:'sonic',soukyoku:'sonic',goon:'sonic',tenchi:'sonic',choonpa:'blade2',
+  nemurigusa:'fog',maboroshi:'fog',poppy:'fog',muyuu:'fog',mugenyume:'fog',nemurinomori:'fog',hypnos:'fog',morpheus:'fog',slumber:'fog',
   yumenokuni:'fog',yuukyuu:'fog',
   soul:'ghost',hitodama:'ghost',reikon:'ghost',shinrei:'ghost',zombie:'puff',kinosei:'fog',maou:'flames',lilith:'fog',lucifer:'rays',
-  shinkuu:'spin',seijaku:'sonic',kanbatsu:'heat',kouya:'heat',kuukyo:'fog',kyomu:'fog',kokuu:'fog',blackhole:'spin',
+  kanbatsu:'heat',kouya:'heat',kuukyo:'fog',kyomu:'fog',kokuu:'fog',blackhole:'spin',
 };
-const POISON=new Set(['zombie','fushoku','ekibyo','barbwire','miasma','abyss','bog','spore','reaper','mire','forest','yggdrasil','flower','venom','toxin','jungle','jukai','thorn','thornwall']); // 継続ダメージが「毒」のもの（ほかは「燃焼」）
+const POISON=new Set(['zombie','fushoku','ekibyo','barbwire','miasma','abyss','bog','spore','reaper','mire','forest','yggdrasil','flower','venom','toxin','jungle','jukai','thorn']); // 継続ダメージが「毒」のもの（ほかは「燃焼」）
 const LOB={rock:1,glob:1,puff:1,shell:1};                        // 山なりに飛ぶ弾
 const flameP=(x,y,c,n=1,sp=8)=>{for(let i=0;i<n;i++)P(x+rnd(-sp,sp),y+rnd(-sp,sp)*.6,rnd(-18,18),rnd(-80,-30),rnd(.3,.6),rnd(4,8),Math.random()<.3?'#ffe9a0':c,{g:-60,drag:1})};
 const smoke=(x,y,c,n=6,sp=20,size=8,life=.8,al=1)=>{for(let i=0;i<n;i++){const a=rnd(TAU),r=rnd(sp);P(x+Math.cos(a)*r,y+Math.sin(a)*r*.7,rnd(-12,12),rnd(-30,-8),rnd(life*.6,life),rnd(size*.6,size),c,{ty:'d',drag:.8,al})}};
@@ -116,14 +116,14 @@ function pierceFx(v,x,y,ex,ey,d,a){ // 一直線に貫く攻撃
 }
 function trapFx(s,it,d,T,dt){ // 罠ごとの地面の様子
   const R=d.range,x=s.x,y=s.y,id=it.id;
-  if(id==='root'||id==='thorn'||id==='thornwall'){ // 地面から根や棘がうごめく
+  if(id==='thorn'){ // 地面から棘がうごめく
     ctx.strokeStyle=rgba(d.c,.85);ctx.lineWidth=1.7;ctx.lineCap='round';
     for(let i=0;i<6;i++){const a=it.ph+i*1.05,px=x+Math.cos(a)*R*.6,py=y+Math.sin(a)*R*.35,h=5+Math.sin(T*3+i)*2;
       ctx.beginPath();ctx.moveTo(px-3,py+2);ctx.quadraticCurveTo(px,py-h*1.4,px+2.5,py-h);ctx.stroke()}
   }else if(id==='swamp'||id==='bog'||id==='mire'||id==='mud'||id==='bottomless'||id==='sekken'||id==='cement'||id==='shabondama'){ // ぶくぶく泡立つ
     if(Math.random()<dt*4)ring(x+rnd(-R,R)*.7,y+rnd(-R,R)*.35,d.c,rnd(4,7),.5,1.4,1);
     if(id!=='swamp'&&id!=='sekken'&&id!=='shabondama'&&Math.random()<dt*(id==='mire'?11:5))smoke(x+rnd(-R,R)*.6,y,d.c,1,4,6,.9,.5);
-  }else if(id==='quicksand'||id==='antlion'||id==='naraku'){ // 渦を巻いて吸いこむ
+  }else if(id==='quicksand'||id==='naraku'){ // 渦を巻いて吸いこむ
     ctx.save();ctx.translate(x,y);ctx.scale(1,.62);ctx.rotate(T*1.6);ctx.strokeStyle=rgba(d.c,.7);ctx.lineWidth=2;
     for(const[r,a]of[[R*.85,0],[R*.55,2.2],[R*.28,4.1]]){ctx.beginPath();ctx.arc(0,0,r,a,a+2.4);ctx.stroke()}ctx.restore();
     if(Math.random()<dt*6){const a=rnd(TAU);P(x+Math.cos(a)*R,y+Math.sin(a)*R*.6,-Math.cos(a)*40,-Math.sin(a)*24,.6,2,d.c,{drag:.5})}
