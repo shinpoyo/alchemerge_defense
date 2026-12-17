@@ -58,18 +58,50 @@ function saveRun(){
   save();
 }
 function clearRun(){if(RUN&&FX){RUN=null;save()}}
+// 2026-12-17 に削除した元素。途中保存の返還用に旧ランクと「罠の夜」の料金区分だけ残す。
+const retiredItems=new Map();
+for(const [t,towers,traps] of [
+  [2,['rainbow','aurora','firefly','hamon','fossil','nenrin','hidokei','gentou','shinkuu','seijaku','nukegara'],['root']],
+  [3,['diamond','hotaru','seseragi','orgel','raimei','kohaku','chisou','kagee','shinkuuha','mummy'],['pond','thornwall','nendo','doukutsu']],
+  [4,['ryugu','thunderstorm','storm','matsuribayashi','ancient'],['antlion','sekka']],
+  [5,['mateki'],['paradise']],
+  [6,['genesis'],[]]
+]){
+  for(const id of towers)retiredItems.set(id,{t,kind:'tower'});
+  for(const id of traps)retiredItems.set(id,{t,kind:'trap'});
+}
+addLang({retiredRefund:['削除された元素の魔力を返還 ◆+{0}','Retired elements refunded: ◆+{0}']});
 function resumeRun(){
   const r=RUN;if(!r)return;
   const n0=NIGHT;STAGE=r.stage;NIGHT=toDiff(r.night);DAILY=/^\d{4}-\d\d-\d\d$/.test(r.daily||'')?r.daily:null;if(DAILY&&nightSel===null)nightSel=n0;reset();
   for(const sl of slots)sl.item=null;
   let back=0; // 作業台が12→6マスになり、置き場のなくなった元素は魔力にして返す（2026-11-29）
-  r.items.forEach((e,n)=>{if(!Array.isArray(e))return;const[i,id,lv]=e,sl=slots[i];if(!ITEMS[id])return;let to=sl;if(!sl||!fits(id,sl))to=slots.find(b=>b.bench&&!b.item&&!r.items.some(q=>Array.isArray(q)&&slots[q[0]]===b)); // 塔が罠に変わったなどで置けなくなった元素は、空いている作業台へ戻す（2026-11-29）
+  let refund=0;
+  const items=[];
+  for(const e of r.items){
+    if(!Array.isArray(e))continue;
+    const [i,id,lv]=e;
+    if(typeof id!=='string'||!Number.isInteger(i)||i<0)continue;
+    if(ITEMS[id]?.id===id){items.push(e);continue}
+    const old=retiredItems.get(id);
+    if(!old)continue;
+    const level=old.t===6&&Number.isSafeInteger(lv)&&lv>0?lv:0;
+    refund+=elementValue(old,level);
+  }
+  items.forEach(([i,id,lv],n)=>{
+    let to=slots[i];
+    // 置けなくなった元素は空いた作業台へ。削除済みの元素が使っていたマスも空きとする。
+    if(!to||!fits(id,to))to=slots.find(b=>b.bench&&!b.item&&!items.some(q=>slots[q[0]]===b));
     if(to){const sl=to,it=mkItem(id,sl.x,sl.y);if(lv>0&&ITEMS[id].t===MAX_T)it.lv=Math.floor(lv);it.s=.01;it.hide=.1+n*.04;sl.item=it}else back+=itemValue({id,lv})});
-  S.wave=Math.floor(r.wave);S.mana=S.manaShow=Math.floor(r.mana)+back;S.manaFrac=0;S.lives=Math.floor(r.lives);S.endless=!!r.endless;S.cleared=S.endless;S.started=true;S.tut=9;
+  S.wave=Math.floor(r.wave);S.mana=S.manaShow=Math.floor(r.mana)+back+refund;S.manaFrac=0;S.lives=Math.floor(r.lives);S.endless=!!r.endless;S.cleared=S.endless;S.started=true;S.tut=9;
   S.made=new Set((Array.isArray(r.made)?r.made:[]).filter(i=>ITEMS[i]));S.ws=clamp(Math.floor(+r.ws)||1,1,6);
   if(r.chal&&typeof r.chal==='object')S.chal={max4:!!r.chal.max4,noTrap:!!r.chal.noTrap,base4:!!r.chal.base4};
   const mok=k=>typeof k==='string'&&MOON.some(c=>c.id===moonBase(k))&&(!k.startsWith('kago:')||!!TX['f_'+k.slice(5)]);
   if(r.moon&&Array.isArray(r.moon.got)){const p=Array.isArray(r.moon.pend)?r.moon.pend.filter(mok):[];S.moon={got:r.moon.got.filter(mok),pend:p.length?p:null}}
+  if(refund){
+    saveRun(); // 返還後の残高と盤面を一緒に記録し、次回は再加算しない。
+    floatText(W/2,104,TT('retiredRefund',refund),'#ffe9a0',FS.f3);
+  }
 }
 const BADGES=['max4','noTrap','base4'];
 const BASE4_SET=(()=>{const s=new Set(BASES);let ch=true;while(ch){ch=false;for(const[a,b,r]of RECIPES)if(s.has(a)&&s.has(b)&&!s.has(r)){s.add(r);ch=true}}return s})();
