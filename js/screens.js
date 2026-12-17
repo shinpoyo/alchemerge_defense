@@ -194,6 +194,11 @@ function openCodex(){
   $('#ctEl').classList.toggle('on',CX==='el');$('#ctFoe').classList.toggle('on',CX==='foe');
   $('#cfb').hidden=$('#bShare3').hidden=CX==='foe';
   if(CX==='foe')return openFoes();
+  renderCodexItems();
+  show('codex');
+}
+// 絞り込み中は一覧だけを更新する。画面を切り替えると、手前の窓まで閉じてしまう。
+function renderCodexItems(){
   const all=Object.values(ITEMS);
   $('#cnt').innerHTML=TT('found',disc.size,all.length)+'<br><small>'+TT('codexRule')+'</small>';
   $('#cfb').textContent=TT('cFlt');$('#cfb').classList.toggle('on',fltOn(CFLT)||CFLT.rank.size>0||CFLT.sort!=='rank');
@@ -214,7 +219,7 @@ function openCodex(){
       }
   }
   const g=$('#grid'),keep=$('#codex').classList.contains('on')?g.scrollTop:0;
-  g.innerHTML=h;g.scrollTop=keep;show('codex');
+  g.innerHTML=h;g.scrollTop=keep;
 }
 $('#bClose').onclick=()=>{sfx.ui();show(null)};
 function stagePreview(b,st){
@@ -328,31 +333,45 @@ function openAch(from){
   $('#aBody').scrollTop=0;show('ach');shownAt=performance.now();
 }
 $('#aClose').onclick=()=>{sfx.ui();subBack()};
-let fltCx=false; // しぼりこみの窓を図鑑から開いているか（図鑑は CFLT、ゲーム画面の一覧は FLT）
-function fltChanged(){if(fltCx){openCodex();$('#grid').scrollTop=0}else SHOP.scroll[SHOP.tab]=0}
-function fltClose(){if(fltCx){$('#flt').classList.remove('on','cx');fltCx=false}else show(null)}
-function openFilter(cx=fltCx){
-  fltCx=cx;const F=cx?CFLT:FLT;
+function fltClose(){if($('#flt').classList.contains('cx'))$('#flt').classList.remove('on','cx');else show(null)}
+function openFilter(cx=false){
+  renderFilter(cx);
+  if(cx){$('#flt').classList.add('on','cx')}else{$('#flt').classList.remove('cx');show('flt')}
+}
+function renderFilter(cx){
+  const F=cx?CFLT:FLT;
+  function changed(){
+    if(cx){renderCodexItems();$('#grid').scrollTop=0}
+    else SHOP.scroll[SHOP.tab]=0;
+    renderFilter(cx);
+  }
   // 複数選べる項目（Set）は押すたびに入れたり外したり、並べ替えは 1 つだけ
   const grp=(el,key,opts)=>{const multi=F[key] instanceof Set,has=v=>multi?F[key].has(v):F[key]===v;
     $(el).innerHTML=opts.map(([v,l])=>`<button data-v="${v}" class="${has(v)?'on':''}">${l.startsWith('★')?l:TT(l)}</button>`).join('');
     $(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.v;sfx.ui();
       if(key==='rank'){v=+v;const r=new Set(F.rank);r.has(v)?r.delete(v):r.add(v);if(cx)F.rank=r;else setRank(r)}
       else if(multi)F[key].has(v)?F[key].delete(v):F[key].add(v);else F[key]=v;
-      fltChanged();openFilter()}};
+      changed()}};
   $('#fhRank').textContent=TT('fRank');grp('#fRank','rank',[1,2,3,4,5,6].map(n=>[n,'★'+n]));
   $('#fhFam').textContent=TT('fFam');grp('#fFam','fam',FAMS.map(f=>[f,'f_'+f]).concat([['none','fNoFam']]));
   $('#fhPlace').textContent=TT('fPlace');$('#fhRole').textContent=TT('fRole');$('#fhSort').textContent=TT('fSort');
   grp('#fPlace','place',[['tower','fTower'],['trap','fTrap']]);
   grp('#fRole','role',[['burn','fBurn'],['slow','fSlow'],['area','fArea'],['chain','fChain'],['pierce','fPierce'],['buff','fBuff']]);
   grp('#fSort','sort',[['rank','sRank'],['cost','sCost'],['pow','sPow']].concat(cx?[]:[['new','sNew']])); // 最近作った順はその戦いの記録なので、図鑑には出さない
-  $('#fOnlyL').textContent=TT('cOnly');$('#fOnly').hidden=!cx; // 一覧は呼べるものしか並ばないので、図鑑だけ$('#fOnly').classList.toggle('on',F.only);
+  const only=$('#fOnly');
+  $('#fOnlyL').textContent=TT('cOnly');
+  only.hidden=!cx;
+  only.classList.toggle('on',F.only);
+  only.setAttribute('aria-pressed',String(F.only));
+  only.onclick=cx?()=>{F.only=!F.only;sfx.ui();changed()}:null;
   $('#fReset').textContent=TT('fReset');$('#fClose').textContent=TT('close');
+  $('#fReset').onclick=()=>{
+    Object.assign(F,{fam:new Set(),place:new Set(),role:new Set(),sort:'rank',only:false});
+    if(cx)F.rank.clear();else setRank([]);
+    sfx.ui();changed();
+  };
   $('#fltPs').textContent=TT('fPaused');$('#fltPs').hidden=cx||!S.active; // 波の最中は止めていることを知らせる
-  if(cx){$('#flt').classList.add('on','cx')}else{$('#flt').classList.remove('cx');show('flt')}
 }
-$('#fOnly').onclick=()=>{const F=fltCx?CFLT:FLT;F.only=!F.only;sfx.ui();fltChanged();openFilter()};
-$('#fReset').onclick=()=>{const F=fltCx?CFLT:FLT;Object.assign(F,{fam:new Set(),place:new Set(),role:new Set(),sort:'rank',only:false});if(fltCx)F.rank=new Set();else setRank([]);sfx.ui();fltChanged();openFilter()};
 $('#fClose').onclick=()=>{sfx.ui();fltClose()};
 $('#flt').onclick=e=>{if(e.target.id==='flt'){sfx.ui();fltClose()}}; // 窓の外を押しても閉じる
 $('#cfb').onclick=()=>{sfx.ui();openFilter(true)};
