@@ -109,37 +109,37 @@ const FAM={
   wood:{w:'triangle',f:330,nf:1200},time:{w:'triangle',f:600,nf:2800},dream:{w:'sine',f:340,nf:1400},soul:{w:'sine',f:440,nf:1800},void:{w:'triangle',f:260,nf:900},
 };
 const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame',ragnarok:'flame',phoenix:'flame',crater:'flame',heat:'flame',wisp:'flame',
-  water:'water',pond:'water',river:'water',sea:'water',steam:'water',tsunami:'water',mist:'water',
+  water:'water',river:'water',sea:'water',steam:'water',tsunami:'water',mist:'water',
   earth:'earth',rock:'earth',mountain:'earth',peak:'earth',sand:'earth',quicksand:'earth',sandstorm:'earth',golem:'earth',colossus:'earth',swamp:'earth',
-  wind:'wind',gust:'wind',tornado:'wind',typhoon:'wind',storm:'wind',fujin:'wind',
+  wind:'wind',gust:'wind',tornado:'wind',typhoon:'wind',fujin:'wind',
   bolt:'volt',inazuma:'volt',cataclysm:'volt',magnet:'volt',railgun:'volt',
   ice:'ice',blizzard:'ice',frost:'ice',crystal:'light',glass:'light',
   miasma:'poison',spore:'poison',bog:'poison',abyss:'poison',
   curse:'dark',reaper:'dark',obsidian:'earth',
   iron:'metal',titan:'metal',engine:'metal',
-  star:'light',stone:'light',genesis:'light',dragon:'dragon',
+  star:'light',stone:'light',dragon:'dragon',
   hotspring:'water',raincloud:'water',geyser:'water',plasma:'volt',thunderbird:'volt',eel:'volt',raijin:'volt',thunderlord:'volt',eternity:'dark',
   glacier:'ice',icicle:'ice',iceage:'ice',volcano:'flame',eruption:'flame',blueflame:'flame',mud:'earth',
   tank:'metal',katana:'metal',fortress:'metal',wraith:'dark',hyakki:'dark',forest:'poison',yggdrasil:'light',holysword:'light',myth:'light',
-  ryugu:'water',seaserpent:'water',poseidon:'water',paradise:'water',thunderstorm:'volt',fujinraijin:'volt',kamikaze:'wind',particle:'light',photon:'light',galaxy:'light',cosmos:'light',
+  seaserpent:'water',poseidon:'water',fujinraijin:'volt',kamikaze:'wind',particle:'light',photon:'light',galaxy:'light',cosmos:'light',
   icespear:'ice',absolutezero:'ice',foxfire:'flame',solarflare:'flame',ninetails:'flame',rinne:'flame',
   seihai:'light',elixir:'light',kiyome:'light',sabi:'metal',hougyoku:'dragon',fushoku:'poison',seiiki:'light',kayaku:'flame',jirai:'flame',jiraigen:'flame',bakudan:'flame',daibakuhatsu:'flame',supernova:'light',bigbang:'flame',ekibyo:'poison',barbwire:'metal',kosenjo:'dark',haikyo:'earth',
-  wood:'wood',thicket:'wood',root:'wood',thorn:'wood',thornwall:'wood',leaves:'wind',charcoal:'flame',blackflame:'flame',gokuen:'flame',
-  flower:'poison',venom:'poison',toxin:'poison',jungle:'wood',jukai:'wood',diamond:'light',
-  light:'light',flash:'light',ray:'light',rainbow:'light',gem:'light',aurora:'light',firefly:'light',hotaru:'light',holylight:'light',laser:'light',tenkou:'light',
+  wood:'wood',thicket:'wood',thorn:'wood',leaves:'wind',charcoal:'flame',blackflame:'flame',gokuen:'flame',
+  flower:'poison',venom:'poison',toxin:'poison',jungle:'wood',jukai:'wood',
+  light:'light',flash:'light',ray:'light',gem:'light',holylight:'light',laser:'light',tenkou:'light',
   dark:'dark',shadow:'dark',tomb:'dark',bat:'dark',twilight:'dark',nightfall:'dark',vampire:'dark',shinso:'dark',bottomless:'earth',kyoshin:'earth',gaia:'earth',naraku:'dark',chaos:'dark',mugen:'dark'};
-Object.assign(FAMOF,{lantern:'light',bonfire:'flame',moonlamp:'light',mire:'poison',antlion:'earth',purgatory:'flame',permafrost:'ice',hellmouth:'flame',stasis:'ice',mirror:'light',mirage:'light',kaleidoscope:'light',desert:'earth',kagerou:'light',sekken:'water',cement:'earth',awa:'water',concrete:'earth',shabondama:'water'});
-Object.assign(FAMOF,{sound:'sound',hanabi:'sound',hamon:'sound',jibiki:'sound',fue:'sound',koto:'sound',suzu:'sound',juka:'sound',wakon:'sound',shakudama:'sound',furin:'sound',kusabue:'sound',taiko:'sound',seseragi:'sound',komoriuta:'sound',choonpa:'sound',chinkonka:'sound',sanbika:'sound',orgel:'sound',raimei:'sound',yamabiko:'sound',matsuribayashi:'sound',siren:'sound',kyoumei:'sound',soukyoku:'sound',shukufuku:'sound',shirabe:'sound',tengaku:'sound',goon:'sound',mateki:'sound',tenchi:'sound'}); // 音の系統：鎧の影が防ぐ系統にはない（鎧で弱められない）
+Object.assign(FAMOF,{lantern:'light',bonfire:'flame',moonlamp:'light',mire:'poison',purgatory:'flame',permafrost:'ice',hellmouth:'flame',stasis:'ice',mirror:'light',mirage:'light',kaleidoscope:'light',desert:'earth',kagerou:'light',sekken:'water',cement:'earth',awa:'water',concrete:'earth',shabondama:'water'});
+Object.assign(FAMOF,{sound:'sound',hanabi:'sound',jibiki:'sound',fue:'sound',koto:'sound',suzu:'sound',juka:'sound',wakon:'sound',shakudama:'sound',furin:'sound',kusabue:'sound',taiko:'sound',komoriuta:'sound',choonpa:'sound',chinkonka:'sound',sanbika:'sound',yamabiko:'sound',siren:'sound',kyoumei:'sound',soukyoku:'sound',shukufuku:'sound',shirabe:'sound',tengaku:'sound',goon:'sound',tenchi:'sound'}); // 音の系統：鎧の影が防ぐ系統にはない（鎧で弱められない）
 Object.assign(FAMOF,{flameward:'flame',waterward:'water',earthward:'earth',windward:'wind',voltward:'volt',iceward:'ice',poisonward:'poison',darkward:'dark',lightward:'light',woodward:'wood'});
-Object.assign(FAMOF,{time:'time',shio:'time',fossil:'time',fuka:'time',nenrin:'time',hidokei:'time',boukyaku:'time',tokei:'time',sunadokei:'time',kohaku:'time',chisou:'time',shinshoku:'time',setsuna:'time',yuukyuu:'time',nendo:'time',tokeitou:'time',kaichu:'time',zanzou:'time',gyakkou:'time',oodokei:'time',ancient:'time',jikuu:'time',sekka:'time',iseki:'time',chronos:'time',doomsday:'time'});
-Object.assign(FAMOF,{dream:'dream',gentou:'dream',nemurigusa:'dream',hakuchumu:'dream',muma:'dream',yochimu:'dream',maboroshi:'dream',poppy:'dream',kanashibari:'dream',kagee:'dream',genshi:'dream',muyuu:'dream',senrigan:'dream',mugenyume:'dream',yumenokuni:'dream',nemurinomori:'dream',shintaku:'dream',hypnos:'dream',morpheus:'dream',slumber:'dream'});
+Object.assign(FAMOF,{time:'time',shio:'time',fuka:'time',boukyaku:'time',tokei:'time',sunadokei:'time',shinshoku:'time',setsuna:'time',yuukyuu:'time',tokeitou:'time',kaichu:'time',zanzou:'time',gyakkou:'time',oodokei:'time',jikuu:'time',iseki:'time',chronos:'time',doomsday:'time'});
+Object.assign(FAMOF,{dream:'dream',nemurigusa:'dream',hakuchumu:'dream',muma:'dream',yochimu:'dream',maboroshi:'dream',poppy:'dream',kanashibari:'dream',genshi:'dream',muyuu:'dream',senrigan:'dream',mugenyume:'dream',yumenokuni:'dream',nemurinomori:'dream',shintaku:'dream',hypnos:'dream',morpheus:'dream',slumber:'dream'});
 Object.assign(FAMOF,{soul:'soul',hitodama:'soul',reikon:'soul',yuurei:'soul',kinosei:'soul',shugorei:'soul',akuryo:'soul',yousei:'soul',tenshi:'soul',shinrei:'soul',zombie:'soul',daitenshi:'soul',youseinowa:'soul',akuma:'soul',succubus:'soul',seraphim:'soul',maou:'soul',datenshi:'soul',lilith:'soul',lucifer:'soul'});
-Object.assign(FAMOF,{void:'void',shinkuu:'void',seijaku:'void',kanbatsu:'void',ana:'void',nukegara:'void',kuukyo:'void',shinkuuha:'void',doukutsu:'void',kouya:'void',mummy:'void',kyomu:'void',kokuu:'void',blackhole:'void'});
+Object.assign(FAMOF,{void:'void',kanbatsu:'void',ana:'void',kuukyo:'void',kouya:'void',kyomu:'void',kokuu:'void',blackhole:'void'});
 // 鋼・竜の系統はなくした（無系統）。発射音の音色だけは元のまま残す
 const TONE={};for(const k in FAMOF)if(FAMOF[k]==='metal'||FAMOF[k]==='dragon'){TONE[k]=FAMOF[k];delete FAMOF[k]}
 // 2 つの系統を持つ元素（先に書いたほうが音色の系統）。鎧・結界・属性シナジーは、どれか 1 つが当てはまれば働く
 const MULTI={supernova:['light','flame'],bigbang:['flame','void'],blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','flame'],blueflame:['flame','ice'],hotspring:['water','flame'],
-  cataclysm:['volt','ice'],typhoon:['wind','water'],storm:['wind','water'],sun:['flame','light'],
+  cataclysm:['volt','ice'],typhoon:['wind','water'],sun:['flame','light'],
   forest:['wood','poison'],abyss:['poison','dark'],yggdrasil:['wood','light'],kagerou:['light','flame'],
   photon:['light','volt'],hellmouth:['flame','poison'],chaos:['flame','ice'],fujinraijin:['volt','wind'],eternity:['dark','volt'],mugen:['dark','ice'],
   sandstorm:['earth','wind'],heat:['flame','wind'],thunderbird:['volt','wind'],kamikaze:['wind','water'],stasis:['ice','time'],
