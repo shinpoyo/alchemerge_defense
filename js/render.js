@@ -40,13 +40,14 @@ function makeBg(){
   g.strokeStyle=rgba('#8b5cf6',.5);g.lineWidth=42;tr();g.stroke();
   g.strokeStyle='#0b0915';g.lineWidth=39;tr();g.stroke();
   g.strokeStyle='#131022';g.lineWidth=30;tr();g.stroke();}
-  g.setLineDash([2,13]);g.strokeStyle=rgba('#c9b8ff',.3);g.lineWidth=2;tr();g.stroke();g.setLineDash([]);
-  // 入口の裂け目
-  for(const P of PATHS){const y=P.pts[0][1],x0=clamp(P.pts[0][0],0,W);gr=g.createRadialGradient(x0,y,0,x0,y,60);gr.addColorStop(0,rgba('#b03cff',.55));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x0-70,y-65,140,130)}
+  drawPaving(g,tr);
   for(let i=0;i<4;i++){const x=rnd(40,410),y=rnd(430,512),r=rnd(60,120);gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(160,140,255,.05)');gr.addColorStop(1,'rgba(160,140,255,0)');g.fillStyle=gr;g.fillRect(x-r,y-r*.4,r*2,r*.8)}
   // 作業台
-  gr=g.createLinearGradient(0,LY.top,0,LY.top+LY.panelH);gr.addColorStop(0,'#100c1f');gr.addColorStop(1,'#060510');g.fillStyle=gr;rr(g,5,LY.top,W-10,LY.panelH,14);g.fill();g.strokeStyle='#2a2440';g.lineWidth=1;g.stroke();
-  g.fillStyle='rgba(232,195,106,.07)';g.fillRect(17,521,W-34,1);
+  gr=g.createLinearGradient(0,LY.top,0,H);gr.addColorStop(0,'#262039');gr.addColorStop(.28,'#151026');gr.addColorStop(1,'#090815');
+  g.fillStyle=gr;g.fillRect(0,LY.top,W,H-LY.top);
+  gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#554060');gr.addColorStop(.5,'#eac27d');gr.addColorStop(1,'#554060');
+  g.fillStyle=gr;g.fillRect(0,LY.top,W,1.5);
+  facet(g,W/2,LY.top,9,3.5,'#ffdf91');
   // 共鳴陣ペアの結び線
   for(const s of slots){
     if(s.mod==='link'&&s.linkTo&&slots.indexOf(s)<slots.indexOf(s.linkTo)){
@@ -54,23 +55,10 @@ function makeBg(){
       g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.linkTo.x,s.linkTo.y);g.stroke();g.setLineDash([]);
     }
   }
-  for(const s of slots){
-    if(s.field){
-      const mc=s.mod?MOD_COL[s.mod]:'#8b5cf6';
-      g.fillStyle=art?'rgba(12,9,22,.58)':rgba(mc,s.mod?.12:.06);g.beginPath();g.arc(s.x,s.y,28,0,TAU);g.fill(); // 絵の上では、柱や壁と重なっても読めるよう下を暗く
-      g.strokeStyle=rgba(mc,s.mod?.75:.4);g.lineWidth=s.mod?1.6:1.2;g.beginPath();g.arc(s.x,s.y,28,0,TAU);g.stroke();
-      g.strokeStyle=rgba(mc,s.mod?.38:.2);g.beginPath();g.arc(s.x,s.y,22,0,TAU);g.stroke();
-      g.beginPath();for(let i=0;i<3;i++){const a=i/3*TAU-TAU/4;g[i?'lineTo':'moveTo'](s.x+Math.cos(a)*22,s.y+Math.sin(a)*22)}g.closePath();g.stroke();
-      if(s.mod){g.fillStyle=rgba(mc,.8);g.font=FONT(LANG==='ja'?9.5:7.5,800);g.textAlign='center';g.textBaseline='middle';g.fillText(TT('mod_'+s.mod),s.x,s.y+18)}
-    }else if(s.path){
-      g.strokeStyle=rgba('#e8c36a',.4);g.lineWidth=1.2;g.setLineDash([4,4]);
-      g.beginPath();g.moveTo(s.x,s.y-15);g.lineTo(s.x+15,s.y);g.lineTo(s.x,s.y+15);g.lineTo(s.x-15,s.y);g.closePath();g.stroke();g.setLineDash([]);
-      g.fillStyle=rgba('#e8c36a',.5);g.font=FONT(LANG==='ja'?10:7.5,800);g.textAlign='center';g.textBaseline='middle';g.fillText(TT('trapMark'),s.x,s.y+.5);
-    }else{const ch=LY.pitch-6;g.fillStyle='#07060d';rr(g,s.x-31,s.y-ch/2,62,ch,12);g.fill();g.strokeStyle='#231e38';g.stroke()}
-  }
   // 周辺を暗く
   gr=g.createRadialGradient(W/2,300,160,W/2,300,430);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');
-  g.fillStyle=gr;g.fillRect(0,0,W,518);
+  g.fillStyle=gr;g.fillRect(0,0,W,LY.top);
+  for(const s of slots)drawSlotBase(g,s);
   return c;
 }
 function ePath(e,t,r){ // 敵の輪郭：種類ごとのシルエットを描く
@@ -247,13 +235,39 @@ function zapPath(f){
     for(let j=1;j<=n;j++){const k=j/n,o=j<n?Math.sin(f.seed*91+i*7+j*13+((f.t*40)|0))*7:0;ctx.lineTo(ax+(bx-ax)*k+o,ay+(by-ay)*k-o)}
   }
 }
+function drawHeld(g,it,x,y){
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.5;
+  g.drawImage(glow(ITEMS[it.id].c),x-48,y-48,96,96);g.restore();
+  drawItem(it,x,y,1.22,1,g);
+}
+// 分割線をまたぐ指と手引きだけは、左右の合成後に画面座標で描く。
+function presentLandscape(held){
+  const w=cv.width,h=cv.height,cut=Math.round(w*view.split),src=FIELD_H*SC;
+  display.drawImage(scene,0,0,scene.width,src,0,0,cut,h);
+  display.drawImage(scene,0,src,scene.width,scene.height-src,cut,0,w-cut,h);
+  display.fillStyle='#b99266';display.fillRect(cut,0,1,h);
+  const scale=h/FIELD_H;
+  display.save();display.scale(scale,scale);
+  if(held){
+    const p=screenPoint(ptr.x,ptr.y);
+    drawHeld(display,held.item,p.x*w/scale,p.y*h/scale-(held.touch?TOUCH_LIFT:0));
+  }else if(S.tut===1&&!S.kingIntro){
+    const step=tutorialStep();
+    if(step&&step.to){
+      const a=screenPoint(step.from.x,step.from.y),b=screenPoint(step.to.x,step.to.y);
+      tutFinger(a.x*w/scale,a.y*h/scale,b.x*w/scale,b.y*h/scale,reducedMotion.matches?1.32:performance.now()/1000,display);
+    }
+  }
+  display.restore();
+}
 function render(dt){
   ctx.setTransform(SC,0,0,SC,0,0);
   if(!bgCanvas)bgCanvas=makeBg();
   ctx.save();
-  if(S.shake>.2)ctx.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));
+  if(!reducedMotion.matches&&S.shake>.2)ctx.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));
   ctx.drawImage(bgCanvas,0,0,W,H);
-  const t=S.time,T=performance.now()/1000;
+  const t=S.time,T=performance.now()/1000,ambient=reducedMotion.matches?0:T;
+  PATHS.forEach((path,i)=>drawGate(path,ambient,ELEM[STAGES[STAGE].gates?.[i]]?.c||'#bb72ff'));
   {const ep=endlessPhase();if(ep){ctx.fillStyle=rgba(EPH_COL[ep],ep==='denseFog'?.11:.07);ctx.fillRect(0,46,W,472)}}
   if(S.dawn>0){ // 夜明け
     const g=ctx.createLinearGradient(0,40,0,520);g.addColorStop(0,rgba('#3a2a7a',.35*S.dawn));g.addColorStop(.55,rgba('#c0507a',.3*S.dawn));g.addColorStop(1,rgba('#ffc070',.5*S.dawn));
@@ -261,7 +275,10 @@ function render(dt){
     ctx.globalAlpha=S.dawn;ctx.drawImage(glow('#ffe9a0'),W/2-260,515-260*S.dawn,520,520);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
   // 魔法陣・作業台の強調（運んでいるとき）
+  if(sel&&!sel.item)sel=null;
   const held=drag&&drag.moved?drag:null,src=held?held.slot:sel;
+  const target=held?dropTarget(held,ptr):null;
+  drawModLabels(held);
   // 運んでいる・選んでいる元素と★の数がちがう元素は重ねられないので、暗くして禁止の印をつける（★が同じでレシピが無いものは、そのまま）
   const offT=src&&src.item?ITEMS[src.item.id].t:0,rankOff=it=>!!offT&&it!==src.item&&ITEMS[it.id].t!==offT;
   const banMark=(x,y)=>{ctx.save();ctx.translate(x,y);ctx.lineCap='round';
@@ -270,10 +287,13 @@ function render(dt){
   for(const s of slots){
     if(src&&s!==src){
       let ok=false,unk=false;
-      if(!s.item)ok=!!held&&fits(src.item.id,s);
-      else{const r=tryCombine(src.item,s.item);if(!r.fail){if(disc.has(r.id))ok=true;else if(!sparkOff)unk=true}}
-      if(ok){const pu=.5+.5*Math.sin(T*7);ctx.strokeStyle=rgba(s.item?'#ffe9a0':'#8b5cf6',s.item?.5+pu*.5:.25+pu*.3);ctx.lineWidth=s.item?2.5:1.5;
-        ctx.beginPath();ctx.arc(s.x,s.y,31+pu*2,0,TAU);ctx.stroke()}
+      if(!s.item)ok=fits(src.item.id,s);
+      else{const r=tryCombine(src.item,s.item);if(!r.fail&&(fits(r.id,s)||!held?.shop&&fits(r.id,src))){if(disc.has(r.id))ok=true;else if(!sparkOff)unk=true}}
+      if(ok){const pu=.5+.5*Math.sin(ambient*5),c=s.item?'#ffe9a0':ITEMS[src.item.id].c;
+        ctx.strokeStyle=rgba(c,s.item?.6+pu*.4:.52+pu*.28);ctx.lineWidth=s.item?2.5:1.6;
+        if(s.bench)rr(ctx,s.x-32,s.y-(LY.pitch-4)/2,64,LY.pitch-4,8);
+        else{ctx.beginPath();ctx.arc(s.x,s.y,(s.path&&!s.item?21:30)+pu*1.5,0,TAU)}
+        ctx.fillStyle=rgba(c,.1);ctx.fill();ctx.stroke()}
       else if(unk){ // 未発見レシピの予感：淡い金色の点線輪と回る星
         const pu=.5+.5*Math.sin(T*6);
         ctx.save();ctx.translate(s.x,s.y);
@@ -298,7 +318,7 @@ function render(dt){
       const pu=.5+.5*Math.sin(T*1.6+it.ph);ctx.fillStyle=rgba(d.c,.025);ctx.strokeStyle=rgba(d.c,.26+.16*pu);ctx.lineWidth=1.3;ctx.setLineDash([3,7]);ctx.lineDashOffset=-T*6;
       ctx.beginPath();ctx.arc(s.x,s.y,d.range,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}}
   if((held||sel)&&ITEMS[(held||sel).item?.id]?.kind==='relic'){ // 聖灰を持っている・選んでいる間は、使える砦を光らせる
-    const pu=.5+.5*Math.sin(T*6),on=held&&nearCore(ptr.x,ptr.y-(held.touch?26:0));ctx.strokeStyle=rgba('#ffe9a0',on?.9:.35+pu*.35);ctx.lineWidth=on?3:2;ctx.setLineDash([4,5]);ctx.lineDashOffset=-T*20;
+    const pu=.5+.5*Math.sin(T*6),on=target===CORE;ctx.strokeStyle=rgba('#ffe9a0',on?.9:.35+pu*.35);ctx.lineWidth=on?3:2;ctx.setLineDash([4,5]);ctx.lineDashOffset=-T*20;
     ctx.beginPath();ctx.arc(CORE.x,CORE.y,on?34:28+pu*4,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
   // 共鳴陣が両方そろったときの光の結び線
   for(const s of slots){
@@ -308,17 +328,24 @@ function render(dt){
       ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.linkTo.x,s.linkTo.y);ctx.stroke();ctx.restore();
     }
   }
-  const rs=held?(slotAt(ptr.x,ptr.y-(held.touch?26:0))||null):sel;
+  const rs=held?(target===CORE?null:target):sel;
+  if(held&&rs&&rs!==src){
+    const r=rs.item&&tryCombine(held.item,rs.item);
+    const valid=r?!r.fail&&(fits(r.id,rs)||!held.shop&&fits(r.id,src)):fits(held.item.id,rs);
+    ctx.save();ctx.translate(rs.x,rs.y);ctx.lineCap='round';
+    // 「未発見の予感」がオフなら、未知の組み合わせの成否は事前に示さない。
+    const hidden=sparkOff&&r&&!rankOff(rs.item)&&!disc.has(r.id);
+    ctx.strokeStyle=hidden?'#ddceff':valid?'#fff6be':'#ff718c';ctx.lineWidth=3;
+    const z=34+Math.sin(ambient*6)*2;
+    for(let i=0;i<4;i++){
+      ctx.rotate(TAU/4);ctx.beginPath();ctx.moveTo(z-10,-z);ctx.lineTo(z,-z);ctx.lineTo(z,-z+10);ctx.stroke();
+    }
+    ctx.restore();
+  }
   if(rs&&!rs.bench&&(held||rs.item)&&fits((held?held.item:rs.item).id,rs)){const it=held?held.item:rs.item,d=ITEMS[it.id],R=d.range*modMul('towerRange',rs,it);
     ctx.fillStyle=rgba(d.c,.07);ctx.strokeStyle=rgba(d.c,.5);ctx.lineWidth=1;ctx.beginPath();ctx.arc(rs.x,rs.y,R,0,TAU);ctx.fill();ctx.stroke()}
   if(sel&&sel.item){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([4,5]);ctx.lineDashOffset=-T*30;ctx.beginPath();ctx.arc(sel.x,sel.y,33,0,TAU);ctx.stroke();ctx.setLineDash([])}
-  else if(sel)sel=null;
-  // 灯（守るもの）
-  {const p=.5+.5*Math.sin(T*3),c=S.coreHit>0?'#ff2a4a':'#ffe9a0';S.coreHit=Math.max(0,S.coreHit-dt*2.5);
-   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6+p*.3;ctx.drawImage(glow(c),CORE.x-42,CORE.y-42,84,84);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-   ctx.save();ctx.translate(CORE.x,CORE.y+Math.sin(T*2)*2);ctx.fillStyle='#120e22';ctx.strokeStyle=c;ctx.lineWidth=2;
-   ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(11,0);ctx.lineTo(0,17);ctx.lineTo(-11,0);ctx.closePath();ctx.fill();ctx.stroke();
-   ctx.fillStyle=c;ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,0);ctx.lineTo(0,8);ctx.lineTo(-5,0);ctx.fill();ctx.restore();ctx.globalAlpha=1}
+  drawLight(ambient,dt);
   for(const s of slots){const it=s.item;if(!s.path||!it||it.hide>0||it===held?.item)continue;
     const d=ITEMS[it.id],pu=.5+.5*Math.sin(T*2.5+it.ph);
     ctx.fillStyle=rgba(d.c,.2+pu*.08);ctx.strokeStyle=rgba(d.c,.55);ctx.lineWidth=1.5;
@@ -330,7 +357,8 @@ function render(dt){
   ctx.save();if(S.benchShake>0){S.benchShake-=dt}
   for(const s of slots){const it=s.item;if(!it||s.path||it.hide>0||it===held?.item)continue;
     const bx=s.bench&&S.benchShake>0?Math.sin(S.benchShake*60)*S.benchShake*10:0;
-    const off=rankOff(it);drawItem(it,it.rx+bx,it.ry+Math.sin(T*2+it.ph)*1.5,1,off?.3:1);if(off)banMark(it.rx+bx+19,it.ry-19);
+    const off=rankOff(it),benchScale=s.bench?Math.min(1,(LY.pitch-6)/65):1;
+    drawItem(it,it.rx+bx,it.ry+(s.bench?-1:Math.sin(ambient*2+it.ph)*1.5),benchScale,off?.3:1);if(off)banMark(it.rx+bx+19,it.ry-19);
     if(it.buff&&s.field){ // 支援を受けている塔：右上に上向きの矢印（支援の★が高いほど 1〜3 本）
       const b=it.buff,n=b.t-2,ax=it.rx+21,ay=it.ry-17+Math.sin(T*3+it.ph)*1.2;ctx.lineCap=ctx.lineJoin='round';
       for(const[w,c]of[[4.4,'#07060d'],[2,b.c]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();
@@ -363,16 +391,25 @@ function render(dt){
       ctx.fillStyle=rgba(f.color,(1-k)*.25);ctx.fill()}
     else if(f.ty==='zap'){zapPath(f);ctx.strokeStyle=rgba(f.color,(1-k)*.5);ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle=rgba('#ffffff',1-k);ctx.lineWidth=2;ctx.stroke()}
     else if(f.ty==='line'){ctx.strokeStyle=rgba(f.color,(1-k)*.6);ctx.lineWidth=12*(1-k);ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.ex,f.ey);ctx.stroke();ctx.strokeStyle=rgba('#ffffff',1-k);ctx.lineWidth=3*(1-k);ctx.stroke()}
-    else if(f.ty==='mana'){const u=k*k*(3-2*k),tx=W-40,ty=25,a=1-u;
+    else if(f.ty==='mana'){const u=k*k*(3-2*k),tx=W-82,ty=20,a=1-u;
       const x=a*a*f.x+2*a*u*f.cx+u*u*tx,y=a*a*f.y+2*a*u*f.cy+u*u*ty;ctx.drawImage(glow('#ffe9a0'),x-9,y-9,18,18);
       if(k>=1){S.manaBump=1}}
     else if(f.ty==='rocket'){const e=1-(1-k)**2,x=f.x+f.vx*f.t,y=f.y+(f.ty2-f.y)*e;ctx.drawImage(glow(f.color),x-8,y-8,16,16);
       P(x,y,rnd(-10,10),rnd(20,60),.4,3,'#ffe9a0');if(k>=1)firework(x,y,f.color)}
-    else if(f.ty==='merge'){ // ふたつの元素が渦を巻いて吸いこまれる
-      const e=k*k;for(const[o,sg]of[[f.a,1],[f.b,-1]]){const dx=o.x-f.x,dy=o.y-f.y,r=Math.max(18,Math.hypot(dx,dy))*(1-e),a=Math.atan2(dy,dx)+sg*0+e*7;
-        const x=f.x+Math.cos(a)*r*(sg>0?1:1),y=f.y+Math.sin(a)*r;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1-e*.5;
-        ctx.drawImage(orb(o.id),x-40*(1-e*.6),y-40*(1-e*.6),80*(1-e*.6),80*(1-e*.6));ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
-        P(x,y,rnd(-20,20),rnd(-20,20),.3,4,ITEMS[o.id].c)}
+    else if(f.ty==='merge'){
+      // タップで遠くの元素を重ねたときも、目的地に向かいながら対向する軌道で収束。
+      const e=k*k*(3-2*k),arc=reducedMotion.matches?0:Math.sin(k*Math.PI)*26;
+      ctx.save();ctx.globalAlpha=Math.sin(k*Math.PI);
+      drawAlchemySeal(f.x,f.y,32+10*e,reducedMotion.matches?0:e,ITEMS[f.res.id].c);
+      ctx.restore();
+      for(const o of [f.a,f.b]){
+        const a=k*4.8+(o===f.a?0:Math.PI);
+        const x=f.x+(o.x-f.x)*(1-e)+Math.cos(a)*arc,y=f.y+(o.y-f.y)*(1-e)+Math.sin(a)*arc;
+        ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1-e*.5;
+        const z=80*(1-e*.6);ctx.drawImage(orb(o.id),x-z/2,y-z/2,z,z);
+        ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';
+        P(x,y,rnd(-20,20),rnd(-20,20),.3,4,ITEMS[o.id].c);
+      }
       ctx.globalAlpha=e;ctx.drawImage(glow('#ffffff'),f.x-40*e,f.y-40*e,80*e,80*e);ctx.globalAlpha=1;
       if(k>=1)mergeDone(f)}
   }
@@ -383,6 +420,7 @@ function render(dt){
     const dr=Math.exp(-p.drag*dt);p.vx*=dr;p.vy=p.vy*dr+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
     const k=p.life/p.max,a=p.tw?k*(.6+.4*Math.sin(T*30+i)):k;
     if(p.ty==='g'){const z=p.size*(1.2+k)*2;ctx.globalAlpha=a;ctx.drawImage(glow(p.color),p.x-z/2,p.y-z/2,z,z)}
+    else if(p.ty==='bubble'){ctx.globalAlpha=.42*Math.sin(k*Math.PI);ctx.strokeStyle=p.color;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(2-k),0,TAU);ctx.stroke()}
     else if(p.ty==='s'){ctx.globalAlpha=a;ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);ctx.stroke()}
     else if(p.ty==='c'){p.rot+=p.vr*dt;p.vx+=Math.sin(T*3+i)*40*dt;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.min(1,k*3);
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.scale(1,Math.cos(p.rot*1.7));ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size/1.5);ctx.restore();ctx.globalCompositeOperation='lighter'}
@@ -395,13 +433,16 @@ function render(dt){
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   // 画面下の操作部
   drawHud(dt);
-  drawBossBar(dt);
+  const textTop=63+drawBossBar(dt)*BOSS_BAR_GAP;
   drawShop(dt);
   for(const b of buttons)drawBtn(b,dt);
   // 作業台の下の帯：選んでいる・運んでいる元素の早見／次の波／波の進み など（band.js）
   const inf=held?held.item:sel&&sel.item;
-  INFO_R=inf&&!held?{x:BAND.x,y:BAND.y,w:BAND.w,h:BAND.h,id:inf.id}:null; // 帯を押すと詳細を開く
-  drawBand(T,inf,rs);
+  const showEnh=sel&&!held&&canEnh(sel.item),enhW=132;
+  // 横持ちでは強化ボタンを早見の右端に置き、詳細を開く領域から外す。
+  const infoW=BAND.w-(view.split&&showEnh?enhW+10:0);
+  INFO_R=inf&&!held?{x:BAND.x,y:BAND.y,w:infoW,h:BAND.h,id:inf.id}:null;
+  drawBand(T,inf,rs,infoW);
   // 早呼びチップ（敵が出切ったあと、次の波を前倒しで呼んでボーナス魔力）
   EARLY_R=null;
   if(false){ // 早呼びは波のボタンの中に移した（hud.js。盤面の魔法陣に重なっていたため 2026-12-11）
@@ -418,49 +459,62 @@ function render(dt){
   }
   // 最高ランクを選んでいるときの強化ボタン（押すたびに +1。値段は段ごとに上がる）
   ENH_R=null;
-  if(sel&&!held&&canEnh(sel.item)){const it=sel.item,cost=enhCost(it),can=S.mana>=cost,bw=132,bh=30,bx=clamp(sel.x-bw/2,6,W-bw-6),by=sel.bench?sel.y-36-bh-14:sel.y+40;
+  if(showEnh){const it=sel.item,cost=enhCost(it),can=S.mana>=cost,bw=enhW,bh=view.split?BAND.h-12:30;
+    const bx=view.split?BAND.x+infoW+4:clamp(sel.x-bw/2,6,W-bw-6);
+    const by=view.split?BAND.y+6:sel.bench?sel.y-36-bh-14:sel.y+40;
     ENH_R={x:bx,y:by,w:bw,h:bh,p:ENH_R0p=Math.max(0,ENH_R0p-dt*6)};
     const sc=1-ENH_R.p*.08;ctx.save();ctx.translate(bx+bw/2,by+bh/2);ctx.scale(sc,sc);ctx.translate(-bx-bw/2,-by-bh/2);
     ctx.fillStyle='#07060de8';rr(ctx,bx,by,bw,bh,15);ctx.fill();ctx.strokeStyle=rgba('#e8c36a',can?.9:.3);ctx.lineWidth=1.5;ctx.stroke();
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT(FS.f1,800);ctx.fillStyle=can?'#ffe9a0':'#8d86a3';ctx.fillText(TT('enhBtn',(it.lv||0)+1,cost),bx+bw/2,by+bh/2+1,bw-12);ctx.restore()}
-  // 最初の手引き
-  if(S.tut<9&&!held&&!S.banner&&!S.over)drawTut(T);
   // 運んでいる元素
-  if(held){const it=held.item,y=ptr.y-(held.touch?26:0);it.rx=ptr.x;it.ry=y;
-    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5;ctx.drawImage(glow(ITEMS[it.id].c),ptr.x-48,y-48,96,96);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-    drawItem(it,ptr.x,y,1.22);if(Math.random()<.5)P(ptr.x+rnd(-14,14),y+rnd(-14,14),rnd(-20,20),rnd(10,50),.4,3,ITEMS[it.id].c)}
+  if(held){const it=held.item,y=ptr.y-(held.touch?TOUCH_LIFT:0);it.rx=ptr.x;it.ry=y;
+    if(!view.split)drawHeld(ctx,it,ptr.x,y);
+    if(Math.random()<.5&&(!view.split||Math.abs(y-FIELD_H)>45))P(ptr.x+rnd(-14,14),y+rnd(-14,14),rnd(-20,20),rnd(10,50),.4,3,ITEMS[it.id].c)}
   else if(drag){drag.item.rx=drag.slot.x;drag.item.ry=drag.slot.y}
   // ダメージの数字
   if(dnums.length){ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=2.6;ctx.strokeStyle='#05040acc';
     for(let i=dnums.length-1;i>=0;i--){const n=dnums[i];n.t+=dt;const k=n.t/DNUM_LIFE;if(k>=1){dnums.splice(i,1);continue}
-      const x=n.x+n.vx*n.t,y=n.y-(1-(1-k)**2)*22;ctx.globalAlpha=k>.55?(1-k)/.45:1;ctx.font=FONT(n.sz+(k<.15?2:0),800);
+      const x=n.x+n.vx*n.t,rise=(1-(1-k)**2)*22;
+      // 上の表示や王の体力の帯を横切る場合は、敵の下側へ浮かせる。
+      const y=n.y<textTop+22?Math.max(textTop,n.below)+rise*.55:n.y-rise;
+      ctx.globalAlpha=k>.55?(1-k)/.45:1;ctx.font=FONT(n.sz+(k<.15?2:0),800);
       ctx.strokeText(n.txt,x,y);ctx.fillStyle=n.c;ctx.fillText(n.txt,x,y)}
     ctx.globalAlpha=1}
   // 浮かぶ文字
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];
     if(f.ty==='text'){const k=f.t/f.dur;if(k>=1){fx.splice(i,1);continue}
-      const s=k<.15?.6+k/.15*.5:1.1-Math.min(.1,(k-.15)*.5);ctx.save();ctx.translate(f.x,f.y-k*26);ctx.scale(s,s);ctx.globalAlpha=k>.7?(1-k)/.3:1;
-      ctx.font=FONT(f.size,800);ctx.lineWidth=4;ctx.strokeStyle='#05040acc';ctx.strokeText(f.txt,0,0);ctx.fillStyle=f.color;ctx.fillText(f.txt,0,0);ctx.restore()}
+      const s=k<.15?.6+k/.15*.5:1.1-Math.min(.1,(k-.15)*.5);
+      const top=view.split&&f.y>=FIELD_H?FIELD_H+f.size*.8+3:textTop;
+      const y=Math.max(top,f.y-k*26);
+      ctx.save();ctx.font=FONT(f.size,800);
+      const w=Math.min((W-12)/s,ctx.measureText(f.txt).width),pad=w*s/2+5;
+      ctx.translate(clamp(f.x,pad,W-pad),y);ctx.scale(s,s);ctx.globalAlpha=k>.7?(1-k)/.3:1;
+      ctx.lineWidth=4;ctx.strokeStyle='#05040acc';ctx.strokeText(f.txt,0,0,w);ctx.fillStyle=f.color;ctx.fillText(f.txt,0,0,w);ctx.restore()}
     else if(f.ty==='wave'){if(f.t<0)continue;const k=f.t/f.dur;if(k>=1){fx.splice(i,1);continue}
-      const a=k<.2?k/.2:k>.7?(1-k)/.3:1,ox=(1-Math.min(1,k/.2))**3*-160+(k>.7?((k-.7)/.3)**3*160:0);
-      ctx.globalAlpha=a;ctx.fillStyle='#05040a99';ctx.fillRect(0,282,W,56);ctx.fillStyle='#ff3b6b';ctx.fillRect(0,282,W,1);ctx.fillRect(0,337,W,1);
-      ctx.font=FONT(FS.f5,800);ctx.fillStyle='#ffd0d8';ctx.fillText(f.txt||TT('waveN',f.n)+(isKingWave(f.n)?TT('finalTag'):f.n%5===0?TT('bossTag'):''),W/2+ox,311);ctx.globalAlpha=1}
+      drawWaveTitle(f,k)}
   }
   ctx.restore();
   if(S.warn>0)drawWarn(dt);
   // 新発見の幕
-  if(S.banner){const b=S.banner;b.t+=dt;const k=b.t/b.dur;
-    if(k>=1)S.banner=null;else{const d=ITEMS[b.id],a=k<.12?k/.12:k>.85?(1-k)/.15:1,e=Math.min(1,b.t/.35),sc=1+(1-e)**2*1.6;
-      ctx.globalAlpha=a*.72;ctx.fillStyle='#05040a';ctx.fillRect(0,170,W,246);ctx.globalAlpha=a;
-      ctx.save();ctx.translate(W/2,262);ctx.globalCompositeOperation='lighter';
-      for(let i=0;i<14;i++){const an=i/14*TAU+T*.7;ctx.fillStyle=rgba(d.c,.09);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,190,an,an+.13);ctx.fill()}
-      ctx.drawImage(glow(d.c),-100,-100,200,200);ctx.globalCompositeOperation='source-over';
-      ctx.scale(sc*1.9,sc*1.9);ctx.drawImage(orb(b.id),-40,-40,80,80);ctx.restore();
-      ctx.textAlign='center';ctx.font=FONT(FS.f2,800);ctx.fillStyle='#e8c36a';ctx.fillText(TT(b.base?'newBase':'newFound'),W/2,192);
-      ctx.font=FONT(FS.f5,800);ctx.fillStyle=d.c;ctx.fillText(nm(d),W/2,340);ctx.font=FONT(FS.f2);ctx.fillStyle='#cfc8e6';ctx.fillText(ds(d),W/2,366);
-      ctx.font=FONT(FS.f1,800);ctx.fillStyle='#e8c36a';ctx.fillText(TT('buyNext',itemValue(d)),W/2,394);ctx.globalAlpha=1}}
-  if(S.kingIntro)drawKingIntro(dt);
-  if(S.flash>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(S.flashC,Math.min(.7,S.flash));ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';S.flash-=dt*1.6}
+  if(S.banner){
+    S.banner.t+=dt;
+    if(S.banner.t>=S.banner.dur)S.banner=null;
+    else drawDiscovery(S.banner);
+  }
+  if(S.kingIntro){
+    ctx.save();
+    if(view.split){
+      ctx.fillStyle='#070512db';ctx.fillRect(0,FIELD_H,W,H-FIELD_H);
+      ctx.beginPath();ctx.rect(0,0,W,FIELD_H);ctx.clip();
+    }
+    drawKingIntro(dt,view.split?FIELD_H:H);
+    ctx.restore();
+  }
+  if(S.flash>0){
+    if(!reducedMotion.matches){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(S.flashC,Math.min(.7,S.flash));ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
+    S.flash-=dt*1.6;
+  }
   S.shake*=Math.exp(-dt*9);S.manaBump*=Math.exp(-dt*10);if(S.manaErr>0)S.manaErr-=dt;
+  if(view.split)presentLandscape(held);
 }

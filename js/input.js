@@ -4,8 +4,41 @@
 let drag=null,sel=null,pressed=null,strip=null,ptr={x:0,y:0},lpT=null,INFO_R=null,ENH_R=null,ENH_R0p=0,EARLY_R=null;
 const LONG_MS=480; // これだけ押し続けると詳細を開く
 const lpClear=()=>{if(lpT){clearTimeout(lpT);lpT=null}};
-function pos(ev){const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)/r.width*W,y:(ev.clientY-r.top)/r.height*H}}
-const slotAt=(x,y,need)=>{let b=null,bd=40*40;for(const s of slots){if(need&&!s.item)continue;const q=(s.x-x)**2+(s.y-y)**2;if(q<bd){bd=q;b=s}}return b};
+function pos(ev){
+  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+  if(x<0||x>1||y<0||y>1)return{x:-100,y:-100,outside:true};
+  if(!view.split)return{x:x*W,y:y*H};
+  return x<view.split?{x:x/view.split*W,y:y*FIELD_H}
+    :{x:(x-view.split)/(1-view.split)*W,y:FIELD_H+y*(H-FIELD_H)};
+}
+function slotAt(x,y,need=false,panel=y>=FIELD_H){
+  let best=null,dist=40*40;
+  for(const s of slots){
+    if((need&&!s.item)||(view.split&&!!s.bench!==panel))continue;
+    const q=(s.x-x)**2+(s.y-y)**2;
+    if(q<dist){dist=q;best=s}
+  }
+  return best;
+}
+// 指先と、指の上に浮かせた元素の両方を照準にする。選択枠・購入・配置で同じ候補を使う。
+const TOUCH_LIFT=26;
+function dropTarget(d,p){
+  if(p.outside)return null;
+  const {x,y}=p,panel=y>=FIELD_H;
+  const relic=ITEMS[d.item.id].kind==='relic'&&(!view.split||!panel);
+  function at(py){
+    const s=slotAt(x,py,false,panel);
+    if(relic&&nearCore(x,py)&&(!s||Math.hypot(x-CORE.x,py-CORE.y)<Math.hypot(x-s.x,py-s.y)))return CORE;
+    return s;
+  }
+  const finger=at(y);
+  if(!d.touch)return finger;
+  const lifted=at(y-TOUCH_LIFT);
+  if(!finger||finger===lifted)return lifted;
+  const dist=Math.hypot(x-finger.x,y-finger.y);
+  if(!lifted)return dist<=22?finger:null;
+  return dist<=Math.hypot(x-lifted.x,y-TOUCH_LIFT-lifted.y)?finger:lifted;
+}
 const inBtn=(b,x,y)=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
 // 2 本目以降の指は無視する（1 本目でつまんでいる間に別の元素へ触れると、先の元素が「つまんだまま」になって攻撃しなくなるため）
 const extraPtr=ev=>!!ev&&ev.isPrimary===false;
@@ -21,7 +54,7 @@ cv.addEventListener('pointerdown',ev=>{
   if(INFO_R&&sel&&sel.item&&inBtn(INFO_R,p.x,p.y)){buzz(12);openDetail(INFO_R.id,'game');return}
   if(ENH_R&&sel&&canEnh(sel.item)&&inBtn(ENH_R,p.x,p.y)){ENH_R0p=1;undoable(()=>enhance(sel));return}
   if(!sel&&!drag&&bandTap(p))return;
-  const tb=p.y>=TABS[0].y-3&&p.y<TABS[0].y+TABS[0].h+2&&TABS.find(t=>p.x>=t.x-3&&p.x<=t.x+t.w+3);
+  const tb=p.y>=TABS[0].y&&p.y<TABS[0].y+TABS[0].h&&TABS[Math.floor(p.x/W*TABS.length)];
   if(tb){if(tb.t==='f'){sfx.ui();openFilter();return}sfx.ui();if(FLT.rank.size===1&&FLT.rank.has(tb.t))setRank([]);else{setRank([tb.t]);wsHint(tb.t)}return}
   if(inBtn(SHOP,p.x,p.y)){strip={sx:p.x,sy:p.y,s0:SHOP.scroll[SHOP.tab],moved:false,touch:ev.pointerType==='touch',i:Math.floor((p.x-SHOP.x+SHOP.scroll[SHOP.tab])/SHOP.pitch)};
     SHOP.press=strip.i;SHOP.pressT=1;
@@ -38,6 +71,7 @@ cv.addEventListener('pointerdown',ev=>{
 cv.addEventListener('pointermove',ev=>{
   if(extraPtr(ev))return;
   const p=pos(ev);ptr=p;
+  if(p.outside){lpClear();return}
   if(strip){const dx=p.x-strip.sx,dy=p.y-strip.sy;
     // 縦に引いたら、その元素をつかむ（横に引いたら列を流す）。流せない列ならどちらへ引いてもつかむ。
     // 斜めに引いて列が流れはじめても、指が列の上へ出たらつかむ（列は指について動くので、押した元素が指の下にある）
@@ -54,6 +88,7 @@ cv.addEventListener('pointermove',ev=>{
 function release(ev,cancel){
   lpClear();
   const p=ev?pos(ev):ptr;
+  if(p.outside)cancel=true;
   if(strip){const st=strip;strip=null;SHOP.press=null;
     if(cancel||st.moved)return;
     const d=shopList(SHOP.tab)[st.i];if(!d)return;
@@ -67,7 +102,7 @@ function release(ev,cancel){
   if(!drag)return;
   const d=drag;drag=null;d.item.held=false;
   if(cancel)return;
-  if(d.shop){const tb=btn('trash');if(inBtn(tb,p.x,p.y)){sfx.drop();return}undoable(()=>buyDrop(d.shop,p,d.touch));return} // 一覧からつかんだ元素
+  if(d.shop){const tb=btn('trash');if(inBtn(tb,p.x,p.y)){sfx.drop();return}undoable(()=>buyDrop(d.shop,dropTarget(d,p)));return} // 一覧からつかんだ元素
   if(!d.moved){ // タップ：選択の切りかえ、または選択中の元素をここへ
     if(sel&&sel!==d.slot){const f=sel;undoable(()=>dropOn(f,d.slot));sel=null}
     else sel=sel===d.slot?null:d.slot;
@@ -75,9 +110,8 @@ function release(ev,cancel){
   }
   const tb=btn('trash');
   if(inBtn(tb,p.x,p.y)){undoable(()=>sell(d.slot));return}
-  const ty=p.y-(d.touch?26:0);
-  if(ITEMS[d.item.id].kind==='relic'&&!slotAt(p.x,ty)&&nearCore(p.x,ty)){undoable(()=>useRelic(d.slot));return}
-  undoable(()=>dropOn(d.slot,slotAt(p.x,ty)));
+  const to=dropTarget(d,p);
+  undoable(()=>to===CORE?useRelic(d.slot):dropOn(d.slot,to));
 }
 cv.addEventListener('pointerup',ev=>{if(!extraPtr(ev))release(ev,false)});
 cv.addEventListener('pointercancel',ev=>{if(!extraPtr(ev))release(null,true)});

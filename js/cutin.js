@@ -28,7 +28,78 @@ const KING_INFO={ // 夜の王の固有名と二つ名 [日本語名, 日本語�
 };
 const kingName=k=>{const o=KING_INFO[k];return o?o[LANG==='ja'?0:2]:TT('bossKing')};
 const kingSub=k=>{const o=KING_INFO[k];return o?o[LANG==='ja'?1:3]:''};
-function drawKingIntro(dt){ // 夜の王 降臨カットイン：DANGER警告（0〜1.35s）→ シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15〜4.65s）
+// 夜波と発見に共通する、両端に輝石を置いた飾り罫
+function drawRule(x,y,half,c){
+  const g=ctx.createLinearGradient(x-half,0,x+half,0);
+  g.addColorStop(0,rgba(c,0));g.addColorStop(.5,c);g.addColorStop(1,rgba(c,0));
+  ctx.fillStyle=g;ctx.fillRect(x-half,y,half*2,1);
+  for(const sign of [-1,1])facet(ctx,x+half*.78*sign,y,5,2.5,c);
+}
+function drawWaveTitle(f,k){
+  const boss=!f.txt&&(isKingWave(f.n)||f.n%5===0);
+  const col=boss?'#ff8095':'#ecc07b',fade=Math.min(1,k/.16,(1-k)/.25);
+  const label=f.txt||TT('waveN',f.n)+(isKingWave(f.n)?TT('finalTag'):boss?TT('bossTag'):'');
+  ctx.save();ctx.globalAlpha=fade;
+  ctx.translate(W/2,286+(reducedMotion.matches?0:10*(1-fade)));
+  const g=ctx.createLinearGradient(-220,0,220,0);
+  g.addColorStop(0,'#0b071600');g.addColorStop(.26,boss?'#330c20ee':'#130d25ee');
+  g.addColorStop(.5,'#090718fa');g.addColorStop(.74,boss?'#330c20ee':'#130d25ee');g.addColorStop(1,'#0b071600');
+  ctx.fillStyle=g;ctx.fillRect(-220,-29,440,58);
+  const w=reducedMotion.matches?206:110+fade*96;
+  for(const y of [-29,29]){drawRule(0,y,w,col);facet(ctx,0,y,4,6,col)}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT(boss?FS.f4:26,800);
+  ctx.fillStyle=boss?'#ffdeea':'#fff1cc';ctx.fillText(label,0,0,300);
+  ctx.restore();
+}
+function drawAlchemySeal(x,y,r,t,color){
+  ctx.save();ctx.translate(x,y);ctx.rotate(t);
+  ctx.strokeStyle=rgba(color,.72);ctx.lineWidth=1;
+  for(const q of [1,.88]){ctx.beginPath();ctx.arc(0,0,q*r,0,TAU);ctx.stroke()}
+  for(let i=0;i<8;i++){
+    ctx.rotate(TAU/8);
+    if(i<2){const a=r*.62;ctx.strokeStyle=rgba(color,.46);ctx.strokeRect(-a,-a,a*2,a*2)}
+    facet(ctx,0,-r,i%2?2:3,i%2?4:7,i%2?color:'#ffe8ac');
+  }
+  ctx.restore();
+}
+function drawDiscovery(b){
+  const d=ITEMS[b.id],k=b.t/b.dur,still=reducedMotion.matches,angle=still?0:b.t*.5;
+  const gold='#f7d496',label=TT(b.base?'newBase':'newFound'),hint=TT('buyNext',itemValue(d));
+  ctx.save();ctx.globalAlpha=Math.min(1,k/.09,(1-k)/.14);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  // 戦闘中は小さな帯にまとめ、敵を追える範囲を広く残す。
+  const compact=S.active,top=compact?214:142,h=compact?120:284;
+  ctx.translate(W/2,top);
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#19142df5');g.addColorStop(.55,'#0b081bf7');g.addColorStop(1,'#100c23f5');
+  rr(ctx,-208,0,416,h,10);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#b198715e';ctx.stroke();
+  for(const y of [0,h]){drawRule(0,y,205,gold);facet(ctx,0,y,7,4,gold)}
+  const x=compact?-144:0,y=compact?50:97,r=compact?36:56;
+  const bodyX=compact?48:0,mw=compact?284:378;
+  ctx.save();ctx.translate(x,y);
+  const grow=still?1:1+.3*(1-Math.min(1,b.t/.36))**2;ctx.scale(grow,grow);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.48;
+  ctx.drawImage(glow(d.c),-r*1.95,-r*1.5,r*3.9,r*3);
+  ctx.restore();
+  drawAlchemySeal(x,y,r,angle,d.c);
+  const z=r*2.36;
+  ctx.drawImage(orb(b.id),x-z/2,y-z/2,z,z);
+  ctx.font=FONT(FS.f2,800);ctx.fillStyle=gold;ctx.fillText(label,bodyX,compact?17:21,mw);
+  ctx.font=FONT(compact?FS.f4:FS.f5,800);ctx.fillStyle=d.c;
+  ctx.fillText(nm(d),bodyX,compact?43:193,mw);
+  ctx.font=FONT(FS.f1,800);ctx.fillStyle=gold;ctx.fillText('★'.repeat(d.t),x,compact?101:166);
+  ctx.font=FONT(compact?FS.f1:FS.f2);ctx.fillStyle='#f3edff';
+  const desc=ds(d),long=ctx.measureText(desc).width>mw;
+  if(long){
+    let mid=Math.floor(desc.length/2);
+    if(LANG==='en'){const space=desc.indexOf(' ',mid-4);if(space>0)mid=space}
+    ctx.fillText(desc.slice(0,mid),bodyX,compact?66:220,mw);
+    ctx.fillText(desc.slice(mid).trim(),bodyX,compact?82:237,mw);
+  }else ctx.fillText(desc,bodyX,compact?73:228,mw);
+  ctx.font=FONT(FS.f1);ctx.fillStyle=gold;ctx.fillText(hint,bodyX,compact?103:261,mw);
+  ctx.restore();
+}
+function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告（0〜1.35s）→ シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15〜4.65s）
   const ki=S.kingIntro;ki.t+=dt;
   const t=ki.t,dur=ki.dur,T=performance.now()/1000,pair=ki.kings.length>1;
   if(t>=dur){S.kingIntro=null;return}

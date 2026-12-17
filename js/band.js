@@ -12,8 +12,8 @@ addLang({
   bandBtnMoon:['月','Moon'],bandBtnHint:['錬成','Mix'],bandKill:['倒した {0}','{0} defeated'],
 });
 function bandPanel(edge){
-  const g=ctx.createLinearGradient(0,BAND.y,0,BAND.y+BAND.h);g.addColorStop(0,'#141030');g.addColorStop(1,'#08061a');
-  ctx.fillStyle=g;rr(ctx,BAND.x,BAND.y,BAND.w,BAND.h,12);ctx.fill();ctx.strokeStyle=edge||'#2c2650';ctx.lineWidth=1.2;ctx.stroke();
+  const g=ctx.createLinearGradient(0,BAND.y,0,BAND.y+BAND.h);g.addColorStop(0,'#241e3d');g.addColorStop(1,'#100e21');
+  ctx.fillStyle=g;rr(ctx,BAND.x,BAND.y,BAND.w,BAND.h,7);ctx.fill();ctx.strokeStyle=edge||'#483c63';ctx.lineWidth=1;ctx.stroke();
 }
 function bandText(t,x,y,sz,col,al,mw,wt){ctx.font=FONT(sz,wt||800);ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.textBaseline='middle';ctx.fillText(t,x,y,mw)}
 function bandOrb(id,x,y,sz){const s=sz*1.45;ctx.drawImage(orb(id),x-s/2,y-s/2,s,s)} // 元素の玉（絵の余白ぶん大きめに描く）
@@ -21,7 +21,7 @@ function bandFoe(type,x,y,box,w){ // 影の絵を box の中に収めて描く
   let key=type;
   if(type==='boss'&&isKingWave(w)){const k=STAGES[STAGE].king;key=typeof k==='string'?k:k?Object.values(k)[0]:'boss';if(!SPR[key])key='boss'}
   const S0=SPR[key];
-  const gl=ctx.createRadialGradient(x,y,0,x,y,box*.6);gl.addColorStop(0,'rgba(170,140,255,.28)');gl.addColorStop(1,'rgba(170,140,255,0)');ctx.fillStyle=gl;ctx.fillRect(x-box,y-box,box*2,box*2);
+  const gl=ctx.createRadialGradient(x,y,0,x,y,box*.66);gl.addColorStop(0,'#b59fffad');gl.addColorStop(1,'#aa8cff00');ctx.fillStyle=gl;ctx.fillRect(x-box,y-box,box*2,box*2);
   if(!S0){ctx.fillStyle='#3a2a6a';ctx.beginPath();ctx.arc(x,y,box*.3,0,TAU);ctx.fill();return}
   const L=type==='armored'?sprFam(S0,armorFam(w)):S0,sc=box/Math.max(S0.w,S0.h),dw=S0.w*sc,dh=S0.h*sc;
   ctx.drawImage(L.body,x-dw/2,y-dh/2,dw,dh);ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(L.glow,x-dw/2,y-dh/2,dw,dh);ctx.restore();
@@ -35,8 +35,8 @@ function bandPairs(){ // 盤面・作業台の元素どうしで、いま重ね�
   }
   return out.sort((x,y)=>y.sc-x.sc);
 }
-function drawBand(T,inf,rs){
-  BAND_HIT=[];const{x:bx,y:by,w:bw,h:bh}=BAND,cy=by+bh/2;
+function drawBand(T,inf,rs,bw=BAND.w){
+  BAND_HIT=[];const{x:bx,y:by,h:bh}=BAND,cy=by+bh/2;
   if(S.over||(S.cleared&&!S.endless)){bandPanel();return}
   if(inf){ // ① 早見
     const d=ITEMS[inf.id];bandPanel(rgba(d.c,.55));
@@ -53,12 +53,12 @@ function drawBand(T,inf,rs){
     return;
   }
   // 右端の切りかえボタン（月の恵みは取った札があるときだけ）
-  const hasMoon=moonGot().length>0,btns=[['hint',TT('bandBtnHint')]].concat(hasMoon?[['moon',TT('bandBtnMoon')]]:[]),btW=40,rx=bx+bw-btW-6;
+  const hasMoon=moonGot().length>0,btns=[['hint',TT('bandBtnHint')]].concat(hasMoon?[['moon',TT('bandBtnMoon')]]:[]),btW=48,rx=bx+bw-btW-6;
   bandPanel(S.bandTab==='moon'?'#6a5a30':S.bandTab==='hint'?'#8a7440':null);
   const bH=(bh-12-(btns.length-1)*4)/btns.length;
   btns.forEach(([k,lab],i)=>{const y=by+6+i*(bH+4),on=S.bandTab===k;
-    ctx.fillStyle=on?'#3a2a10':'#0e0c1c';rr(ctx,rx,y,btW,bH,8);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#3a3160';ctx.lineWidth=1.2;ctx.stroke();
-    bandText(lab,rx+btW/2,y+bH/2+.5,FS.f1*.85,on?'#ffe9a0':'#b9b1d0','center',btW-6);
+    ctx.fillStyle=on?'#473319':'#30264a';rr(ctx,rx,y,btW,bH,6);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#6e5d91';ctx.lineWidth=1.2;ctx.stroke();
+    bandText(lab,rx+btW/2,y+bH/2+.5,FS.f1,on?'#ffe9a0':'#eee8ff','center',btW-6);
     BAND_HIT.push({x:rx-2,y:y-2,w:btW+4,h:bH+4,act:()=>{sfx.ui();S.bandTab=S.bandTab===k?null:k;S.bandI=k==='hint'?0:null}})});
   const L=bx+10,R=rx-8;
   if(S.bandTab==='moon'&&hasMoon){ // ③ 月の恵み（押すと説明）
@@ -87,20 +87,33 @@ function drawBand(T,inf,rs){
       if(s.bench){const ch=LY.pitch-6;rr(ctx,s.x-31,s.y-ch/2,62,ch,12)}else{ctx.beginPath();ctx.arc(s.x,s.y,31,0,TAU)}ctx.stroke();ctx.restore()}
     return;
   }
+  const step=tutorialStep();
   if(!S.active){ // ② 次の波に来る影
     const nw=S.wave+1;
     if(S._pvW!==nw||S._pvS!==STAGE||S._pvL!==LANG){S._pv=wavePreview(nw);S._pvW=nw;S._pvS=STAGE;S._pvL=LANG;S._pvT=[...new Set(buildWave(nw).map(e=>e.type))].sort((a,b)=>FOE_ORDER.indexOf(a)-FOE_ORDER.indexOf(b))}
-    bandText(TT('pvNext'),L,by+bh*.3,FS.f1*.8,'#8d86a3','left',70);bandText(TT('waveN',nw),L,by+bh*.56,FS.f2,'#fff3cf','left',70);bandText(TT('pvFoes',S._pv.total),L,by+bh*.8,FS.f1*.78,'#b9b1d0','left',70,700);
-    const ty=S._pvT,x0=L+74,cw=Math.min(62,(R-x0)/ty.length),box=Math.min(cw-4,bh*.62);
-    ty.forEach((t,i)=>{const x=x0+i*cw+cw/2,boss=t==='boss';
-      if(boss){ctx.strokeStyle=rgba('#ff6a88',.8);ctx.lineWidth=1.2;rr(ctx,x-cw/2+2,by+5,cw-4,bh-10,9);ctx.stroke()}
-      bandFoe(t,x,by+bh*.42,box,nw);
+    if(step){drawTutorial(step,L,R,T);return}
+    bandText(TT('pvNext'),L,by+bh*.2,FS.f1*.9,'#b7abce','left',70);bandText(TT('waveN',nw),L,by+bh*.5,FS.f2,'#fff3cf','left',70);bandText(TT('pvFoes',S._pv.total),L,by+bh*.8,FS.f1*.9,'#d2cce3','left',70,700);
+    // 敵が多い波では、全員の名前を横一列に押し込めず上下二段で見せる。
+    const ty=S._pvT,x0=L+74,dense=ty.length>6,cols=dense?Math.ceil(ty.length/2):ty.length;
+    const cw=Math.min(dense?74:62,(R-x0)/cols),box=dense?Math.min(25,bh*.39):Math.min(cw-4,bh*.62);
+    ty.forEach((t,i)=>{
+      const x=x0+i%cols*cw,boss=t==='boss',color=boss?'#ff9ab0':t==='armored'?ELEM[armorFam(nw)].c:'#e0d7f7';
       const nmT=boss?TT(isKingWave(nw)?'bossKing':'bossLord'):t==='armored'?TT('pvArm',TT('f_'+armorFam(nw))):TT('fT_'+t);
-      bandText(nmT,x,by+bh-10,FS.f1*.7,boss?'#ff9ab0':t==='armored'?ELEM[armorFam(nw)].c:'#c9bff0','center',cw-2,700)});
+      if(dense){
+        const y=by+bh*(i<cols?.27:.73);
+        bandFoe(t,x+box/2,y,box,nw);
+        bandText(nmT,x+box+2,y,FS.f1*.8,color,'left',cw-box-4,700);
+      }else{
+        if(boss){ctx.strokeStyle=rgba('#ff6a88',.8);ctx.lineWidth=1.2;rr(ctx,x+2,by+5,cw-4,bh-10,9);ctx.stroke()}
+        bandFoe(t,x+cw/2,by+bh*.42,box,nw);
+        bandText(nmT,x+cw/2,by+bh-10,FS.f1*.8,color,'center',cw-3,700);
+      }
+    });
     return;
   }
   // ⑤ 波の進み
   const rem=S.queue.length+S.enemies.filter(e=>!e.dead).length,kill=S.wKill||0,near=S.enemies.filter(e=>!e.dead&&e.P&&e.d/e.P.len>.75).length;
+  if(step&&!near){drawTutorial(step,L,R,T);return}
   bandText(TT('waveN',S.wave),L,by+bh*.32,FS.f2,'#fff3cf','left',80);bandText(TT('left',rem),L,by+bh*.7,FS.f1*.9,'#ffd2dc','left',80);
   const gx=L+88,gw=R-gx-70,gy=cy-7;
   ctx.fillStyle='#0b0918';rr(ctx,gx,gy,gw,14,7);ctx.fill();

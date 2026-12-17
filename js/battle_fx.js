@@ -36,8 +36,14 @@ const FXP=(o)=>{if(FX)fx.push(Object.assign({t:0},o))};
 // 敵の頭上に「燃焼」「減速」などを小さく出す（同じ言葉は 0.7 秒に 1 回まで）
 function tag(e,key,color){
   if(!FX||S.time-(S.tagT[key]??-9)<.7)return;S.tagT[key]=S.time;
-  let y=e.y-e.r-12;for(let i=0;i<4&&fx.some(f=>f.ty==='text'&&f.t<.45&&Math.abs(f.x-e.x)<44&&Math.abs(f.y-y)<11);i++)y-=13; // 近くに出たばかりの文字があれば上へずらして重ねない（2026-12-11）
-  floatText(e.x,y,TT(key),color,FS.f1);
+  const top=70+Math.min(2,S.enemies.filter(q=>q.type==='boss'&&!q.dead).length)*BOSS_BAR_GAP;
+  let x=clamp(e.x,20,W-20),y=Math.max(top,e.y-e.r-12);
+  // 上端に詰まったときは画面の内側へずらす。
+  for(let i=0;i<4&&fx.some(f=>f.ty==='text'&&f.t<.45&&Math.abs(f.x-x)<44&&Math.abs(f.y-y)<11);i++){
+    if(y>=top+14)y-=14;
+    else x+=e.x<W/2?48:-48;
+  }
+  floatText(x,y,TT(key),color,FS.f1);
 }
 function shotTrail(s){ // 飛んでいる弾の尾
   const c=s.d.c,x=s.x,y=s.y-s.h,r=Math.random();
