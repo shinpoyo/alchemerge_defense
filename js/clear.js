@@ -43,7 +43,7 @@ function bgMeasure(){ // 画面の大きさ・中心を測りなおす（開い�
   fx.width=Math.round(r.width*k);fx.height=Math.round(r.height*k);
   const cx=ir.left+ir.width/2-r.left,cy=ir.top+ir.height/2-r.top;
   if(BG.cx!==undefined)for(const p of BG.parts){p.x+=cx-BG.cx;p.y+=cy-BG.cy}
-  Object.assign(BG,{k,w:r.width,h:r.height,cx,cy,u:r.width/W});
+  Object.assign(BG,{k,w:r.width,h:r.height,cx,cy,u:view.unit});
 }
 addEventListener('resize',()=>{if(BG&&!BG.closing)bgMeasure()});
 function bgBurst(){
@@ -78,7 +78,7 @@ function baseGetTap(){
   const id=BG.id;shopShow(id);SHOP.dotT[1]=6; // 素材欄の強調はここで改めてつける（演出のあいだに薄れないように）
   const i=shopList(SHOP.tab).findIndex(d=>d.id===id),tx=(i<0?W/2:shopBtnX(i)+SHOP.bw/2),ty=SHOP.y+SHOP.h/2-4;
   const r=o.getBoundingClientRect(),ir=$('#bgIco').getBoundingClientRect();
-  const dx=tx/W*r.width-(ir.left+ir.width/2-r.left),dy=ty/H*r.height-(ir.top+ir.height/2-r.top);
+  const p=screenPoint(tx,ty),dx=p.x*r.width-(ir.left+ir.width/2-r.left),dy=p.y*r.height-(ir.top+ir.height/2-r.top);
   o.classList.add('out');
   $('#bgIco').animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${52*r.width/W/ir.width})`}],{duration:650,easing:'cubic-bezier(.55,0,.7,.4)',fill:'forwards'});
   setTimeout(()=>{

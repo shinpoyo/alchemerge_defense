@@ -2,16 +2,21 @@
 // 下の操作部の並び・呼び出し一覧・しぼりこみ（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 // 下の操作部の並び。画面の高さ H に余裕があるほど、マス・タブ・一覧・ボタンを大きくする
 const BENCH_N=6; // 作業台のマス数（1列）
-const LY={top:516,pitch:66,panelH:72,benchY:r=>516+5+33+r*66,k:1};
+const LY={top:FIELD_H,pitch:66,panelH:72,benchY:r=>FIELD_H+5+33+r*66,k:1};
 function layout(){
-  const e=clamp(H-H_MIN,0,H_MAX-H_MIN),q=e/(H_MAX-H_MIN); // q：0（9:16）〜1（縦長）
-  LY.k=1+q*.16;                                            // 文字の拡大率
-  LY.pitch=62+q*18;LY.panelH=LY.pitch+6;LY.benchY=r=>LY.top+5+LY.pitch/2+r*LY.pitch; // マスを少し詰め、そのぶんタブと下のボタンを指で押しやすい大きさにする
-  let y=LY.top+LY.pitch*2+6+3+q*3; // タブから下は作業台が2列だったときの位置のまま。空いた1段は帯（band.js）
-  BAND.y=LY.top+LY.panelH+3;BAND.h=y-5-BAND.y;
-  for(const t of TABS){t.y=y;t.h=34+q*14}
-  y+=34+q*14+4+q*4;SHOP.y=y;SHOP.h=56+q*24;
-  y+=SHOP.h+5+q*6;for(const b of buttons){if(b.top)continue;b.y=y;b.h=52+q*20}
+  const tabH=Math.max(44,TAB_PX/view.unit);
+  const q=Math.max(0,H-LY.top-CONTROLS_MIN-tabH)/(H_MAX-H_MIN);
+  LY.k=Math.min(1.22,Math.max(1+q*.16,.79/view.unit));
+  LY.pitch=60+q*20;LY.panelH=LY.pitch+6;LY.benchY=r=>LY.top+5+LY.pitch/2+r*LY.pitch;
+  BAND.y=LY.top+LY.panelH+3;BAND.h=52+q*30;
+  let y=BAND.y+BAND.h+4+q*5;
+  for(const t of TABS){t.y=y;t.h=tabH+q*8}
+  // しぼりこみを開いたまま回転しても、一覧の位置に合わせて窓を動かす。
+  const style=$('#stage').style;
+  style.setProperty('--rank-bottom',(view.split?8:(H-y+6)*view.unit)+'px');
+  style.setProperty('--panel-width',view.unit*W+'px');
+  y+=TABS[0].h+4+q*6;SHOP.y=y;SHOP.h=56+q*30;
+  y+=SHOP.h+5+q*8;for(const b of buttons){if(b.top)continue;b.y=y;b.h=H-y-4-q*5}
   for(const s of slots)if(s.bench)s.y=LY.benchY(s.row);
   bgCanvas=null;
 }
@@ -22,7 +27,9 @@ const btn=id=>buttons.find(b=>b.id===id);
 // 呼び出し一覧：ランクのタブと、横に流せるボタンの列。見つけた元素はここから直接呼び出せる
 const SHOP={x:12,y:683,w:426,h:58,bw:62,pitch:67,tab:0,scroll:{0:0,1:0,2:0,3:0,4:0,5:0,6:0},newId:null,newT:0,press:null,pressT:0,dotT:{}};
 // ★のタブ：★1〜★6（窓の★の近道。光っているタブをもう一度押すと全部に戻る）、右端の ⇅（t:'f'）でしぼりこみと並べ替えの窓を開く
-const TABS=[1,2,3,4,5,6].map((t,i)=>({t,x:12+i*(58.7+5),y:660,w:58.7,h:34})).concat([{t:'f',x:W-12-44,y:660,w:44,h:34}]);
+const TABS=Array.from({length:TAB_COUNT},(_,i)=>({
+  t:i===TAB_COUNT-1?'f':i+1,x:3+i*W/TAB_COUNT,w:W/TAB_COUNT-6
+}));
 // 一覧に並ぶ元素：★1（解放済みの基本元素）／この戦いで作ったもの・図鑑から呼んだもの（S.made）だけ。図鑑の全部は並べない（選ぶのが大変なので）
 const WS_COST={2:40,3:100,4:240,5:560,6:1200}; // 工房レベルを上げる魔力
 // ★t を錬成するには工房レベル t-1 が要る（序盤に上位元素ひとつで押し切れないように）
@@ -93,10 +100,15 @@ function upgradeWs(t,b){
   floatText(W/2,SHOP.y-18,t<6?TT('wsUp2',t,t+1):TT('wsUp',t),'#ffe9a0',FS.f2);floatText(W-74,48,'−'+cost,'#ffb89a',FS.f2);SHOP.scroll[t]=0;
   if(!S.active)saveRun();
 }
+// 元素が少ない序盤は札を広げる。7枚以上は右端の次の札が少し見える幅。
+function sizeShop(count){
+  SHOP.pitch=count>6?67:(SHOP.w+5)/Math.max(5,count);
+  SHOP.bw=SHOP.pitch-5;
+}
 const shopMax=t=>Math.max(0,shopList(t).length*SHOP.pitch-5-SHOP.w);
 const shopBtnX=i=>SHOP.x+i*SHOP.pitch-SHOP.scroll[SHOP.tab];
 function shopShow(id){ // その元素のボタンが見える位置までタブと列を動かす
   let t=SHOP.tab,i=shopList(t).findIndex(d=>d.id===id);
   if(i<0){t=ITEMS[id].t;i=shopList(t).findIndex(d=>d.id===id);if(i<0)return;setRank([t])} // 今の一覧に無ければ、その★へ切り替える（しぼりこみで見えない札は追わない）
-  SHOP.tab=t;SHOP.scroll[t]=clamp(i*SHOP.pitch-(SHOP.w-SHOP.bw)/2,0,shopMax(t));SHOP.newId=id;SHOP.newT=5;wsHint(t,2.2);
+  SHOP.tab=t;sizeShop(shopList(t).length);SHOP.scroll[t]=clamp(i*SHOP.pitch-(SHOP.w-SHOP.bw)/2,0,shopMax(t));SHOP.newId=id;SHOP.newT=5;wsHint(t,2.2);
 }

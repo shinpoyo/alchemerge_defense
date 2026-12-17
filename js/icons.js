@@ -497,18 +497,18 @@ function warmOrbURLs(){
 if(document.fonts&&document.fonts.load){
   document.fonts.load('800 25px "Shippori Mincho"',Object.values(ITEMS).map(d=>d.name).join('')+'第波アルケマージ・ディフェンス').then(()=>{orbCache=new Map();bgCanvas=null;warmOrbURLs()}).catch(()=>warmOrbURLs());
 }
-function drawItem(it,x,y,sc=1,alpha=1){
+function drawItem(it,x,y,sc=1,alpha=1,g=ctx){
   const d=ITEMS[it.id],s=sc*it.s*(1+it.kick*.14);
-  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x+(it.shake>0?Math.sin(it.shake*60)*it.shake*14:0),y);
-  ctx.scale(s*(1+it.kick*.05),s*(1-it.kick*.05));
-  ctx.drawImage(orb(it.id,true),-40,-40,80,80);
+  g.save();g.globalAlpha=alpha;g.translate(x+(it.shake>0?Math.sin(it.shake*60)*it.shake*14:0),y);
+  g.scale(s*(1+it.kick*.05),s*(1-it.kick*.05));
+  g.drawImage(orb(it.id,true),-40,-40,80,80);
   for(let i=0;i<d.t;i++){ // ランクを★の数で（◆は魔力の記号なので使わない）
-    const px=(i-(d.t-1)/2)*(d.t>4?8:9.5),py=14.5,star=(R,r)=>{ctx.beginPath();for(let j=0;j<10;j++){const a=j/10*TAU-TAU/4,q=j%2?r:R;ctx.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}ctx.closePath();ctx.fill()};
-    ctx.fillStyle='#07060d';star(6.6,3.6);ctx.fillStyle=d.t>=5?'#fff1b8':'#e8c36a';star(4.8,2.1);
+    const px=(i-(d.t-1)/2)*(d.t>4?8:9.5),py=14.5,star=(R,r)=>{g.beginPath();for(let j=0;j<10;j++){const a=j/10*TAU-TAU/4,q=j%2?r:R;g.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}g.closePath();g.fill()};
+    g.fillStyle='#07060d';star(6.6,3.6);g.fillStyle=d.t>=5?'#fff1b8':'#e8c36a';star(4.8,2.1);
   }
   if(it.lv>0){ // 強化の段（+n）を右上に
-    ctx.font=FONT(13,800);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.strokeStyle='#07060d';
-    ctx.strokeText('+'+it.lv,19,-19);ctx.fillStyle='#ffe9a0';ctx.fillText('+'+it.lv,19,-19);
+    g.font=FONT(13,800);g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#07060d';
+    g.strokeText('+'+it.lv,19,-19);g.fillStyle='#ffe9a0';g.fillText('+'+it.lv,19,-19);
   }
-  ctx.restore();
+  g.restore();
 }

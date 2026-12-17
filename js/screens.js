@@ -2,6 +2,18 @@
 // 重ね合わせの画面（詳細・図鑑・実績・統計・共有・設定）（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 /* ---------------- 重ね合わせの画面（DOM） ---------------- */
 const spanify=t=>[...t].map((c,i)=>c==='\n'?'<br>':`<span style="animation-delay:${i*.09}s;--d:${i*.09}s">${c===' '?'&nbsp;':c}</span>`).join(''); // \n で改行
+const UI_PATHS={
+  book:'M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20M5 9L9 10M15 10L19 9',
+  globe:'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2C6 8 6 16 12 22C18 16 18 8 12 2Z',
+  cup:'M6 3H18V8C18 18 6 18 6 8ZM6 6H2Q2 13 7 12M18 6H22Q22 13 17 12M12 16V20M7 21H17',
+  chart:'M3 20H22M5 17V10H8V17M11 17V4H14V17M17 17V8H20V17',
+  lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V17',
+  next:'M8 4L16 12L8 20'
+};
+const uiIcon=k=>`<svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="${UI_PATHS[k]}"/></svg>`;
+// タイトルの光粒。ゲームの乱数やフレーム更新には依存させない。
+$('.embers').innerHTML=Array.from({length:32},(_,i)=>
+  `<i style="--x:${4+i*37%92}%;--y:${8+i*29%76}%;--delay:-${i*.71}s"></i>`).join('');
 let shownAt=-1e9;
 const OV_CLOSE=250,ovTimer=new WeakMap(); // 閉じるときは .closing でフェードアウトしてから .on を外す
 function show(id){document.querySelectorAll('.ov').forEach(o=>{
@@ -205,12 +217,17 @@ function openCodex(){
   g.innerHTML=h;g.scrollTop=keep;show('codex');
 }
 $('#bClose').onclick=()=>{sfx.ui();show(null)};
-function miniMap(c,st){ // ステージの縮図
+function stagePreview(b,st){
+  if(st.bg)b.style.setProperty('--scene',`url("${new URL(st.bg,document.baseURI).href}")`);
+  b.insertAdjacentHTML('beforeend',uiIcon(b.disabled?'lock':'next'));
+  const c=b.querySelector('canvas');
   const g=c.getContext('2d'),k=c.width/450;g.setTransform(k,0,0,k,0,-42*k);g.lineJoin=g.lineCap='round';
-  for(const[w,col]of[[46,'#8b5cf666'],[34,'#151126']]){g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(const p of st.paths)p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));g.stroke()}
-  g.fillStyle='#8b5cf6';for(const[x,y]of st.field){g.beginPath();g.arc(x,y,15,0,TAU);g.fill()}
-  g.fillStyle='#e8c36a';for(const[x,y]of st.traps){g.beginPath();g.arc(x,y,9,0,TAU);g.fill()}
-  const e=st.paths[0][st.paths[0].length-1];g.fillStyle='#fff3cf';g.beginPath();g.moveTo(e[0],e[1]-30);g.lineTo(e[0]+20,e[1]);g.lineTo(e[0],e[1]+30);g.lineTo(e[0]-20,e[1]);g.fill();
+  g.beginPath();for(const p of st.paths)p.forEach((q,i)=>g[i?'lineTo':'moveTo'](q[0],q[1]));
+  for(const[w,col]of[[38,'#09071bb3'],[15,'#a989ffd9'],[5,'#ece0ff']]){g.strokeStyle=col;g.lineWidth=w;g.stroke()}
+  g.strokeStyle='#130d26';g.lineWidth=6;
+  g.fillStyle='#cebaff';for(const[x,y]of st.field){g.beginPath();g.arc(x,y,12,0,TAU);g.stroke();g.fill()}
+  g.fillStyle='#ffc972';for(const[x,y]of st.traps){g.beginPath();g.arc(x,y,10,0,TAU);g.stroke();g.fill()}
+  const e=st.paths[0][st.paths[0].length-1];g.fillStyle='#fff3cf';g.beginPath();g.moveTo(e[0],e[1]-30);g.lineTo(e[0]+20,e[1]);g.lineTo(e[0],e[1]+30);g.lineTo(e[0]-20,e[1]);g.closePath();g.stroke();g.fill();
 }
 $('#grid').addEventListener('click',ev=>{
   const f=ev.target.closest('.card.foe');if(f){openFoe(f.dataset.foe);return}
@@ -227,7 +244,7 @@ function openStages(){
   if(RUN){ // 途中保存があれば、先頭に「つづきから」
     const st=STAGES[RUN.stage],b=document.createElement('button');b.className='stg res';
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('resume')}</b><span>${sn(st)}${dParen(toDiff(RUN.night))}${RUN.daily?TT('dailyParen'):''}</span><span><em>${TT('resumeNote',RUN.wave+1,RUN.lives,RUN.mana)}</em></span></div>`;
-    miniMap(b.querySelector('canvas'),st);
+    stagePreview(b,st);
     b.onclick=()=>{audio();resumeRun();show(null);sfx.merge(2);if(S.moon&&S.moon.pend)openMoon()};
     box.appendChild(b);
   }
@@ -238,12 +255,12 @@ function openStages(){
     const k=dayKey(),c=dailyNow(k),st=STAGES[c.stage],r=daily[k],b=document.createElement('button');b.className='stg day';b.disabled=!dayOpen;
     const date=new Date().toLocaleDateString(LANG==='ja'?'ja-JP':'en-US',{month:'short',day:'numeric'});
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('daily')}</b><span>${date}　${sn(st)}${dParen(+c.night)}</span><span>${!dayOpen?TT('dailyLocked'):r?`<em>${TT(r.clear?'dailyClear':'dailyBest',r.best)}</em>`:TT('dailyNew')}</span><span class="gift" style="color:#ffe9a0">✦ ${TT('mut_'+c.mut)}：${TT('mutD_'+c.mut)}</span></div>`;
-    miniMap(b.querySelector('canvas'),st);
+    stagePreview(b,st);
     b.onclick=()=>{audio();startDaily();show(null);sfx.merge(2)};
     box.appendChild(b);
   };
   if(dayOpen)dayBtn();
-  ORDER.forEach(i=>{const st=STAGES[i];
+  ORDER.forEach((i,index)=>{const st=STAGES[i];
     const open=diffOpen(i,NIGHT),r=rec(i,NIGHT),b=document.createElement('button');
     b.className='stg';b.disabled=!open;
     const state=!open?'':r.clear?`<em>${TT('cleared')}</em>`:r.best?TT('bestWave',r.best):TT('untried');
@@ -251,12 +268,13 @@ function openStages(){
     const bdg=Array.isArray(r.badges)&&r.badges.length?`<span class="gift" style="color:#ffe9a0">${r.badges.map(x=>'✦'+TT('badge_'+x)).join('　')}</span>`:'';
     const th=st.theme&&WAVE_THEMES[st.theme]?`<span class="gift" style="color:${WAVE_THEMES[st.theme].c}">◆ ${TT('th_'+st.theme)}</span>`:'';
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span>${state}</span>`:''}${th}${bdg}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
-    miniMap(b.querySelector('canvas'),st);
+    b.querySelector('b').insertAdjacentHTML('afterbegin',`<i>${String(index+1).padStart(2,'0')}</i>`);
+    stagePreview(b,st);
     b.onclick=()=>{audio();DAILY=null;STAGE=i;reset();show(null);sfx.merge(2)};
     box.appendChild(b);
   });
   if(!dayOpen)dayBtn();
-  $('#sStats').textContent=TT('statsTitle');$('#sAch').textContent=TT('achTitle');$('#sHelp').textContent=TT('helpBtn');
+  $('#sStats').innerHTML=uiIcon('chart')+TT('statsTitle');$('#sAch').innerHTML=uiIcon('cup')+TT('achTitle');$('#sHelp').innerHTML=uiIcon('book')+TT('helpBtn');
   show('stages');
 }
 /* ---------------- 実績 ----------------
@@ -331,7 +349,6 @@ function openFilter(cx=fltCx){
   $('#fOnlyL').textContent=TT('cOnly');$('#fOnly').hidden=!cx; // 一覧は呼べるものしか並ばないので、図鑑だけ$('#fOnly').classList.toggle('on',F.only);
   $('#fReset').textContent=TT('fReset');$('#fClose').textContent=TT('close');
   $('#fltPs').textContent=TT('fPaused');$('#fltPs').hidden=cx||!S.active; // 波の最中は止めていることを知らせる
-  $('#fltP').style.bottom=cx?`calc(var(--u)*8)`:`calc(var(--u)*${(H-TABS[0].y+6).toFixed(1)})`; // ★の行のすぐ上に開き、下の札で結果が見えるようにする（図鑑では画面の下に）
   if(cx){$('#flt').classList.add('on','cx')}else{$('#flt').classList.remove('cx');show('flt')}
 }
 $('#fOnly').onclick=()=>{const F=fltCx?CFLT:FLT;F.only=!F.only;sfx.ui();fltChanged();openFilter()};
@@ -375,7 +392,7 @@ function shareLines(kind){
 }
 function shareCard(kind){ // いまの盤面に結果を重ねた画像（800×800）
   const L=shareLines(kind),c=document.createElement('canvas');c.width=c.height=800;const g=c.getContext('2d');
-  const k=cv.width/W;g.drawImage(cv,0,46*k,cv.width,474*k,0,0,800,800*474/450);
+  const k=ctx.canvas.width/W;g.drawImage(ctx.canvas,0,46*k,ctx.canvas.width,474*k,0,0,800,800*474/450);
   g.fillStyle='#07060d';g.fillRect(0,800*474/450-2,800,800);
   let gr=g.createLinearGradient(0,380,0,800);gr.addColorStop(0,'rgba(5,4,9,0)');gr.addColorStop(.55,'rgba(5,4,9,.93)');gr.addColorStop(1,'#050409');g.fillStyle=gr;g.fillRect(0,380,800,420);
   g.textAlign='center';g.textBaseline='middle';
@@ -415,8 +432,10 @@ $('#bEndless').onclick=()=>{S.endless=true;S.cele=0;show(null);sfx.ui();saveRun(
 function applyLang(){ // 画面の文言を、いまの言語に入れかえる
   const ja=LANG==='ja',set=(id,k,...a)=>{$(id).innerHTML=TT(k,...a)};
   document.documentElement.lang=LANG;document.title=TT('docTitle');$('#stage').classList.toggle('en',!ja);
-  $('#t1').innerHTML=spanify(ja?'アルケマージ\nディフェンス':'ALCHEMERGE\nDEFENSE');
-  set('#tSub','genre');set('#bStart','start');set('#bLang','langBtn');set('#bHelp0','helpBtn');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
+  $('#t1').innerHTML=spanify(ja?'アルケマージ':'ALCHEMERGE')+'<small>'+spanify(ja?'ディフェンス':'DEFENSE')+'</small>';
+  $('#t1').setAttribute('aria-label',TT('title'));
+  $('#bLang').innerHTML=uiIcon('globe')+TT('langBtn');$('#bHelp0').innerHTML=uiIcon('book')+TT('helpBtn');
+  set('#tSub','genre');set('#bStart','start');set('#hStages','stages');set('#dNorm','normal');set('#dNight','night');set('#dAbyss','abyss');
   set('#hCodex','codexTitle');set('#ctEl','cTabEl');set('#ctFoe','cTabFoe');set('#bClose','close');set('#bShare3','shareCodex');set('#bShare1','shareResult');set('#bShare2','shareResult');
   set('#hOver','fallen');set('#bRetry','retry');set('#bStages1','toStages');set('#bAgain','toStages');set('#bEndless','endless');
   orbCache=new Map();bgCanvas=null;warmOrbURLs();

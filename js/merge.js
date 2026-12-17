@@ -125,11 +125,10 @@ function spawnBase(id,b,to){ // 失敗したら理由（'full'／'mana'）を返
   return'';
 }
 // 一覧からつかんで運んだ元素を、離した場所で呼び出す（空いたマスならそこへ置き、元素の上なら呼び出してそのまま重ねる）
-function buyDrop(id,p,touch){
-  const ty=p.y-(touch?26:0),d=ITEMS[id],to=slotAt(p.x,ty);
-  if(!to){
-    if(d.kind==='relic'&&nearCore(p.x,ty)){const tmp={x:p.x,y:ty,bench:true};if(!spawnBase(id,null,tmp))useRelic(tmp);return}
-    sfx.drop();return} // 何もないところで離したら、呼び出さない
+function buyDrop(id,to){
+  const d=ITEMS[id];
+  if(to===CORE){const tmp={x:CORE.x,y:CORE.y,bench:true};if(!spawnBase(id,null,tmp))useRelic(tmp);return}
+  if(!to){sfx.drop();return} // 何もないところで離したら、呼び出さない
   const fail=(txt,c='#b9b1d0')=>{sfx.fail();floatText(to.x,to.y-34,txt,c,FS.f2)};
   if(!to.item){
     if(!fits(id,to))return fail(TT(d.kind==='relic'?'useOnCore':to.path?'onlyTrap':'trapOnPath'));

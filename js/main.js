@@ -20,7 +20,7 @@ function frame(now){
       if(Math.random()<dt*40)confetti(rnd(W),-10);
     }
   }
-  ambT-=dt;if(ambT<=0){ambT=.12;P(rnd(W),rnd(60,515),rnd(-6,6),rnd(-14,-4),rnd(2,4),rnd(1.5,3),Math.random()<.5?'#8b5cf6':'#4a3a9a',{drag:0,tw:1})}
+  ambT-=dt;if(ambT<=0&&!paused){ambT=.12;ambientMote()}
   render(dt);
   requestAnimationFrame(frame);
 }
