@@ -121,11 +121,9 @@ button.b.done{border-color:#7df0c0;color:#7df0c0}
 button.b.s{font-size:calc(var(--u)*var(--f2));padding:calc(var(--u)*9) calc(var(--u)*24);min-height:44px;border-color:#61537e;color:var(--ink);box-shadow:none;background:linear-gradient(#292040,#141029)}
 .big{font-size:calc(var(--u)*58)}
 /* 進捗の初期化：設定メニューの下に小さく置き、押すと確認の画面を出す */
-button.lnk,a.lnk{font-family:inherit;background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;
+button.lnk{font-family:inherit;background:none;border:0;color:var(--dim);text-decoration:underline;cursor:pointer;
   font-size:calc(var(--u)*var(--f1));margin-top:calc(var(--u)*10);min-height:44px;padding:0 calc(var(--u)*12)}
-a.lnk{display:inline-flex;align-items:center}
-a.lnk[hidden]{display:none}
-button.lnk:hover,a.lnk:hover{color:#ff9aa8}
+button.lnk:hover{color:#ff9aa8}
 #wipe h2{color:#ff9aa8}
 .wipeTxt{max-width:calc(var(--u)*330);text-align:left;margin:0 0 calc(var(--u)*16);line-height:1.7;white-space:pre-line}
 .wipeTxt b{color:#ff9aa8}
@@ -213,15 +211,23 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 @keyframes pickGlow{0%{transform:none}30%{transform:scale(1.07);box-shadow:0 0 calc(var(--u)*40) var(--fc),0 0 calc(var(--u)*90) var(--fc);background:color-mix(in srgb,var(--fc) 35%,#1a1336)}
   100%{transform:scale(1.02) translateY(calc(var(--u)*-60));opacity:0;filter:brightness(2) blur(2px)}}
 @keyframes sinkAway{to{opacity:0;transform:translateY(calc(var(--u)*40)) scale(.92);filter:blur(3px)}}
-/* メニュー：つづける／行き先（2×2）／音／表示・操作／ステージ選択と初期化 */
-#menu{justify-content:flex-start;padding-top:calc(var(--u)*30);overflow-y:auto;touch-action:pan-y}
-#menu h2{margin:0 0 calc(var(--u)*12);font-size:calc(var(--u)*var(--f4));letter-spacing:.3em;color:var(--gold)}
+/* メニュー：行き先（2×2）／音／表示・操作／ステージ選択へ戻る／つづける／進捗を初期化する
+   縦のスマホなら 1 画面に収まるよう、すき間をつめてある（2026-12-18。360×640 でも収まる。押す所の高さ 44px は削らない） */
+#menu{justify-content:flex-start;padding-top:calc(var(--u)*16);padding-bottom:calc(var(--u)*8);overflow-y:auto;touch-action:pan-y}
+#menu h2{margin:0 0 calc(var(--u)*6);font-size:calc(var(--u)*var(--f4));line-height:1.4;letter-spacing:.3em;color:var(--gold)}
 #menu .m{width:calc(var(--u)*300);margin:calc(var(--u)*6) 0}
-#menu .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8);width:calc(var(--u)*300);margin-top:calc(var(--u)*8)}
+#menu .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8);width:calc(var(--u)*300);margin-top:calc(var(--u)*4)}
 #menu .mgrid .b{margin:0;padding-left:calc(var(--u)*6);padding-right:calc(var(--u)*6);letter-spacing:.1em}
-#menu .msec{width:calc(var(--u)*300);margin-top:calc(var(--u)*12);padding-top:calc(var(--u)*6);border-top:1px solid #2c2640;text-align:left}
+#menu .msec{width:calc(var(--u)*300);margin-top:calc(var(--u)*8);padding-top:calc(var(--u)*4);border-top:1px solid #2c2640;text-align:left}
 #menu .msec.end{display:flex;flex-direction:column;align-items:center}
-#menu .msec h4{margin:0;font-size:calc(var(--u)*var(--f1));color:var(--dim);letter-spacing:.3em;font-weight:700}
+/* つづける：いちばん使うので、指の届く下に置く（2026-12-18。それまでは一番上）。初期化はそのさらに下
+   収まらずに流れるとき（横向きのスマホなど）は、画面の下に貼りつけていつも見せる。bottom を #menu の下の余白ぶん下げて、帯を画面の下の端にそろえる
+   帯の上側は透けて見えるが、帯の上ではその下の中身を押せない（帯が受け止める）。流れてきたステージ選択へ戻るを、つづけるのつもりで押さないように */
+#menu .mfoot{position:sticky;bottom:calc(var(--u)*-8);z-index:1;flex-shrink:0;align-self:stretch;display:flex;justify-content:center;
+  margin:0 calc(var(--u)*-24);padding:calc(var(--u)*12) calc(var(--u)*24);background:linear-gradient(to top,#070612 70%,#07061200)}
+#menu .mfoot .m{margin:0}
+#menu #mReset{margin-top:0;flex-shrink:0}
+#menu .msec h4{margin:0;font-size:calc(var(--u)*var(--f1));line-height:1.5;color:var(--dim);letter-spacing:.3em;font-weight:700}
 #menu .vol{display:flex;align-items:center;gap:calc(var(--u)*8);min-height:44px;font-size:calc(var(--u)*var(--f2));line-height:1.4;transition:opacity .2s}
 #menu .vol.off span,#menu .vol.off input,#menu .vol.off b{opacity:.4}
 #menu .vol span{flex:none;min-width:calc(var(--u)*50);letter-spacing:.08em}
@@ -423,6 +429,7 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 #flt .ft{position:sticky;bottom:calc(var(--u)*-8);background:#1a1530;padding-bottom:calc(var(--u)*6)}
 #flt #fRank button{min-height:44px;flex:1;padding-inline:calc(var(--u)*8)}
 .split #menu .m,.split #menu .mgrid,.split #menu .msec{width:75%}
+.split #menu .msec .m{width:100%} /* 区切りの中のボタン（ステージ選択へ戻る）は区切りの幅いっぱい。75% の 75% で、すぐ下のつづけるより細くならないように */
 .split #menu .mgrid{grid-template-columns:repeat(4,1fr)}
 .split #menu .m,.split #menu .mgrid,.split #menu .msec,.split #clear>*,.split #over>*,.split #wipe>*{flex-shrink:0}
 /* スクロールバーを暗い画面になじませる（白い既定のバーが浮いていたため 2026-12-11） */
