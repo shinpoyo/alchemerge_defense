@@ -181,6 +181,13 @@ const sfx={
     [0,4,7,12,16,19].slice(0,3+Math.min(t,3)).forEach((n,i)=>bell(N(n+t*2-10),.9+t*.15,.07,.04+i*.05,.6));
     if(t>=3)tone(N(t*2-22),1.4,'sawtooth',.035,null,.05,{det:8,a:.2,lp:500,rev:.7,hold:.6});
   },
+  ascend(first){ // ★6：六つの星の点灯に合わせて鐘を重ね、最後を低い和音で受ける
+    const step=first?.092:.052;
+    tone(147,.56,'sine',.14,55,0,{rev:.38});
+    noise(.5,.028,650,0,{type:'bandpass',to:5400,q:2,a:.28,rev:.5});
+    [-5,2,7,11,14,19].forEach((n,i)=>bell(N(n),first?1.4:.8,.052,.08+step*i,.62));
+    if(first)for(const n of [-17,-10,-5,2])tone(N(n),1.7,'triangle',.036,null,.56,{a:.075,lp:1350,hold:.85,rev:.6});
+  },
   disc(){ // 新発見：和音がふくらみ、鐘が駆け上がって、きらめきが残る
     if(playSfx('disc',.85))return;
     [-10,-3,2,6].forEach(n=>tone(N(n),2.2,'sawtooth',.03,null,0,{det:9,a:.25,lp:700,lpTo:2400,rev:.8,hold:.9}));

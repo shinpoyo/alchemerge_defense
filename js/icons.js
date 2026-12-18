@@ -457,7 +457,8 @@ function orb(id,named){
   const g=c.getContext('2d');g.scale(k,k);g.translate(R,R);
   if(named){ // 名前は玉の下に小さく
     g.font=FONT(LANG==='ja'?12:11,800);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-    g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(nm(d),0,27.5);g.fillStyle='#ece7f7';g.fillText(nm(d),0,27.5);
+    const name=nm(d),maxW=d.t===6?66:undefined;
+    g.lineWidth=3;g.strokeStyle='#05040a';g.strokeText(name,0,27.5,maxW);g.fillStyle='#ece7f7';g.fillText(name,0,27.5,maxW);
     g.translate(0,-6);g.scale(.86,.86);
   }
   let gr=g.createRadialGradient(0,0,14,0,0,38);gr.addColorStop(0,rgba(d.c,.3+d.t*.05));gr.addColorStop(1,rgba(d.c,0));
