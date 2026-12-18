@@ -120,7 +120,9 @@ function hurt(e,dmg,fam,srcId,srcIt){ // fam：攻撃した元素の系統（配
   dmg*=(e.vul||1)*syn*amp*af*moonM(fs); // 月の恵み（加護・赤い月）
   const dealt=Math.min(Math.max(0,e.hp),dmg),it=HIT?HIT.it:srcIt||null,sid=it?it.id:srcId||null;
   if(dealt>0){if(it)it.dmg=(it.dmg||0)+dealt;if(sid)S.elDmg[sid]=(S.elDmg[sid]||0)+dealt}
-  e.hp-=dmg;e.flash=.08;
+  e.hp-=dmg;
+  // 宇宙と聖域は毎フレーム命中する。ほかの攻撃の点滅を残し、照射中の敵の姿も見せる。
+  if(sid!=='cosmos'&&sid!=='seiiki')e.flash=.08;
   if(FX&&!dmgOff){e.dn=(e.dn||0)+dmg;if(weak)e.dnW=1;else if(syn>1||amp>1||af>1)e.dnS=1;else if(af<1)e.dnW=1}
   if(e.hp<=0){if(it)it.kills=(it.kills||0)+1;kill(e)}else if(e.phase)bossPhase(e);
 }
@@ -224,7 +226,11 @@ function kill(e){
   if(e.plague&&e.pdT>0&&!e.dead){const r=e.plague,pd={id:'ekibyo',dot:e.pd,dotT:4,fam:e.pdF,plague:r}; // 疫病：毒で倒れた影から、まわりの影へ同じ毒がうつる
     for(const o of S.enemies)if(!o.dead&&o!==e&&(o.x-e.x)**2+(o.y-e.y)**2<r*r)applyHit(o,pd,1,'#a0d040');
     if(FX){ring(e.x,e.y,'#a0d040',r,.5,2.5);burst(e.x,e.y,'#bff070',14,120)}}
-  const gm=e.reward>0?goldAt(e.x,e.y):1;if(gm>1&&FX)floatText(e.x,e.y-e.r-14,'◆×'+gm,'#ffd24a',FS.f1);
+  const gm=e.reward>0?goldAt(e.x,e.y):1;
+  if(gm>1&&FX){
+    floatText(e.x,e.y-e.r-14,'◆×'+gm,'#ffd24a',FS.f1);
+    if(gm===ITEMS.hougyoku.gold)RankSix.cast(ITEMS.hougyoku,e.x,e.y,32);
+  }
   if(HIT&&!e.dead){const sd=ITEMS[HIT.it.id];if(sd&&sd.soul&&(HIT.it.souls||0)*sd.soul<sd.soulMax){HIT.it.souls=(HIT.it.souls||0)+1; // 魂集め：倒した塔へ魂が飛んでいく
     if(FX)P(e.x,e.y,(HIT.x-e.x)/.5,(HIT.y-e.y)/.5,.5,3.2,sd.c,{drag:0})}}
   e.dead=true;S.manaFrac=(S.manaFrac||0)+e.reward*gm*moonGold()*modMul('killMana',e);const gain=Math.floor(S.manaFrac+1e-9);S.manaFrac-=gain;S.mana+=gain;S.wGain=(S.wGain||0)+gain;S.wKill=(S.wKill||0)+1;
@@ -280,7 +286,12 @@ function wardTick(dt=1/30){ // 浄めの霧：広さの中にいる影は、ず�
     if(d.ward!=='sil'&&!(d.kind==='ward'&&d.slow))continue;
     for(const e of S.enemies){if(e.dead||(e.x-sl.x)**2+(e.y-sl.y)**2>d.range*d.range)continue;
       if(d.slow)applyHit(e,d,1,d.c); // 廃墟：広さの中の影はずっと遅くなる
-      if(d.ward!=='sil')continue;if(!(e.silT>0))tag(e,'stSil',d.c);e.silT=Math.max(e.silT||0,.3);if(d.dps)hurt(e,d.dps*enhM(it)*dt,d.fam,d.id,it)}}
+      if(d.ward!=='sil')continue;
+      if(!(e.silT>0)){
+        tag(e,'stSil',d.c);
+        if(FX&&d.t===6)RankSix.cast(d,e.x,e.y,26);
+      }
+      e.silT=Math.max(e.silT||0,.3);if(d.dps)hurt(e,d.dps*enhM(it)*dt,d.fam,d.id,it)}}
 }
 function goldAt(x,y){ // 竜の宝玉：その場所で倒した影の魔力の倍率
   let g=1;for(const sl of slots){const it=sl.item;if(!it||!sl.field||it.hide>0||it.held)continue;const d=ITEMS[it.id];
@@ -388,7 +399,8 @@ function towerFire(sl,it,dt){
       for(const e of S.enemies){if(e.dead||hit.includes(e))continue;const q=(e.x-cur.x)**2+(e.y-cur.y)**2;if(q<bd){bd=q;bestE=e}}
       if(!bestE)break;dm*=.85;hit.push(bestE);pts.push([bestE.x,bestE.y]);applyHit(bestE,ad,m,ad.c);hurt(bestE,dm,ad.fam);cur=bestE;
     }
-    if(FX){fx.push({ty:'zap',pts,color:ad.c,t:0,dur:.18,seed:rnd(99)});
+    if(FX&&ad.t===6)RankSix.cast(ad,x,y,R,pts);
+    else if(FX){fx.push({ty:'zap',pts,color:ad.c,t:0,dur:.18,seed:rnd(99)});
       for(const p of pts.slice(1)){sparks(p[0],p[1],ad.c,3,120);
         if(ad.knock)ring(p[0],p[1],ad.c,3,.3,3,26);        // 磁石：輪がすぼまって引き寄せる
         if(ad.slow){flakes(p[0],p[1],2,70);ring(p[0],p[1],'#bfeaff',18,.3,2)}}}

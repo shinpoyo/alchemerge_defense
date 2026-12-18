@@ -281,6 +281,7 @@ function render(dt){
   if(sel&&!sel.item)sel=null;
   const held=drag&&drag.moved?drag:null,src=held?held.slot:sel;
   const target=held?dropTarget(held,ptr):null;
+  RankSix.field();
   drawModLabels(held);
   // 運んでいる・選んでいる元素と★の数がちがう元素は重ねられないので、暗くして禁止の印をつける（★が同じでレシピが無いものは、そのまま）
   const offT=src&&src.item?ITEMS[src.item.id].t:0,rankOff=it=>!!offT&&it!==src.item&&ITEMS[it.id].t!==offT;
@@ -315,10 +316,17 @@ function render(dt){
   }
   // 塔の足もとの回る輪と射程
   for(const s of slots){const it=s.item;if(!it||!s.field||it.hide>0||it===held?.item)continue;
-    const d=ITEMS[it.id];ctx.save();ctx.translate(s.x,s.y);ctx.rotate(T*(.4+d.t*.15)+it.ph);ctx.strokeStyle=rgba(d.c,.5);ctx.lineWidth=1.5;ctx.setLineDash([5,7]);
-    ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.stroke();ctx.restore();
+    const d=ITEMS[it.id];
+    if(d.t===6){
+      if(it.beamT.length)RankSix.beam(s,it.beamT,ambient);
+      RankSix.halo(s.x,s.y,d,ambient);
+    }
+    else{
+      ctx.save();ctx.translate(s.x,s.y);ctx.rotate(T*(.4+d.t*.15)+it.ph);ctx.strokeStyle=rgba(d.c,.5);ctx.lineWidth=1.5;ctx.setLineDash([5,7]);
+      ctx.beginPath();ctx.arc(0,0,31,0,TAU);ctx.stroke();ctx.restore();
+    }
     if(d.kind==='support'||d.kind==='ward'||d.buffD!=null){ // 支援の塔・結界：効く広さの輪（癒す影の輪と同じ点線。ゆっくり回り、淡く明滅する）
-      const pu=.5+.5*Math.sin(T*1.6+it.ph);ctx.fillStyle=rgba(d.c,.025);ctx.strokeStyle=rgba(d.c,.26+.16*pu);ctx.lineWidth=1.3;ctx.setLineDash([3,7]);ctx.lineDashOffset=-T*6;
+      const time=d.t===6?ambient:T,pu=.5+.5*Math.sin(time*1.6+it.ph);ctx.fillStyle=rgba(d.c,.025);ctx.strokeStyle=rgba(d.c,.26+.16*pu);ctx.lineWidth=1.3;ctx.setLineDash([3,7]);ctx.lineDashOffset=-time*6;
       ctx.beginPath();ctx.arc(s.x,s.y,d.range,0,TAU);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}}
   if((held||sel)&&ITEMS[(held||sel).item?.id]?.kind==='relic'){ // 聖灰を持っている・選んでいる間は、使える砦を光らせる
     const pu=.5+.5*Math.sin(T*6),on=target===CORE;ctx.strokeStyle=rgba('#ffe9a0',on?.9:.35+pu*.35);ctx.lineWidth=on?3:2;ctx.setLineDash([4,5]);ctx.lineDashOffset=-T*20;
@@ -351,8 +359,10 @@ function render(dt){
   drawLight(ambient,dt);
   for(const s of slots){const it=s.item;if(!s.path||!it||it.hide>0||it===held?.item)continue;
     const d=ITEMS[it.id],pu=.5+.5*Math.sin(T*2.5+it.ph);
-    ctx.fillStyle=rgba(d.c,.2+pu*.08);ctx.strokeStyle=rgba(d.c,.55);ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.arc(s.x,s.y,d.range+pu*1.5,0,TAU);ctx.fill();ctx.stroke();
+    if(d.t!==6){
+      ctx.fillStyle=rgba(d.c,.2+pu*.08);ctx.strokeStyle=rgba(d.c,.55);ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(s.x,s.y,d.range+pu*1.5,0,TAU);ctx.fill();ctx.stroke();
+    }
     trapFx(s,it,d,T,dt);
     const off=rankOff(it);drawItem(it,it.rx,it.ry,.8,off?.3:it.cd>0?.4:.9);if(off)banMark(it.rx+17,it.ry-17)} // 地雷：爆ぜたあと、また爆ぜられるまでは薄く
   for(const e of S.enemies)if(!sprTall(e))drawEnemy(e);
@@ -378,6 +388,7 @@ function render(dt){
   // 光線・弾・演出（加算合成）
   ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   for(const s of slots){const it=s.item;if(!it||!it.beamT.length)continue;const d=ITEMS[it.id],bc=it.beamC||d.c;
+    if(d.t===6)continue;
     for(const e of it.beamT){for(const[w,a,c]of[[5+d.t*1.5,.25,bc],[2+d.t*.6,.95,'#ffffff']]){ctx.strokeStyle=rgba(c,a*(.8+.2*Math.sin(T*40)));ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(e.x,e.y);ctx.stroke()}
       ctx.drawImage(glow(bc),e.x-16,e.y-16,32,32);
       ctx.save();ctx.translate(e.x,e.y);ctx.rotate(T*5+it.ph);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;const q=7+d.t*2;
@@ -503,6 +514,7 @@ function render(dt){
   if(S.banner){
     S.banner.t+=dt;
     if(S.banner.t>=S.banner.dur)S.banner=null;
+    else if(ITEMS[S.banner.id].t===6){if(!S.active)RankSix.discovery(S.banner)}
     else drawDiscovery(S.banner);
   }
   if(S.kingIntro){

@@ -87,6 +87,9 @@ function drawBand(T,inf,rs,bw=BAND.w){
       if(s.bench){const ch=LY.pitch-6;rr(ctx,s.x-31,s.y-ch/2,62,ch,12)}else{ctx.beginPath();ctx.arc(s.x,s.y,31,0,TAU)}ctx.stroke();ctx.restore()}
     return;
   }
+  if(S.active&&S.banner&&ITEMS[S.banner.id].t===6){
+    RankSix.discoveryBand(S.banner,L,R);return;
+  }
   const step=tutorialStep();
   if(!S.active){ // ② 次の波に来る影
     const nw=S.wave+1;

@@ -20,7 +20,8 @@ function blast(x,y,R,dmg,d,big){ // 爆発：まわり R の影すべてに dmg�
 function useRelic(sl){ // 聖灰：砦へ運ぶと消えて灯がもどる
   const it=sl.item,d=it&&ITEMS[it.id];if(!d||d.kind!=='relic')return false;
   sl.item=null;S.lives+=d.heal;S.coreHit=0;sfx.disc();buzz(20);
-  if(FX){ring(CORE.x,CORE.y,d.c,70,.5,4);ring(CORE.x,CORE.y,'#ffe9a0',40,.35,2);burst(CORE.x,CORE.y,d.c,24,160);sparks(CORE.x,CORE.y,'#fffbe8',14,220)}
+  if(d.t===6)RankSix.cast(d,CORE.x,CORE.y,82);
+  else if(FX){ring(CORE.x,CORE.y,d.c,70,.5,4);ring(CORE.x,CORE.y,'#ffe9a0',40,.35,2);burst(CORE.x,CORE.y,d.c,24,160);sparks(CORE.x,CORE.y,'#fffbe8',14,220)}
   floatText(CORE.x-6,CORE.y-34,TT('livesUp',d.heal),'#ffe9a0',FS.f3);
   if(!S.active)saveRun();return true;
 }
@@ -84,22 +85,34 @@ function enhance(sl){ // 選んでいる最高ランクを魔力で +1
   const n=sl.item;if(!canEnh(n))return;const cost=enhCost(n),d=ITEMS[n.id];
   if(S.mana<cost){S.manaErr=.5;sfx.fail();floatText(sl.x,sl.y-40,TT('noMana'),'#ff8a9a',FS.f1);return}
   S.mana-=cost;S.manaBump=1;n.lv=(n.lv||0)+1;n.s=.6;n.sv=7;n.kick=1;
-  if(FX){burst(sl.x,sl.y,d.c,26,190);sparks(sl.x,sl.y,'#ffffff',16,280);ring(sl.x,sl.y,d.c,110,.5,3.5);ring(sl.x,sl.y,'#ffe9a0',64,.35,2);shake(4);buzz(25)}
-  sfx.merge(d.t);floatText(sl.x,sl.y-36,'+'+n.lv,'#ffe9a0',FS.f3);floatText(W-74,48,'−'+cost,'#ffb89a',FS.f2);
+  if(d.t===6){RankSix.forge(sl.x,sl.y,d);sfx.ascend(false)}
+  else{
+    if(FX){burst(sl.x,sl.y,d.c,26,190);sparks(sl.x,sl.y,'#ffffff',16,280);ring(sl.x,sl.y,d.c,110,.5,3.5);ring(sl.x,sl.y,'#ffe9a0',64,.35,2);shake(4)}
+    sfx.merge(d.t);
+  }
+  buzz(25);floatText(sl.x,sl.y-36,'+'+n.lv,'#ffe9a0',FS.f3);floatText(W-74,48,'−'+cost,'#ffb89a',FS.f2);
   if(!S.active)saveRun();
 }
 function mergeDone(f){
   const n=f.res,d=ITEMS[n.id];
   n.s=.25;n.sv=9;
-  burst(f.x,f.y,d.c,18+d.t*6,130+d.t*30);sparks(f.x,f.y,'#ffffff',8+d.t*3,220+d.t*30);
-  burst(f.x,f.y,ITEMS[f.a.id].c,8,90);burst(f.x,f.y,ITEMS[f.b.id].c,8,90);
-  ring(f.x,f.y,d.c,46+d.t*14,.45,3);ring(f.x,f.y,'#ffffff',30+d.t*8,.28,1.5);
-  shake(2+d.t*1.2);buzz(15+d.t*6);sfx.merge(d.t-1);
-  floatText(f.x,f.y-36,'★'.repeat(d.t),'#ffe9a0',FS.f2);
+  if(d.t===6){
+    RankSix.forge(f.x,f.y,d);
+    sfx.ascend(f.isNew);buzz([16,45,28]);
+  }else{
+    burst(f.x,f.y,d.c,18+d.t*6,130+d.t*30);sparks(f.x,f.y,'#ffffff',8+d.t*3,220+d.t*30);
+    burst(f.x,f.y,ITEMS[f.a.id].c,8,90);burst(f.x,f.y,ITEMS[f.b.id].c,8,90);
+    ring(f.x,f.y,d.c,46+d.t*14,.45,3);ring(f.x,f.y,'#ffffff',30+d.t*8,.28,1.5);
+    shake(2+d.t*1.2);buzz(15+d.t*6);sfx.merge(d.t-1);
+    floatText(f.x,f.y-36,'★'.repeat(d.t),'#ffe9a0',FS.f2);
+  }
   if(f.burst)mergeBurst(f.x,f.y,d);
   if(S.tut===0)S.tut=1;
   if(f.isNew&&disc.size>=TOTAL){S.allFound=8;fx.push({ty:'wave',t:-2.4,dur:3.2,txt:TT('allFound',TOTAL)});setTimeout(()=>sfx.clear(),2400)}
-  if(f.isNew){shopShow(n.id);SHOP.dotT[d.t]=6;S.banner={id:n.id,t:0,dur:2.6};S.slowmo=1.1;sfx.disc();S.flash=.35;S.flashC=d.c;}
+  if(f.isNew){
+    shopShow(n.id);SHOP.dotT[d.t]=6;S.banner={id:n.id,t:0,dur:2.6};S.slowmo=1.1;
+    if(d.t!==6){sfx.disc();S.flash=.35;S.flashC=d.c}
+  }
 }
 function checkUnlock(){ // クリアしたステージの基本元素を解放する。解放したものを 1 つ返す
   let got=null;

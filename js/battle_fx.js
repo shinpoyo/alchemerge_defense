@@ -38,6 +38,10 @@ function tag(e,key,color){
   if(!FX||S.time-(S.tagT[key]??-9)<.7)return;S.tagT[key]=S.time;
   const top=70+Math.min(2,S.enemies.filter(q=>q.type==='boss'&&!q.dead).length)*BOSS_BAR_GAP;
   let x=clamp(e.x,20,W-20),y=Math.max(top,e.y-e.r-12);
+  // 文字が浮き上がる先に★6の塔がある場合、敵の下から出して星と名前を隠さない。
+  if(slots.some(s=>s.field&&s.item&&ITEMS[s.item.id].t===6&&Math.abs(s.x-x)<55&&y>s.y-25&&y<s.y+62)){
+    y=Math.min(FIELD_H-10,e.y+e.r+30);
+  }
   // 上端に詰まったときは画面の内側へずらす。
   for(let i=0;i<4&&fx.some(f=>f.ty==='text'&&f.t<.45&&Math.abs(f.x-x)<44&&Math.abs(f.y-y)<11);i++){
     if(y>=top+14)y-=14;
@@ -46,6 +50,7 @@ function tag(e,key,color){
   floatText(x,y,TT(key),color,FS.f1);
 }
 function shotTrail(s){ // 飛んでいる弾の尾
+  if(s.d.t===6)return; // ★6の尾は弾と一緒に描く
   const c=s.d.c,x=s.x,y=s.y-s.h,r=Math.random();
   switch(s.vis){
     case'fireball':case'feather':if(r<.8)flameP(x,y,c,1,3);break;
@@ -61,6 +66,7 @@ function shotTrail(s){ // 飛んでいる弾の尾
 }
 function impact(s){ // 弾が当たったときの演出
   const d=s.d,c=d.c,x=s.x,y=s.y,R=d.splash||16,big=d.t>=4;
+  if(d.t===6)return RankSix.cast(d,x,y,R);
   switch(s.vis){
     case'fireball':flameP(x,y,c,6,8);ring(x,y,c,R+6,.3,2);break;
     case'feather':flameP(x,y,c,14,R*.6);ring(x,y,c,R,.35,3);FXP({ty:'pool',x,y,r:R,color:'#ff7a20',dur:1});break;
@@ -85,6 +91,7 @@ function impact(s){ // 弾が当たったときの演出
   }
 }
 function pulseFx(v,x,y,R,d){ // まわりへの波動
+  if(d.t===6)return RankSix.cast(d,x,y,R);
   const c=d.c;
   switch(v){
     case'steam':for(let i=0;i<10;i++){const a=rnd(TAU),r=rnd(R*.3,R);smoke(x+Math.cos(a)*r,y+Math.sin(a)*r*.8,'#e6ecf6',1,4,11,.9,.55)}ring(x,y,c,R,.4,1.5,10);break;
@@ -116,6 +123,7 @@ function pierceFx(v,x,y,ex,ey,d,a){ // 一直線に貫く攻撃
 }
 function trapFx(s,it,d,T,dt){ // 罠ごとの地面の様子
   const R=d.range,x=s.x,y=s.y,id=it.id;
+  if(id==='mugen')return RankSix.trap(x,y,R*moonTrap(),T);
   if(id==='thorn'){ // 地面から棘がうごめく
     ctx.strokeStyle=rgba(d.c,.85);ctx.lineWidth=1.7;ctx.lineCap='round';
     for(let i=0;i<6;i++){const a=it.ph+i*1.05,px=x+Math.cos(a)*R*.6,py=y+Math.sin(a)*R*.35,h=5+Math.sin(T*3+i)*2;
@@ -127,10 +135,10 @@ function trapFx(s,it,d,T,dt){ // 罠ごとの地面の様子
     ctx.save();ctx.translate(x,y);ctx.scale(1,.62);ctx.rotate(T*1.6);ctx.strokeStyle=rgba(d.c,.7);ctx.lineWidth=2;
     for(const[r,a]of[[R*.85,0],[R*.55,2.2],[R*.28,4.1]]){ctx.beginPath();ctx.arc(0,0,r,a,a+2.4);ctx.stroke()}ctx.restore();
     if(Math.random()<dt*6){const a=rnd(TAU);P(x+Math.cos(a)*R,y+Math.sin(a)*R*.6,-Math.cos(a)*40,-Math.sin(a)*24,.6,2,d.c,{drag:.5})}
-  }else if(id==='crater'||id==='purgatory'||id==='hellmouth'||id==='mugen'){ // 火が噴き上がる
+  }else if(id==='crater'||id==='purgatory'||id==='hellmouth'){ // 火が噴き上がる
     ctx.fillStyle='#ffb04066';ctx.beginPath();ctx.ellipse(x,y,R*.7,R*.42,0,0,TAU);ctx.fill();
     if(Math.random()<dt*(id==='crater'?14:id==='purgatory'?30:46))flameP(x+rnd(-R,R)*.7,y+rnd(-8,8),d.c,1,4);
-    if((id==='hellmouth'||id==='mugen')&&Math.random()<dt*4)smoke(x+rnd(-R,R)*.5,y,'#3a1020',1,4,9,.9,.6);
+    if(id==='hellmouth'&&Math.random()<dt*4)smoke(x+rnd(-R,R)*.5,y,'#3a1020',1,4,9,.9,.6);
   }else if(id==='stasis'){ // 時計の針がゆっくり回り、輪が脈打つ
     ctx.save();ctx.translate(x,y);ctx.scale(1,.62);ctx.strokeStyle=rgba(d.c,.75);ctx.lineWidth=1.5;
     for(let i=0;i<12;i++){const a=i/12*TAU;ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.82,Math.sin(a)*R*.82);ctx.lineTo(Math.cos(a)*R*.95,Math.sin(a)*R*.95);ctx.stroke()}
@@ -147,6 +155,7 @@ function trapFx(s,it,d,T,dt){ // 罠ごとの地面の様子
   }
 }
 function drawShot(s){ // 飛んでいる弾
+  if(s.d.t===6)return RankSix.shot(s);
   const d=s.d,c=d.c,v=s.vis,sc=.8+d.t*.12,T=S.time;
   ctx.save();
   if(LOB[v]){ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(s.x,s.y,7*sc,3*sc,0,0,TAU);ctx.fill()}
