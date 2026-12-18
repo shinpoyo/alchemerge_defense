@@ -15,7 +15,7 @@
 6. 基本元素の **木・光・闇・音・時・夢・魂・無** は、それぞれ宵の回廊・螺旋の庭・十字の辻・双つの門・砂時計の峠・光の届かぬ森・三叉の谷・星降りの道をクリアすると届く（図鑑の数では開かない）。**音** から作る元素は鎧の影に弱められず、ひるませる・もろくする・まわりの塔を強めるなどの効果を持つ（山彦は少し遅れてもう一度当たる、天地鳴動は攻撃しながら塔を強める）
 7. 強いもの同士を重ねても、誰でも知っている弱点や結末なら崩れて★が下がる（吸血鬼＋聖光＝灰、鉄＋雨雲＝錆 など）。**聖灰・浄めの霧・竜の宝玉・錆** と、そこから作る **腐蝕・聖域**、それに **火薬・疫病**、錆から作る **有刺鉄線・古戦場・廃墟** は特別な効果を持つ（聖灰は砦へ運ぶと灯がもどる、火薬は踏まれると爆ぜて消える など）
 
-元素は全 263 種・レシピ 290 個（1 つの元素に作り方が複数あるものも）。★はその元素のランク（1〜6）。呼び出し一覧（★ごとのタブ）に並ぶのは、★1 の基本元素と、その戦いで作った元素・図鑑から呼んだ元素だけ（値段は 1 ランクごとに 2 倍）。工房レベル以下の★の元素は、図鑑の詳細から呼び出せ、呼ぶとその戦いの間は一覧にも並ぶ。図鑑では見つけた元素とレシピを確認できる。
+元素は全 265 種・レシピ 292 個（1 つの元素に作り方が複数あるものも）。★はその元素のランク（1〜6）。呼び出し一覧（★ごとのタブ）に並ぶのは、★1 の基本元素と、その戦いで作った元素・図鑑から呼んだ元素だけ（値段は 1 ランクごとに 2 倍）。工房レベル以下の★の元素は、図鑑の詳細から呼び出せ、呼ぶとその戦いの間は一覧にも並ぶ。図鑑では見つけた元素とレシピを確認できる。
 
 ## そのほかの機能
 
@@ -30,7 +30,7 @@
 
 ## English
 
-**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (263 elements, 290 recipes), place them on magic circles as towers, and put traps on the road. Fifteen stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
+**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (265 elements, 292 recipes), place them on magic circles as towers, and put traps on the road. Fifteen stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
 
 ## ファイル
 

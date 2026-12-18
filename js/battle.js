@@ -89,11 +89,11 @@ function bossPhase(e){
 /* 属性シナジー：ある系統の直撃で影に状態をかけ、その状態の影は別の系統から SYN_MUL 倍の傷を受ける。ボスは持続が半分。状態は戦闘中のみ（セーブには入れない）
    from：おもにかける系統（目安）　by：かける元素　to：よく効く系統　k：影の残り秒数　st：状態名　c：色。組は 2 系統の元素で自分にかからないように選ぶ（MULTI を見る） */
 const SYN_MUL=1.5,SYN_T=2.5;
-const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','raincloud','geyser','tsunami','typhoon','poseidon','swamp','mud','bottomless','awa','shabondama']}, // 濡れ：雷と氷の両方がよく効く
+const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','raincloud','geyser','tsunami','typhoon','uzushio','poseidon','swamp','mud','bottomless','awa','shabondama']}, // 濡れ：雷と氷の両方がよく効く
   {to:['earth'],k:'britT',st:'stBrit',c:'#e8f6ff',by:['blizzard','frost','iceage','absolutezero','sabi','fuka','shinshoku','iseki','permafrost']}, // ひび割れ：土で砕ける
   {to:['water'],k:'dryT',st:'stDry',c:'#f0d08a',by:['gust','tornado','sandstorm','fujin','kanbatsu','kouya']}, // 乾き：乾いた土や砂は水で崩れる
   {to:['flame'],k:'tinderT',st:'stTinder',c:'#ff9a4a',by:['leaves','kinosei','spore','swamp','bog']}, // 火種：木の葉・胞子・沼のガスなど燃えるものをまとわせる
-  {to:['wind'],k:'stagT',st:'stStag',c:'#a8f0c8',by:['mud','frost','quicksand']}]; // よろめき：足を取られた影は風に倒される
+  {to:['wind'],k:'stagT',st:'stStag',c:'#a8f0c8',by:['mud','frost','quicksand','jishin']}]; // よろめき：足を取られた影（地震で揺らされた影も）は風に倒される
 // by：その状態をかける元素（系統にこだわらず、名前や効果に合うものだけ。よく効く系統を持つ元素は入れない）。毒・光・闇によく効く状態はない（ユーザー決定 2026-11-23）
 const AMP_MUL=1.2; // 系統の結界：輪の中の影が、その系統から受ける傷の倍率
 function ampAt(e,fs){ // 影がいる場所の系統の結界の倍率（同じ系統の結界は重ならない）
@@ -189,8 +189,8 @@ function applyHit(e,d,m,color,sl){
     e.cfT=d.conf;e.cfRes=d.conf+CONF_RES;tag(e,'stConf',color);
     if(FX)ring(e.x,e.y,color,22,.35,2);
   }
-  if(d.lure&&!isBoss&&HIT&&!(e.lrT>0)&&!(e.lrRes>0)&&(!d.lureP||Math.random()<d.lureP)){ // 誘惑：その塔のいちばん近くの道まで引き返して立ち止まる
-    e.lrD=pathNear(e.P,HIT.x,HIT.y);e.lrT=d.lure;e.lrRes=d.lure+LURE_RES;e.cfT=0;tag(e,'stLure',color);
+  if(d.lure&&!isBoss&&HIT&&!(e.lrT>0)&&!(e.lrRes>0)&&(!d.lureP||Math.random()<d.lureP)){ // 誘惑：その塔のいちばん近くの道まで引き返して立ち止まる（渦潮の whirl は同じ動きで、見た目と名前だけ「巻きこみ」）
+    e.lrD=pathNear(e.P,HIT.x,HIT.y);e.lrT=d.lure;e.lrRes=d.lure+LURE_RES;e.lrW=!!d.whirl;e.cfT=0;tag(e,d.whirl?'stWhirl':'stLure',color);
     if(FX)ring(e.x,e.y,color,22,.35,2);
   }
   if(d.knock&&!isBoss&&!(e.knT>0)){e.d=Math.max(0,e.d-d.knock);e.knT=.8;e.kb=.3;tag(e,'stKnock','#ffffff')}

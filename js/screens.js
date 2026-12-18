@@ -94,7 +94,7 @@ function openDetail(id,from){
   if(d.knock)fx2.push([TT('stKnock'),TT('dKnock')]);
   if(d.rew)fx2.push([TT('stRew'),TT('dRew',num(d.rew),REW_CD)]);
   if(d.conf)fx2.push([TT('stConf'),TT('dConf',Math.round((d.confP||1)*100),num(d.conf),CONF_RES)]);
-  if(d.lure)fx2.push([TT('stLure'),TT('dLure',Math.round((d.lureP||1)*100),num(d.lure),LURE_RES)]);
+  if(d.lure)fx2.push([TT(d.whirl?'stWhirl':'stLure'),TT(d.whirl?'dWhirl':'dLure',Math.round((d.lureP||1)*100),num(d.lure),LURE_RES)]); // 渦潮（whirl）は誘惑と同じ動きを「巻きこみ」として出す
   if(d.erase)fx2.push([TT('dEraseK'),TT('dErase',Math.round(d.erase*100))]);
   if(d.soul)fx2.push([TT('dSoulK'),TT('dSoulV',Math.round(d.soul*100),Math.round(d.soulMax*100))]);
   if(d.warp)fx2.push([TT('stKnock'),TT('dWarp',Math.round(d.warpP*100),d.warpCd)]);

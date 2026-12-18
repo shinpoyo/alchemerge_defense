@@ -109,9 +109,11 @@ const ITEMS={
   reaper:  {name:'死神',    t:4,c:'#b8a0ff',kind:'bolt', dmg:90, rate:1,   range:150,curse:1.6,   desc:'呪い、命を削る'}, // 名前に合わない効き目を外した（2026-11-29）
   colossus:{name:'巨像',    t:4,c:'#e0b888',kind:'pulse',dmg:190,rate:.6,  range:85, knock:18,                  desc:'近くの敵をまとめて叩き返す'},
   sun:     {name:'太陽',    t:4,c:'#ffc23c',kind:'pulse',dmg:60, rate:1,   range:130,dot:40,dotT:3,             desc:'広くまわりを灼く'},
-  tsunami: {name:'津波',    t:4,c:'#4a9cff',kind:'pierce',dmg:130,rate:.8, range:170,slow:.5,slowT:2,           desc:'一直線に押し流す'},
+  tsunami: {name:'津波',    t:4,c:'#4a9cff',kind:'pierce',dmg:130,rate:.8, range:170,slow:.5,slowT:2,           desc:'一直線に押し流す'}, // 海＋地震（2026-12-18。それまでは海＋海）
   peak:    {name:'霊峰',    t:4,c:'#d8b890',kind:'bolt', dmg:340,rate:.45, range:130,splash:75,                 desc:'すべてを押しつぶす'},
-  typhoon: {name:'台風',    t:4,c:'#8af0d8',kind:'pulse',dmg:55, rate:2,   range:125,slow:.3,slowT:1,           desc:'まわりを吹き荒らす'},
+  typhoon: {name:'台風',    t:4,c:'#8af0d8',kind:'pulse',dmg:55, rate:2,   range:125,slow:.3,slowT:1,           desc:'まわりを吹き荒らす'}, // 竜巻＋竜巻／雨雲＋竜巻（2026-12-18。それまでの海＋竜巻は渦潮にした）
+  // 渦潮：海＋竜巻。whirl：誘惑（lure）と同じ動き（塔のいちばん近くの道へ引き寄せて止める）を、渦の見た目と「巻きこみ」の名前で出す
+  uzushio: {name:'渦潮',    t:4,c:'#30b0e8',kind:'pulse',dmg:60, rate:.9,  range:125,slow:.3,slowT:1,lure:1.5,lureP:.25,whirl:1,desc:'まわりの敵を渦に巻きこみ、渦の中心へ引き寄せる'},
   cataclysm:{name:'天災',   t:4,c:'#fff08a',kind:'chain',dmg:70, rate:1.3, range:150,chain:9,slow:.4,slowT:1.5, desc:'凍てつく稲妻が9体を撃つ'},
   star:    {name:'星',      t:4,c:'#ffc0f0',kind:'beam', dmg:85,           range:165,beams:3,                   desc:'3本の光で焼き払う'},
   abyss:   {name:'冥府',    t:4,c:'#c070ff',kind:'pulse',dmg:50, rate:1,   range:120,dot:60,dotT:4,curse:1.4,   desc:'毒と呪いをまき散らす'},
@@ -201,6 +203,7 @@ const ITEMS={
   furin:   {name:'風鈴',    t:3,c:'#a8e8e0',kind:'pulse',dmg:16, rate:1,   range:105,knock:10,                 desc:'鳴るたびに風が起き、周りの敵を少し押し戻す'},
   kusabue: {name:'草笛',    t:3,c:'#90e090',kind:'chain',dmg:20, rate:1.5, range:140,chain:4,                 desc:'敵から敵へ跳ねる音'},
   taiko:   {name:'太鼓',    t:3,c:'#e0a070',kind:'pulse',dmg:38, rate:.7,  range:85, stop:.5,stopP:.35,        desc:'一定の間隔で大きくひるませる'},
+  jishin:  {name:'地震',    t:3,c:'#d8803c',kind:'pulse',dmg:24, rate:.8,  range:105,stop:.4,stopP:.25,        desc:'大地を揺らして、周りの敵をよろめかせる'}, // 地響き＋地響き（2026-12-18）。海と重ねると津波。よろめき（風の攻撃がよく効く）は js/battle.js の SYN
   komoriuta:{name:'子守唄', t:3,c:'#b8b0ff',kind:'pulse',dmg:14, rate:.8,  range:110,slow:.35,slowT:1,stop:1.2,stopP:.25,desc:'周りの敵をまどろませて遅くし、短く眠らせる'}, // 材料の黄昏（★2）より弱かったので、威力と減速を足した
   choonpa: {name:'超音波',  t:3,c:'#d0b8ff',kind:'pierce',dmg:34,rate:1,   range:150,                          desc:'一直線に貫く音'},
   chinkonka:{name:'鎮魂歌', t:3,c:'#b8a8e8',kind:'pulse',dmg:12, rate:1,   range:110,slow:.3,slowT:1,desc:'範囲の敵を鎮めて遅くする'},
@@ -295,7 +298,7 @@ const RECIPES=[
   ['bog','bog','mire'],['crater','crater','purgatory'],['frost','frost','permafrost'],
   ['purgatory','mire','hellmouth'],['permafrost','jikuu','stasis'],
   ['swamp','swamp','bog'],['sand','sand','quicksand'],['lava','lava','crater'],
-  ['inferno','inferno','sun'],['sea','sea','tsunami'],['mountain','mountain','peak'],['tornado','tornado','typhoon'],
+  ['inferno','inferno','sun'],['mountain','mountain','peak'],['tornado','tornado','typhoon'], // 海＋海＝津波 は、海＋地震＝津波 にした（2026-12-18。音の元素のところ）
   // ちがうもの同士
   ['fire','water','steam'],['fire','earth','lava'],['fire','wind','bolt'],
   ['water','earth','swamp'],['water','wind','ice'],['earth','wind','sand'],
@@ -315,7 +318,7 @@ const RECIPES=[
   ['tank','titan','fortress'],['raijin','cataclysm','thunderlord'],['wraith','reaper','hyakki'],['forest','sun','yggdrasil'],['katana','railgun','holysword'],
   ['yggdrasil','holysword','myth'],['thunderlord','hyakki','eternity'],
   ['plasma','magnet','particle'],['icicle','crystal','icespear'],['blueflame','wisp','foxfire'],
-  ['mud','quicksand','bottomless'],['eel','sea','seaserpent'],
+  ['mud','quicksand','bottomless'],['eel','sea','seaserpent'],['sea','tornado','uzushio'],
   ['star','sun','galaxy'],['tsunami','seaserpent','poseidon'],['iceage','icespear','absolutezero'],['eruption','sun','solarflare'],['colossus','peak','kyoshin'],
   ['typhoon','typhoon','fujin'],['fujin','thunderlord','fujinraijin'],['foxfire','wraith','ninetails'],['particle','railgun','photon'],
   ['galaxy','galaxy','cosmos'],['poseidon','fujin','kamikaze'],['ninetails','phoenix','rinne'],['kyoshin','yggdrasil','gaia'],['absolutezero','solarflare','chaos'],
@@ -326,7 +329,7 @@ const RECIPES=[
   ['blackflame','lava','gokuen'],['thicket','leaves','jungle'],['flash','ray','laser'],['ice','ice','glacier'],
   ['steam','steam','raincloud'],['bolt','bolt','inazuma'],
   ['bog','toxin','mire'],['jungle','jungle','forest'],['nightfall','curse','abyss'],['holylight','nightfall','star'],['holylight','inferno','sun'],
-  ['holylight','laser','tenkou'],['jungle','mist','jukai'],['sea','tornado','typhoon'],['volcano','volcano','eruption'],['glacier','glacier','iceage'],
+  ['holylight','laser','tenkou'],['jungle','mist','jukai'],['raincloud','tornado','typhoon'],['volcano','volcano','eruption'],['glacier','glacier','iceage'],
   ['thunderbird','thunderbird','raijin'],
   ['forest','jukai','yggdrasil'],['sun','sun','solarflare'],['star','star','galaxy'],['tsunami','tsunami','poseidon'],['raijin','raijin','thunderlord'],
   // 木・光・闇（あとから解放される基本元素）
@@ -351,8 +354,9 @@ const RECIPES=[
   ['iron','raincloud','sabi'],['iron','yuukyuu','sabi'],['iceage','sun','water'],['golem','raincloud','earth'],
   // 音（基本元素）と、音から作る元素
   ['sound','fire','hanabi'],['sound','earth','jibiki'],['sound','wind','fue'],['sound','wood','koto'],['sound','light','suzu'],['sound','dark','juka'],['sound','sound','wakon'],
-  ['hanabi','flame','shakudama'],['suzu','gust','furin'],['fue','leaves','kusabue'],['jibiki','koto','taiko'],['koto','twilight','komoriuta'],
+  ['hanabi','flame','shakudama'],['suzu','gust','furin'],['fue','leaves','kusabue'],['jibiki','koto','taiko'],['koto','twilight','komoriuta'],['jibiki','jibiki','jishin'],
   ['juka','bat','choonpa'],['juka','tomb','chinkonka'],['wakon','flash','sanbika'],
+  ['sea','jishin','tsunami'], // 津波は 海＋地震 だけ（2026-12-18。それまでは海＋海）
   ['taiko','mountain','yamabiko'],['komoriuta','sea','siren'],['choonpa','crystal','kyoumei'],['chinkonka','curse','soukyoku'],['sanbika','holylight','shukufuku'],['furin','kusabue','shirabe'],
   ['shukufuku','tenkou','tengaku'],['yamabiko','kyoumei','goon'],['tengaku','goon','tenchi'],
   // 要石と系統の結界：要石（★3）＋ 系統ごとに決まった★3
