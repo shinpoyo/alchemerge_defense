@@ -7,7 +7,7 @@ const VIS={
   fire:'fireball',flame:'fireball',phoenix:'feather',wisp:'ghost',water:'drop',sea:'wave',
   earth:'rock',rock:'rock',mountain:'rock',peak:'rock',wind:'blade',gust:'blade',sand:'grain',desert:'grain',
   lava:'glob',ice:'shard',engine:'bullet',crystal:'snipe',curse:'hex',iron:'slug',sabi:'slug',fushoku:'slug',spore:'puff',titan:'shell',ragnarok:'meteor',reaper:'scythe',
-  steam:'steam',river:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
+  steam:'steam',river:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',uzushio:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
   miasma:'fog',abyss:'fog',mist:'fog',golem:'slam',colossus:'slam',
   obsidian:'blade2',tsunami:'tide',heat:'heat',railgun:'rail',dragon:'breath',
   hotspring:'steam',raincloud:'rain',glacier:'rock',volcano:'glob',blueflame:'fireball',geyser:'geyser',icicle:'blade2',
@@ -19,7 +19,7 @@ const VIS={
   gem:'snipe',vampire:'ghost',shinso:'ghost',thicket:'fog',jungle:'fog',jukai:'fog',tomb:'fog',twilight:'fog',nightfall:'fog',
   flower:'ripple',holylight:'rays',
   hai:'puff',awa:'ripple',concrete:'rock',
-  sound:'sonic',hanabi:'sonic',jibiki:'sonic',suzu:'sonic',shakudama:'sonic',furin:'sonic',taiko:'sonic',komoriuta:'sonic',chinkonka:'sonic',yamabiko:'sonic',siren:'sonic',soukyoku:'sonic',goon:'sonic',tenchi:'sonic',choonpa:'blade2',
+  sound:'sonic',hanabi:'sonic',jibiki:'sonic',suzu:'sonic',shakudama:'sonic',furin:'sonic',taiko:'sonic',komoriuta:'sonic',chinkonka:'sonic',yamabiko:'sonic',siren:'sonic',soukyoku:'sonic',goon:'sonic',tenchi:'sonic',choonpa:'blade2',jishin:'slam', // 地震は音の系統だが、見た目は地面を割る一撃
   nemurigusa:'fog',maboroshi:'fog',poppy:'fog',muyuu:'fog',mugenyume:'fog',nemurinomori:'fog',hypnos:'fog',morpheus:'fog',slumber:'fog',
   yumenokuni:'fog',yuukyuu:'fog',
   soul:'ghost',hitodama:'ghost',reikon:'ghost',shinrei:'ghost',zombie:'puff',kinosei:'fog',maou:'flames',lilith:'fog',lucifer:'rays',

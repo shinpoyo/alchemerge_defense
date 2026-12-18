@@ -129,7 +129,10 @@ function drawEnemy(e){
     ctx.strokeStyle=rgba('#9affc8',.1+.4*Math.max(0,e.pulse||0));ctx.lineWidth=1.2;ctx.setLineDash([3,7]);ctx.beginPath();ctx.arc(0,0,HEAL_R,0,TAU);ctx.stroke();ctx.setLineDash([])}
   if(e.cfT>0){ // 惑わし：頭の上をまわる小さな星
     ctx.fillStyle='#f0c0ff';for(let i=0;i<3;i++){const a=S.time*4+i*TAU/3;ctx.beginPath();ctx.arc(Math.cos(a)*r*.8,-r-5+Math.sin(a)*2.5,1.8,0,TAU);ctx.fill()}}
-  if(e.lrT>0){ // 誘惑：頭の上に小さなハート
+  if(e.lrT>0&&e.lrW){ // 渦潮の巻きこみ：頭の上で回る小さな渦（ハート・星と同じ場所。足もとは絵に隠れる）
+    ctx.strokeStyle='#8ae0ff';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();
+    for(let i=0;i<=22;i++){const k=i/22,a=-S.time*8+k*TAU*2.2,rr=.6+k*6.5;ctx.lineTo(Math.cos(a)*rr,-r-7+Math.sin(a)*rr*.5)}ctx.stroke()}
+  else if(e.lrT>0){ // 誘惑：頭の上に小さなハート
     ctx.fillStyle='#ff8ad0';for(let i=0;i<2;i++){const hx=(i?1:-1)*r*.45,hy=-r-6+Math.sin(S.time*5+i*2)*2;ctx.beginPath();ctx.arc(hx-1.3,hy,1.6,Math.PI,0);ctx.arc(hx+1.3,hy,1.6,Math.PI,0);ctx.lineTo(hx,hy+3.4);ctx.closePath();ctx.fill()}}
   if(e.kb>0){ // 押し戻し：進む向きとは逆へ流れる線
     ctx.strokeStyle=rgba('#ffffff',e.kb/.3);ctx.lineWidth=2;ctx.lineCap='round';

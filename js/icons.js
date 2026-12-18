@@ -226,6 +226,11 @@ const ICON={
   gust(g,c){g.lineWidth=2.6;g.beginPath();for(let i=0;i<=30;i++){const t=i/30,a=t*TAU*1.8+1,r=1.5+t*11.5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke();g.globalAlpha=.6;line(g,-14,12,-6,13)},
   typhoon(g,c){g.lineWidth=3.2;for(let k=0;k<2;k++){g.beginPath();for(let i=0;i<=14;i++){const t=i/14,r=5.5+t*8.5,a=k*Math.PI+t*2.3;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.stroke()}
     g.lineWidth=2.4;g.beginPath();g.arc(0,0,4.5,0,TAU);g.stroke()},
+  uzushio(g,c){g.lineWidth=2.4;g.beginPath();for(let i=0;i<=48;i++){const t=i/48,a=t*TAU*2.3,r=1.2+t*13;g.lineTo(Math.cos(a)*r,-2+Math.sin(a)*r*.6)}g.stroke(); // 渦潮：ななめから見た渦と、まわりの白波
+    g.fillStyle=DARK;g.beginPath();g.ellipse(0,-2,2.6,1.6,0,0,TAU);g.fill();
+    g.strokeStyle='#ffffffb8';g.lineWidth=1.3;g.beginPath();g.ellipse(0,-2,8.5,5,0,3.4,5.4);g.stroke();
+    g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(-14,11);for(let x=-14;x<13;x+=9.33){g.quadraticCurveTo(x+2.3,7,x+4.67,11);g.quadraticCurveTo(x+7,15,x+9.33,11)}g.stroke();
+    g.fillStyle='#fff';dot(g,-12,-8,1.2);dot(g,12,4,1.3);dot(g,9,-9,1)},
   cataclysm(g,c){g.lineWidth=2.2;g.globalAlpha=.75;g.beginPath();g.arc(0,0,13.5,.5,2.3);g.stroke();g.beginPath();g.arc(0,0,13.5,3.6,5.5);g.stroke();g.globalAlpha=1;
     poly(g,[4,-14,-8,2,-1,2,-5,14,9,-3,2,-3]);g.fill();g.fillStyle='#fff';dot(g,-10,-8,1.5);dot(g,11,7,1.5);dot(g,-11,9,1.1);dot(g,10,-9,1.1)},
   swamp(g,c){g.fillStyle=rgba(c,.65);g.beginPath();g.ellipse(-1,7,14,7,0,0,TAU);g.fill();g.lineWidth=1.6;g.stroke();
@@ -335,6 +340,10 @@ const ICON={
   shakudama(g,c){g.lineWidth=2;g.beginPath();g.arc(0,0,5.5,0,TAU);g.stroke();for(let i=0;i<14;i++){const a=i*TAU/14,ca=Math.cos(a),sa=Math.sin(a),r=i%2?11:13.5;line(g,ca*8,sa*8,ca*r,sa*r)}dot(g,0,0,2.6)},
   furin(g,c){g.beginPath();g.arc(0,-3,9,Math.PI,0);g.lineTo(10,3);g.lineTo(-10,3);g.closePath();g.fill();dot(g,0,5,2);g.lineWidth=1.4;line(g,0,5,0,9);g.fillRect(-4,9,8,5.5);g.fillStyle=DARK;g.fillRect(-2,11,4,.9);g.lineWidth=2;g.beginPath();g.arc(0,-13,2.4,0,TAU);g.stroke()},
   kusabue(g,c){g.beginPath();g.moveTo(-13,8);g.bezierCurveTo(-12,-6,2,-12,12,-10);g.bezierCurveTo(12,2,2,10,-13,8);g.closePath();g.fill();g.strokeStyle=DARK;g.lineWidth=1.2;line(g,-12,7,8,-7);g.strokeStyle=c;g.lineWidth=1.6;arc(g,8,8,4,-.2,1.3);arc(g,8,8,8,-.1,1.2)},
+  jishin(g,c){poly(g,[-14,1,-1.5,1,1.5,5.5,-1.5,9.5,.5,14,-14,14]);g.fill();poly(g,[14,-3.5,3,-3.5,6,1.5,2.5,6.5,5,10,3.5,14,14,14]);g.fill(); // 地震：段ちがいに割れた地面と、跳ねる小石・揺れの線
+    g.fillStyle='#00000048';poly(g,[14,-3.5,3,-3.5,4.6,-1,14,-1]);g.fill();poly(g,[-14,1,-1.5,1,-.6,3,-14,3]);g.fill();
+    g.strokeStyle=DARK;g.lineWidth=1.4;line(g,-1.5,1,1.5,5.5,-1.5,9.5,.5,14);line(g,3,-3.5,6,1.5,2.5,6.5,5,10,3.5,14);
+    g.strokeStyle=c;g.lineWidth=1.8;line(g,-13,-5,-10,-8,-7,-5,-4,-8);line(g,6,-9,9,-12,12,-9);g.fillStyle=c;dot(g,-2,-10,1.6);dot(g,2,-13,1.3);dot(g,-6,-12,1.1)},
   taiko(g,c){g.beginPath();g.ellipse(0,-5,11,4.5,0,0,TAU);g.fill();g.fillRect(-11,-5,22,12);g.beginPath();g.ellipse(0,7,11,4.5,0,0,Math.PI);g.fill();g.strokeStyle=DARK;g.lineWidth=1.2;g.beginPath();g.ellipse(0,-5,8,3,0,0,TAU);g.stroke();for(const x of[-6,0,6])line(g,x,0,x,4);g.strokeStyle=c;g.lineWidth=2;line(g,-13,-13,-3,-6);line(g,13,-13,3,-6)},
   komoriuta(g,c){dot(g,-2,0,10);g.fillStyle=DARK;dot(g,2.5,-3.5,8.5);g.fillStyle=c;note(g,5,11,.7);dot(g,8,-10,1.4)},
   choonpa(g,c){dot(g,-10,0,2.6);g.lineWidth=2.2;for(const r of[7,12,17])arc(g,-10,0,r,-.8,.8)},
