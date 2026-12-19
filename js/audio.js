@@ -8,7 +8,7 @@ const MUS_VOL=.6; // 音楽は効果音より控えめに
 const volGain=v=>(v/100)**2;
 function applyVol(){
   if(!AC)return;
-  BUS.gain.value=REV.gain.value=volGain(seVol);
+  BUS.gain.value=REV.gain.value=sfxOff?0:volGain(seVol);
   MUS.gain.value=musicOff?0:MUS_VOL*volGain(bgmVol);REVM.gain.value=musicOff?0:volGain(bgmVol);
 }
 function buildAudio(ctx){
@@ -97,17 +97,28 @@ function musicStart(){
   if(musTimer||!AC)return;musT=AC.currentTime+.15;
   musTimer=setInterval(()=>{if(sndOK()&&!musicOff&&AC.state==='running')musicSchedule(AC.currentTime+.9,S&&S.active&&!S.over);else if(AC)musT=Math.max(musT,AC.currentTime+.1)},300);
 }
-let lastKill=0,lastShot=0,lastHit=0;
-/* 元素の系統：音色の土台（波形・基準音程・ノイズの帯域） */
-const FAM={
-  flame:{w:'sawtooth',f:280,nf:1800},water:{w:'sine',f:420,nf:900},
-  earth:{w:'triangle',f:150,nf:500}, wind:{w:'sine',f:640,nf:3200},
-  volt: {w:'square',  f:880,nf:5200},ice:  {w:'sine',f:980,nf:4200},
-  poison:{w:'sawtooth',f:200,nf:700},dark: {w:'triangle',f:180,nf:600},
-  metal:{w:'square',  f:240,nf:2600},light:{w:'sine',f:760,nf:3600},
-  dragon:{w:'sawtooth',f:130,nf:1100},sound:{w:'sine',f:520,nf:2200},
-  wood:{w:'triangle',f:330,nf:1200},time:{w:'triangle',f:600,nf:2800},dream:{w:'sine',f:340,nf:1400},soul:{w:'sine',f:440,nf:1800},void:{w:'triangle',f:260,nf:900},
-};
+// 発射・着弾・撃破の間引きは別々に行う。実時間なので倍速でも発音数は増えない。
+const combatClocks=new WeakMap();
+function combatMix(){
+  if(!sndOK()||sfxOff||!seVol)return null;
+  let mix=combatClocks.get(AC);
+  if(!mix||mix.game!==S){
+    mix={game:S,next:{},shots:[],traps:new WeakSet(),combo:0,lastKill:-Infinity,lastShot:-Infinity};
+    combatClocks.set(AC,mix);
+  }
+  return mix;
+}
+function canPlay(m,key,gap){
+  const now=AC.currentTime;
+  if(now<m.next[key])return false;
+  m.next[key]=now+gap;return true;
+}
+// 連射時は直前の音が抜けるまで次の打音を抑える。
+function combatSpace(m){
+  const dt=AC.currentTime-Math.max(m.lastShot,m.lastKill);
+  return Math.min(1,.42+Math.max(0,dt)*2.4);
+}
+const soundPan=x=>clamp((x/W-.5)*.76,-.38,.38);
 const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame',ragnarok:'flame',phoenix:'flame',crater:'flame',heat:'flame',wisp:'flame',
   water:'water',river:'water',sea:'water',steam:'water',tsunami:'water',mist:'water',
   earth:'earth',rock:'earth',mountain:'earth',peak:'earth',sand:'earth',quicksand:'earth',sandstorm:'earth',golem:'earth',colossus:'earth',swamp:'earth',
@@ -149,9 +160,35 @@ for(const k in ITEMS){const d=ITEMS[k];if(d.t<3||!['bolt','pulse','beam','chain'
 const famL=f=>Array.isArray(f)?f:f&&f!=='none'?[f]:[]; // 系統を配列にそろえる（万華鏡の 1 発などは文字列）
 const hsh=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
 // 外部効果音ローダー（sfx/<key>.mp3 があればそちらを再生、未読込・欠損時は自動で従来の Web Audio 合成へフォールバック）
-const SFX_KEYS=['ui','pick','drop','spawn','fail','merge_1','merge_2','merge_3','disc','moon_open','moon_pick','kill','thud','boom','warn','king_intro','wave','wave_boss','wave_end','clear','over','ach','leak'];
+const SHOT_SOUND={flame:'blaze',dragon:'dragon',water:'water',poison:'poison',earth:'earth',wood:'wood',
+  wind:'wind',volt:'arc',ice:'ice',metal:'steel',dark:'dark',void:'void',soul:'spirit',
+  sound:'chime',light:'light',dream:'dream',time:'clock'};
+// 攻撃の当たり方と、実際に鳴っている物を分ける。例：連鎖する草笛にも笛の息を残す。
+const MATERIAL={
+  fire:'fire',flame:'flame',glass:'glass',
+  steam:'steam',mist:'steam',hotspring:'steam',geyser:'steam',heat:'steam',
+  sea:'surf',tsunami:'surf',poseidon:'surf',uzushio:'surf',raincloud:'rain',
+  hai:'sand',sand:'sand',sandstorm:'sand',desert:'sand',quicksand:'sand',sunadokei:'sand',kaname:'earth',
+  gem:'chime',crystal:'chime',mirror:'chime',obsidian:'blade',katana:'blade',holysword:'blade',
+  engine:'steel',tank:'burst',titan:'burst',fortress:'burst',bakudan:'steel',daibakuhatsu:'steel',
+  laser:'beam',ray:'beam',photon:'beam',bigbang:'burst',supernova:'burst',
+  fue:'flute',kusabue:'flute',shirabe:'flute',koto:'strings',wakon:'strings',tengaku:'strings',
+  taiko:'taiko',jibiki:'taiko',jishin:'earth',yamabiko:'taiko',goon:'burst',tenchi:'taiko',
+  juka:'dark',komoriuta:'dream',siren:'spirit',chinkonka:'spirit',soukyoku:'strings',
+  sanbika:'spirit',shukufuku:'light',hanabi:'fireworks',shakudama:'fireworks',
+  hitodama:'blaze',akuma:'dark',maou:'dragon',akuryo:'dark',hougyoku:'chime'
+};
+function elementKey(d){
+  // 万華鏡は発射のたびに選ばれた属性で鳴らす。
+  const family=typeof d.fam==='string'?d.fam:d.tone;
+  return MATERIAL[d.id]||SHOT_SOUND[family]||'earth';
+}
+const SFX_KEYS=[...new Set(['ui','pick','drop','spawn','fail','kill','soul','thud','impact','burst','crest','beam',
+  ...Object.values(SHOT_SOUND),...Object.values(MATERIAL),'merge_1','merge_2','merge_3','disc','moon_open','moon_pick',
+  'boom','warn','king_intro','wave','wave_boss','wave_end','clear','over','ach','leak'])];
+const MELODIC=new Set(['flute','strings','chime','light','dream','spirit']);
 const SFX_BUF={};
-let sfxLoading=false,killCombo=0,lastKillAt=0;
+let sfxLoading=false;
 function loadSfx(){
   if(sfxLoading||!AC||typeof fetch!=='function')return;
   sfxLoading=true;
@@ -160,22 +197,96 @@ function loadSfx(){
       .then(buf=>{if(buf)SFX_BUF[k]=buf}).catch(()=>{});
   }
 }
-function playSfx(key,v=.75,rate=1,pan=0){
+function playSfx(key,v=.75,rate=1,pan=0,delay=0){
   if(!sndOK()||sfxOff)return true; // 消音・効果音オフ時はフォールバックも鳴らさない
   const buf=SFX_BUF[key];if(!buf)return false;
   const src=AC.createBufferSource(),g=AC.createGain();
   src.buffer=buf;src.playbackRate.value=clamp(rate,.5,2);g.gain.value=v;
   if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);src.connect(g).connect(p).connect(BUS)}
   else src.connect(g).connect(BUS);
-  src.start(AC.currentTime);
+  src.start(AC.currentTime+delay);
   return true;
 }
+// 短い素材音。着弾の余韻と、MP3 読み込み前の代替音に共用する。
+function materialTail(key,v,at=0){
+  switch(key){
+    case 'fire':case 'flame':{
+      const large=key==='flame';
+      tone(244,.13,'sine',v,81,at,{a:.003,rev:.05});
+      noise(large?.48:.19,v*2.5,large?890:1260,at,{to:210,a:large?.067:.008,rev:.08});break;
+    }
+    case 'ice':
+      noise(.024,v,5300,at);noise(.027,v,6500,at+.092);
+      tone(1975,.46,'sine',v*.46,null,at+.096,{a:.016,rev:.22});break;
+    case 'blaze':noise(.23,v*1.5,1750,at,{to:290,a:.013});noise(.05,v,4300,at+.065);break;
+    case 'glass':tone(2390,.18,'sine',v*.56,null,at);tone(3710,.12,'sine',v*.31,null,at+.037);break;
+    case 'arc':for(let i=0;i<3;i++)noise(.037,v,5800,at+i*.024);drum(v,at+.048,152);break;
+    case 'water':case 'poison':{
+      const f=key==='water'?620:195;
+      tone(f,.087,'sine',v,f*2.5,at);tone(f*1.56,.068,'sine',v*.66,f*3.6,at+.054);break;
+    }
+    case 'wood':tone(333,.093,'triangle',v*1.4,268,at);noise(.05,v,2700,at+.019);break;
+    case 'earth':case 'taiko':drum(v*1.6,at,169);noise(.081,v,980,at+.042);break;
+    case 'surf':noise(.42,v*2,660,at,{a:.048,to:3300});break;
+    case 'sand':case 'wind':case 'steam':case 'rain':noise(.18,v,4500,at,{a:.025,to:820});break;
+    case 'steel':case 'blade':tone(891,.22,'sine',v*.6,null,at);tone(1543,.13,'sine',v*.5,null,at+.016);break;
+    case 'dragon':case 'dark':case 'void':tone(192,.29,'sawtooth',v,63,at,{lp:670,det:8});break;
+    case 'flute':tone(784,.28,'sine',v,880,at,{vib:6,a:.02});break;
+    case 'clock':noise(.038,v,2600,at);noise(.043,v,1660,at+.09);break;
+    case 'burst':case 'fireworks':drum(v*2,at,132);noise(.25,v*1.8,2900,at);break;
+    default:bell(key==='spirit'||key==='dream'?440:880,.28,v*.68,at,.42);
+  }
+}
+function materialCue(d,x,gain,delay=0,rate=1){
+  const key=elementKey(d);
+  if(!playSfx(key,gain,MELODIC.has(key)?1:rate,soundPan(x),delay))materialTail(key,gain*.48,delay);
+}
 const sfx={
-  pick(){if(playSfx('pick',.68,rnd(.96,1.04)))return;tone(560,.1,'triangle',.17,880,0,{rev:.25});noise(.03,.06,5000,0,{type:'highpass',rev:0})},
-  drop(){if(playSfx('drop',.72,rnd(.96,1.04)))return;tone(190,.16,'sine',.3,85,0,{rev:.25});noise(.07,.1,700,0,{rev:.1})},
-  spawn(i){if(playSfx('spawn',.68,2**((i*2-9)/12)))return;const f=N(i*2-7);bell(f,.55,.15,0,.45);tone(f/2,.14,'sine',.14,f,0,{rev:.2})},
+  pick(){if(playSfx('pick',.38,rnd(.97,1.03)))return;tone(560,.1,'triangle',.17,880,0,{rev:.25});noise(.03,.06,5000,0,{type:'highpass',rev:0})},
+  drop(){if(playSfx('drop',.49,rnd(.96,1.04)))return;tone(190,.16,'sine',.3,85,0,{rev:.25});noise(.07,.1,700,0,{rev:.1})},
+  place(d,slot){
+    sfx.drop();
+    if(slot.bench)return;
+    if(slot.path)noise(.06,.14,3200,.056,{to:660});
+    if(d.kind==='ward'||d.kind==='support')tone(220,.57,'sine',.087,440,.05,{a:.09,rev:.62});
+    materialCue(d,slot.x,.29,.042,1.12);
+  },
+  enter(resume=false){
+    noise(.42,.12,430,0,{type:'bandpass',to:2700,a:.12,rev:.48});
+    if(!resume)drum(.24,.09,148);
+    (resume?[0,5]:[-7,0,5]).forEach((n,i)=>bell(N(n),.77,.084,.074+i*.092,.55));
+  },
+  workshop(t){
+    if(!playSfx('steel',.35,.8))materialTail('steel',.14);
+    if(!playSfx('steel',.25,1,.11,.115))materialTail('steel',.12,.115);
+    bell(N(SCALE[t-2]),.66,.096,.23,.47);
+  },
+  heal(d){
+    materialCue(d,CORE.x,.3);
+    [0,4,7,12,16].slice(0,d.t===6?5:3).forEach((n,i)=>bell(N(n-5),.87,.09,.07+i*.105,.56));
+  },
+  sell(){
+    tone(250,.18,'triangle',.14,88);
+    bell(1175,.3,.085,.045,.22);bell(1760,.39,.069,.115,.29);
+  },
+  undo(){noise(.24,.09,4200,0,{a:.057,to:390});tone(880,.24,'sine',.106,220);tone(440,.18,'sine',.08,110,.064)},
+  siege(){
+    drum(.37,0,159);drum(.29,.19,135);
+    brass(N(-24),.88,.085,.05);brass(N(-25),.94,.07,.24);
+  },
+  trap(it,x,occupied){
+    const m=combatMix();if(!m)return;
+    if(!occupied){m.traps.delete(it);return}
+    if(m.traps.has(it))return;
+    m.traps.add(it);
+    if(canPlay(m,'trap',.19))materialCue(ITEMS[it.id],x,.29*combatSpace(m),0,.86);
+  },
+  ward(d,x){
+    const m=combatMix();if(m&&canPlay(m,'ward',.58))materialCue(d,x,.22*combatSpace(m),0,1.18);
+  },
+  spawn(i){if(playSfx('spawn',.52,2**((i-2)/12)))return;const f=N(i*2-7);bell(f,.55,.15,0,.45);tone(f/2,.14,'sine',.14,f,0,{rev:.2})},
   merge(t){ // 吸いこむ音 → 低い一打 → 鐘の和音が開く。ランクが高いほど音が増え、長く響く
-    if(playSfx(t>=4?'merge_3':t>=2?'merge_2':'merge_1',.82,2**((t-1)*.025)))return;
+    if(playSfx(t>=4?'merge_3':t>=2?'merge_2':'merge_1',.63,1))return;
     noise(.22,.05,600,0,{type:'bandpass',to:5200,q:2.5,a:.15,rev:.3});
     tone(120,.3,'sine',.16+t*.02,48,.02,{rev:.3});
     [0,4,7,12,16,19].slice(0,3+Math.min(t,3)).forEach((n,i)=>bell(N(n+t*2-10),.9+t*.15,.07,.04+i*.05,.6));
@@ -189,72 +300,126 @@ const sfx={
     if(first)for(const n of [-17,-10,-5,2])tone(N(n),1.7,'triangle',.29,null,.56,{a:.075,lp:1350,hold:.85,rev:.6});
   },
   disc(){ // 新発見：和音がふくらみ、鐘が駆け上がって、きらめきが残る
-    if(playSfx('disc',.85))return;
+    if(playSfx('disc',.65))return;
     [-10,-3,2,6].forEach(n=>tone(N(n),2.2,'sawtooth',.03,null,0,{det:9,a:.25,lp:700,lpTo:2400,rev:.8,hold:.9}));
     [0,4,7,11,14,19,23,26].forEach((n,i)=>bell(N(n-5),1.3,.06,.08+i*.075,.75));
     noise(1.4,.02,9000,.3,{type:'highpass',to:6000,a:.4,rev:.9});tone(73,1.2,'sine',.13,55,0,{a:.02,rev:.4});
   },
   moonOpen(){ // 月の恵み：低い響きの上に、高い鐘がゆっくり降りてくる
-    if(playSfx('moon_open',.82))return;
+    if(playSfx('moon_open',.68))return;
     [-15,-8,-3].forEach(n=>tone(N(n),2.6,'sine',.05,null,0,{a:.6,rev:.9,hold:1.2}));
     [19,16,12,7,4].forEach((n,i)=>bell(N(n),1.6,.05,.15+i*.12,.85));noise(1.6,.015,8000,.1,{type:'highpass',a:.6,rev:.9});
   },
   moonDeal(i){bell(N(7+i*5),.7,.06,0,.6);noise(.08,.04,4000,0,{type:'bandpass',rev:.2})}, // 札が 1 枚ずつ開く
   moonPick(bad){ // 札を選んだ：吸いこんで、明るい和音が開く（代償つきは少し暗い和音）
-    if(playSfx('moon_pick',.82,bad?.92:1))return;
+    if(playSfx('moon_pick',.68,bad?.92:1))return;
     noise(.3,.05,500,0,{type:'bandpass',to:6000,q:2,a:.2,rev:.4});tone(110,.5,'sine',.18,44,.25,{rev:.4});
     (bad?[0,3,7,10,15]:[0,4,7,11,16]).forEach((n,i)=>bell(N(n-3),1.6,.07,.3+i*.06,.8));
     [-10,-3,2].forEach(n=>tone(N(n),1.8,'sawtooth',.025,null,.3,{det:9,a:.2,lp:900,lpTo:2600,rev:.8,hold:.6}));
   },
-  fail(){if(playSfx('fail',.68))return;tone(150,.12,'square',.2,105,0,{lp:500,rev:.1});tone(120,.14,'square',.17,85,.1,{lp:420,rev:.1})},
-  thud(){ // 大型を倒した重い音（実時間ベースで間引き、倍速時も濁らない）
-    const now=AC?AC.currentTime:S.time;if(now-lastKill<.05)return;lastKill=now;
-    if(playSfx('thud',.78,rnd(.93,1.07)))return;
-    tone(120,.24,'sine',.2,42,0,{rev:.3});noise(.1,.11,900,0,{rev:.2});tone(rnd(420,560),.1,'triangle',.07,160,0,{rev:.3});
+  fail(){if(playSfx('fail',.47))return;tone(150,.12,'square',.2,105,0,{lp:500,rev:.1});tone(120,.14,'square',.17,85,.1,{lp:420,rev:.1})},
+  thud(x=W/2){
+    const m=combatMix();if(!m||!canPlay(m,'heavy',.12))return;
+    m.lastKill=AC.currentTime;m.next.kill=m.lastKill+.06;
+    if(playSfx('thud',.75,rnd(.94,1.05),soundPan(x)))return;
+    drum(.38,0,165);noise(.21,.31,1760,0,{to:270,rev:.22});drum(.22,.069,139);
   },
-  kill(){ // 連続撃破時は五音音階で少しずつ音程を上げて爽快感を出す（実時間ベース間引き）
-    const now=AC?AC.currentTime:S.time;if(now-lastKill<.055)return;lastKill=now;
-    killCombo=now-lastKillAt<.45?Math.min(killCombo+1,SCALE.length-1):0;lastKillAt=now;
-    const rate=2**((SCALE[killCombo]-SCALE[0])/12);
-    if(playSfx('kill',.52,rate*rnd(.98,1.02)))return;
-    const f=rnd(520,900);tone(f,.1,'triangle',.11,f*.3,0,{rev:.3});noise(.04,.05,3500,0,{rev:.1});
-  },
-  shoot(d){ // アイテムごとの発射音：系統×攻撃タイプ×ティアで合成する（実時間ベースで間引き、倍速時も耳に刺さらない）
-    const now=AC?AC.currentTime:S.time;if(now-lastShot<.055)return;lastShot=now;
-    const F=FAM[d.tone||famL(d.fam)[0]]||FAM.earth,t=d.t;
-    const f=F.f*2**(((hsh(d.id)%7)-3-(t-1)*1.5)/12)*rnd(.96,1.04),v=Math.min(.13,.055+t*.013);
-    if(t>=4)tone(f/2,.16,'sine',v*.7,f/3); // 高ティアは低音の芯を足す
-    if(famL(d.fam).includes('sound')&&d.kind!=='chain'&&d.kind!=='pierce'){bell(f*1.5,.35,v*1.1,0,.4);return} // 音の元素：鐘のような音
-    const lp=(F.w==='sawtooth'||F.w==='square')?{lp:Math.min(3600,f*4.5)}:{};
-    switch(d.kind){
-      case 'chain':for(let i=0;i<3;i++)noise(.03,v*1.1,F.nf,i*.028);tone(f*2,.07,'square',v*.55,f*.5,0,{lp:3200});break;
-      case 'pulse':tone(f*.9,.22,'sine',v*1.7,f*.3);noise(.18,v*.8,F.nf);break;
-      case 'beam':tone(f,.08,'sine',v*.8);tone(f*1.5,.08,'sine',v*.45);if(t>=5)tone(f*2,.1,'sine',v*.3);break;
-      case 'pierce':noise(.11,v,F.nf);tone(f*.7,.1,F.w,v,f*1.9,0,lp);break;
-      case 'mirror':bell(f*1.5,.18,v*.8,0,.35);tone(f*2,.1,'sine',v*.5,f*1.2);break;
-      default:tone(f*1.35,.09,F.w,v,f*.75,0,lp);noise(.05,v*.6,F.nf);
-        if(d.splash){noise(.16,v*1.2,420);tone(f*.5,.18,'sine',v*1.1,f*.22)}
+  kill(x=W/2){
+    const m=combatMix();if(!m||!canPlay(m,'kill',.078))return;
+    const now=AC.currentTime,pan=soundPan(x);
+    m.combo=now-m.lastKill<.45?Math.min(m.combo+1,5):0;
+    m.lastKill=now;
+    // 硬い破砕音は音程を保ち、魔力の余韻だけを五音音階で上げる。
+    if(!playSfx('kill',m.combo?.43:.55,rnd(.93,1.07),pan)){
+      tone(285,.18,'triangle',.36,89,0,{lp:1800});
+      noise(.13,.32,3300,0,{to:660,rev:.18});
+      noise(.072,.19,1800,.036,{to:450});
     }
+    const rate=2**((SCALE[m.combo]-SCALE[0])/12);
+    if(!playSfx('soul',.24+.009*m.combo,rate,pan,.035))bell(N(SCALE[m.combo]),.28,.14,.035,.33);
   },
-  hit(d){ // 範囲攻撃の着弾音（実時間ベースで間引き）
-    const now=AC?AC.currentTime:S.time;if(now-lastHit<.07)return;lastHit=now;
-    const v=Math.min(.2,.09+d.t*.02);noise(.14,v,380);tone(90+d.t*8,.16,'sine',v,40);
+  shoot(d,x=W/2){
+    const m=combatMix();if(!m)return;
+    const now=AC.currentTime,beam=d.kind==='beam',pulse=d.kind==='pulse';
+    const key=elementKey(d);
+    // 通常攻撃は90ms内に異なる2音まで。★6には専用の枠を確保する。
+    if(d.t===6){
+      if(!canPlay(m,beam?'starBeam':'star',beam?.31:.14))return;
+    }else{
+      while(m.shots.length&&now-m.shots[0]>=.09)m.shots.shift();
+      if(m.shots.length>=2||!canPlay(m,key,beam?.32:pulse?.16:.105))return;
+      m.shots.push(now);
+    }
+    const pan=soundPan(x);
+    // 楽器と和音は曲の調を保ち、岩や炎は高位ほど少し重くする。
+    const rate=MELODIC.has(key)?1:2**(-.78*(d.t-1)/12)*rnd(.96,1.04);
+    const space=combatSpace(m);
+    m.lastShot=now;
+    const continuousLight=beam&&!d.rate&&key==='light';
+    const sustain=continuousLight&&now<m.lightUntil;
+    if(continuousLight)m.lightUntil=now+.64;
+    const gain=((beam?.16:.31)+.022*d.t)*space*(sustain?.44:1);
+    if(d.t===6&&canPlay(m,'crest',beam?1.1:.48)){
+      if(!playSfx('crest',(beam?.19:.44)*space,rate,pan))drum(.29*space,0,135);
+    }
+    // 複合属性は第2属性を少し遅らせる。補助音を同時にいくつも重ねない。
+    const secondary=SHOT_SOUND[famL(d.fam)[1]];
+    const accent=secondary||(beam?'beam':d.kind==='pierce'&&key!=='blade'?'wind':null);
+    if(accent&&accent!==key&&canPlay(m,'accent',.14)){
+      playSfx(accent,(beam?.12:.19)*space,MELODIC.has(accent)?1:rate,pan,secondary?.072:.012);
+    }
+    if(!playSfx(key,gain,rate,pan))materialTail(key,gain*.58);
   },
-  leak(){if(playSfx('leak',.85))return;tone(82,.9,'sine',.24,30,0,{rev:.5});tone(87,.7,'sawtooth',.06,40,0,{lp:300,rev:.5});noise(.55,.13,480,0,{rev:.5});bell(N(-22),1.6,.07,.05,.8)},
+  hit(d,x=W/2){
+    const m=combatMix(),big=!!d.splash;
+    if(!m||!canPlay(m,big?'burst':'impact',big?.112:.075))return;
+    const explosive=d.boom||d.fuse;
+    const v=((big?.34:.155)+.016*d.t)*combatSpace(m);
+    // 爆弾の発射は金属音。導火線が燃え尽きて初めて爆発を鳴らす。
+    const key=explosive?'blaze':elementKey(d);
+    // 火球と氷の通常弾は共通の打撃音を引き、発射から続く音を残す。
+    const soft=!big&&(key==='fire'||key==='flame'||key==='ice');
+    const body=explosive?1.45:soft?.13:key==='earth'||key==='steel'||key==='burst'?1:.53;
+    if(!playSfx(big?'burst':'impact',v*body,rnd(.89,1.08),soundPan(x))){
+      const fallback=soft?v*body:v;
+      noise(big?.2:.08,fallback*.8,2200,0,{to:380,rev:.08});
+      tone(big?176:330,big?.21:.11,'triangle',fallback*.74,big?56:132);
+    }
+    if(!canPlay(m,'tail',.125))return;
+    if(!soft)materialTail(key,v*.46,.013);
+    else if(key==='ice')noise(.056,v*.45,6300,0,{to:2800});
+    else noise(key==='fire'?.105:.19,v*1.4,2100,0,{a:.006,to:390,rev:.08});
+  },
+  leak(){
+    const m=combatMix();if(!m||!canPlay(m,'leak',.24))return;
+    if(playSfx('leak',.73))return;
+    tone(82,.9,'sine',.24,30,0,{rev:.5});tone(87,.7,'sawtooth',.06,40,0,{lp:300,rev:.5});noise(.55,.13,480,0,{rev:.5});bell(N(-22),1.6,.07,.05,.8)
+  },
   wave(n){ // 波の開始：角笛と太鼓。5 波ごとの主は低く長く
     const boss=n%5===0,b=boss?-5:0;
-    if(playSfx(boss?'wave_boss':'wave',.82))return;
+    if(playSfx(boss?'wave_boss':'wave',.67))return;
     brass(N(-31+b),1.5,.075);brass(N(-24+b),1.5,.06,.14);if(boss)brass(N(-19+b),1.6,.05,.3);
     drum(.2,0);drum(.16,.42);if(boss){drum(.22,.84,80);drum(.22,1.05,70)}
   },
-  waveEnd(){if(playSfx('wave_end',.78))return;[0,7,12,16].forEach((n,i)=>bell(N(n-9),1.1,.06,i*.09,.7));tone(N(-21),.9,'sine',.07,null,0,{a:.02,rev:.5})},
-  boom(){if(playSfx('boom',.9))return;noise(.7,.2,1100,0,{rev:.6});tone(66,.7,'sine',.24,28,0,{rev:.5});tone(48,.9,'sine',.14,24,.05,{rev:.5});bell(N(-19),2,.06,.1,.9)},
+  waveEnd(){if(playSfx('wave_end',.59))return;[0,7,12,16].forEach((n,i)=>bell(N(n-9),1.1,.06,i*.09,.7));tone(N(-21),.9,'sine',.07,null,0,{a:.02,rev:.5})},
+  bossDown(x=W/2){
+    const m=combatMix();if(!m)return;
+    m.lastKill=AC.currentTime;m.next.kill=m.next.heavy=m.lastKill+.24;
+    sfx.boom();
+    if(!playSfx('soul',.34,.5,soundPan(x),.19))bell(N(-7),1,.13,.19,.5);
+    bell(N(0),1.3,.11,.34,.5);bell(N(5),1.4,.09,.48,.58);
+  },
+  boom(){
+    const m=combatMix();if(!m||!canPlay(m,'boom',.18))return;
+    if(playSfx('boom',.83))return;
+    noise(.7,.2,1100,0,{rev:.6});tone(66,.7,'sine',.24,28,0,{rev:.5});tone(48,.9,'sine',.14,24,.05,{rev:.5});bell(N(-19),2,.06,.1,.9)
+  },
   fw(){ // 花火：どん、のあとにぱらぱら
     tone(rnd(90,130),.35,'sine',.22,45,0,{rev:.6});noise(.3,.16,rnd(1800,3200),0,{type:'bandpass',q:1,rev:.7});
     for(let i=0;i<7;i++)noise(.03,.07,rnd(4000,9000),.12+rnd(.5),{type:'highpass',rev:.6});
   },
   clear(){ // クリア：金管のファンファーレ → 長い和音と鐘、太鼓
-    if(playSfx('clear',.9))return;
+    if(playSfx('clear',.8))return;
     [[-7,0,.22],[-3,.2,.22],[0,.4,.22],[5,.6,.5],[2,1.05,.22],[5,1.25,1.9]].forEach(([n,t,d])=>{brass(N(n),d,.085,t,.5);brass(N(n-12),d,.05,t,.5)});
     [-19,-12,-7,-3].forEach(n=>tone(N(n),3,'sawtooth',.03,null,1.25,{det:9,a:.3,lp:900,lpTo:2600,rev:.8,hold:1.4}));
     [5,9,12,17,21,24,29].forEach((n,i)=>bell(N(n),1.6,.05,1.3+i*.09,.85));
@@ -266,10 +431,10 @@ const sfx={
     [17,21,24,29,33,36].forEach((n,i)=>bell(N(n),1.4,.05,.45+i*.08,.8));
     noise(1,.02,9000,.5,{type:'highpass',to:6000,a:.3,rev:.9});drum(.18,.4,85);
   },
-  over(){if(playSfx('over',.88))return;[0,-1,-5,-12].forEach((n,i)=>brass(N(n-19),.9,.07,i*.34,.7));bell(N(-31),3.2,.12,1.3,.95);drum(.22,1.3,70);noise(1.2,.05,300,1.3,{rev:.8})},
-  warn(){if(playSfx('warn',.82))return;for(let i=0;i<3;i++){tone(N(-17),.34,'sawtooth',.07,N(-12),i*.44,{det:6,lp:900,rev:.3});tone(N(-29),.34,'sine',.12,null,i*.44,{rev:.3});drum(.13,i*.44,70)}}, // 主が近づく警告
+  over(){if(playSfx('over',.79))return;[0,-1,-5,-12].forEach((n,i)=>brass(N(n-19),.9,.07,i*.34,.7));bell(N(-31),3.2,.12,1.3,.95);drum(.22,1.3,70);noise(1.2,.05,300,1.3,{rev:.8})},
+  warn(){if(playSfx('warn',.7))return;for(let i=0;i<3;i++){tone(N(-17),.34,'sawtooth',.07,N(-12),i*.44,{det:6,lp:900,rev:.3});tone(N(-29),.34,'sine',.12,null,i*.44,{rev:.3});drum(.13,i*.44,70)}}, // 主が近づく警告
   kingIntro(){ // 夜の王の降臨演出：DANGER 3連警報 → 地鳴り → 2.15s の顕現フラッシュで轟音と重厚な金管和音・鐘
-    if(playSfx('king_intro',.92))return;
+    if(playSfx('king_intro',.82))return;
     for(let i=0;i<3;i++){tone(N(-17),.32,'sawtooth',.075,N(-12),i*.42,{det:6,lp:950,rev:.3});tone(N(-29),.32,'sine',.13,null,i*.42,{rev:.3});drum(.15,i*.42,68)}
     tone(52,.85,'sine',.22,34,1.32,{rev:.5});noise(.75,.13,260,1.32,{rev:.5});drum(.24,1.35,62);
     noise(.95,.24,1400,2.15,{rev:.8});tone(64,.95,'sine',.3,28,2.15,{rev:.65});drum(.3,2.15,58);drum(.24,2.38,50);
@@ -277,7 +442,7 @@ const sfx={
     bell(N(-14),2.6,.09,2.2,.95);bell(N(-2),2.2,.055,2.38,.9);
   },
   rage(){brass(N(-33),1.1,.09);brass(N(-27),1.1,.07,.08);drum(.24,0,70);drum(.2,.22,60);noise(.6,.1,900,0,{rev:.5})},                                                       // 主の怒り
-  ach(){if(playSfx('ach',.72))return;bell(N(2),.9,.05,0,.7);bell(N(9),1.1,.05,.13,.7);bell(N(14),1.4,.04,.26,.8)}, // 実績：控えめな鐘
+  ach(){if(playSfx('ach',.49))return;bell(N(2),.9,.05,0,.7);bell(N(9),1.1,.05,.13,.7);bell(N(14),1.4,.04,.26,.8)}, // 実績：控えめな鐘
   syn(k){ // 属性シナジー発動：系統ごとの心地よいアクセント音
     const now=AC?AC.currentTime:S.time;if(now-(S._synSfx??-9)<.18)return;S._synSfx=now;
     if(k==='wetT'){tone(1040,.1,'square',.045,1560,0,{lp:3200,rev:.2});noise(.05,.05,5200,0,{type:'highpass',rev:.15})}
@@ -286,6 +451,6 @@ const sfx={
     else if(k==='tinderT'){tone(360,.16,'sawtooth',.06,620,0,{lp:1800,rev:.25});noise(.1,.06,2400,0,{rev:.2})}
     else{tone(720,.12,'sine',.065,1180,0,{rev:.25});noise(.07,.045,4200,0,{type:'highpass',rev:.2})}
   },
-  ui(){if(playSfx('ui',.55,rnd(.98,1.03)))return;tone(880,.06,'sine',.13,1100,0,{rev:.15});noise(.015,.04,6000,0,{type:'highpass',rev:0})},
+  ui(){if(playSfx('ui',.32,rnd(.98,1.03)))return;tone(880,.06,'sine',.13,1100,0,{rev:.15});noise(.015,.04,6000,0,{type:'highpass',rev:0})},
 };
 const buzz=ms=>{try{if(FX&&!vibOff&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
