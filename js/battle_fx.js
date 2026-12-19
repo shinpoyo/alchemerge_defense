@@ -33,19 +33,23 @@ const drops=(x,y,c,n=6,sp=120)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+rnd(-1.
 const chunks=(x,y,c,n=6,sp=150)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+rnd(-1.3,1.3),v=rnd(sp*.4,sp);P(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(.35,.7),rnd(3,6),c,{ty:'k',g:560,drag:.4,rot:rnd(TAU),vr:rnd(-12,12)})}};
 const flakes=(x,y,n=8,sp=120)=>{for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.3,sp);P(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(.5,.9),rnd(3,5),'#eaf8ff',{ty:'x',drag:2.2,rot:rnd(TAU),vr:rnd(-4,4)})}};
 const FXP=(o)=>{if(FX)fx.push(Object.assign({t:0},o))};
-// 敵の頭上に「燃焼」「減速」などを小さく出す（同じ言葉は 0.7 秒に 1 回まで）
+// 敵の頭上に「燃焼」「減速」などを小さく出す（同じ言葉は実時間で約 0.7 秒に 1 回まで）
 function tag(e,key,color){
-  if(!FX||S.time-(S.tagT[key]??-9)<.7)return;S.tagT[key]=S.time;
+  if(!FX||e.x<4||e.x>W-4||e.y<54||e.y>FIELD_H-4)return;
+  if(S.time-(S.tagT[key]??-9)<.7*(S.speed||1))return;S.tagT[key]=S.time;
   const top=70+Math.min(2,S.enemies.filter(q=>q.type==='boss'&&!q.dead).length)*BOSS_BAR_GAP;
-  let x=clamp(e.x,20,W-20),y=Math.max(top,e.y-e.r-12);
-  // 文字が浮き上がる先に★6の塔がある場合、敵の下から出して星と名前を隠さない。
-  if(slots.some(s=>s.field&&s.item&&ITEMS[s.item.id].t===6&&Math.abs(s.x-x)<55&&y>s.y-25&&y<s.y+62)){
-    y=Math.min(FIELD_H-10,e.y+e.r+30);
-  }
-  // 上端に詰まったときは画面の内側へずらす。
-  for(let i=0;i<4&&fx.some(f=>f.ty==='text'&&f.t<.45&&Math.abs(f.x-x)<44&&Math.abs(f.y-y)<11);i++){
-    if(y>=top+14)y-=14;
-    else x+=e.x<W/2?48:-48;
+  const x=clamp(e.x,24,W-24),above=e.y-e.r-12;
+  // 上端付近、または浮き上がる先に★6の塔がある場合は、敵の下から出して上端詰まりや星・名前被りを防ぐ。
+  const near6=slots.some(s=>s.field&&s.item&&ITEMS[s.item.id].t===6&&Math.abs(s.x-x)<55&&above>s.y-25&&above<s.y+62);
+  const below=above<top+20||near6;
+  const y0=below?Math.min(FIELD_H-12,Math.max(top+22,e.y+e.r+(near6?30:18))):above;
+  const hit=cy=>fx.some(f=>f.ty==='text'&&f.t<.55&&Math.abs(f.x-x)<44&&Math.abs((f.y-f.t/f.dur*26)-cy)<13);
+  const offs=below?[0,14,28,42,-14]:[0,-14,-28,14,28];
+  let y=y0;
+  // 同じ位置で重なるときは敵の近くで縦にずらす（上端で横へ遠く飛ばさない）。
+  for(const dy of offs){
+    const cy=y0+dy;
+    if(cy>=top+16&&cy<=FIELD_H-10&&!hit(cy)){y=cy;break}
   }
   floatText(x,y,TT(key),color,FS.f1);
 }
