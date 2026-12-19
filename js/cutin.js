@@ -5,7 +5,7 @@ addLang({
   kingDanger2:['双つの夜の王 襲来','TWIN NIGHT KINGS APPROACH'],
   kingIntroH:['―  夜 の 王  降 臨  ―','—  THE NIGHT KING DESCENDS  —'],
   kingIntroH2:['―  双 つ の 夜 の 王  降 臨  ―','—  TWIN NIGHT KINGS DESCEND  —'],
-  tapSkip:['タップでスキップ','Tap to skip'],
+  kingGo:['迎え撃つ','Fight'],
 });
 const KING_INFO={ // 夜の王の固有名と二つ名 [日本語名, 日本語二つ名, English name, English title]
   king_corridor:['宵闇の影王','宵の回廊の主','Umbra Sovereign','Lord of the Dusk Corridor'],
@@ -99,8 +99,27 @@ function drawDiscovery(b){
   ctx.font=FONT(FS.f1);ctx.fillStyle=gold;ctx.fillText(hint,bodyX,compact?103:261,mw);
   ctx.restore();
 }
-function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告（0〜1.35s）→ シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15〜4.65s）
-  const ki=S.kingIntro;ki.t+=dt;
+// 降臨カットインは「迎え撃つ」を押すまで、押さなければ KING_INTRO_T 秒で終わる（2026-12-19。それまでは 4.65 秒で、どこを押しても飛んだ）
+const KING_INTRO_T=8,KING_BTN_T=.45; // カットインの秒数／ボタンが出て押せるようになるまでの秒数
+const KING_BTN={id:'king',x:0,y:0,w:0,h:0,p:0}; // 押せる範囲。画面の高さで変わるので、描くたびに決める
+const kingBtnOn=()=>!!S.kingIntro&&S.kingIntro.t>=KING_BTN_T;
+function endKingIntro(){const ki=S.kingIntro;if(ki)ki.t=Math.max(ki.t,ki.dur-.3)} // 最後の 0.3 秒（消えぎわ）へ飛ばす
+function drawKingBtn(ki,dt,H){ // 下の帯の真ん中に置き、警告の間から最後まで動かさない
+  const b=KING_BTN,w=210,h=50,pad=view.split?8:6,cy=H-H*.13/2;
+  b.x=W/2-w/2-pad;b.y=cy-h/2-pad;b.w=w+pad*2;b.h=h+pad*2; // 縮んだ画面でも指で押せるよう、見た目より少し広く取る
+  b.p+=((pressed===b?1:0)-b.p)*Math.min(1,dt*22);
+  const al=clamp((ki.t-KING_BTN_T)/.2,0,1)*clamp((ki.dur-ki.t)/.3,0,1);if(al<=0)return;
+  const s=1-b.p*.07,pu=reducedMotion.matches?1:.5+.5*Math.sin(performance.now()/1000*4);
+  ctx.save();ctx.globalAlpha=al;ctx.translate(W/2,cy);ctx.scale(s,s);
+  const g=ctx.createLinearGradient(0,-h/2,0,h/2);g.addColorStop(0,'#452a56');g.addColorStop(1,'#170f2a');
+  rr(ctx,-w/2,-h/2,w,h,8);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=rgba('#f1cd87',.7+.3*pu);ctx.lineWidth=1.5;ctx.stroke();
+  rr(ctx,-w/2+4,-h/2+4,w-8,h-8,5);ctx.strokeStyle=rgba('#e8c36a',.3);ctx.lineWidth=1;ctx.stroke();
+  for(const sign of[-1,1])facet(ctx,sign*(w/2-22),0,3,6,'#f1cd87');
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT(FS.f3,800);ctx.fillStyle='#fff3cf';ctx.fillText(TT('kingGo'),0,1,w-64);
+  ctx.restore();
+}
+function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告（0〜1.35s）→ シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15s〜）
+  const ki=S.kingIntro;if(!$('.ov.on'))ki.t+=dt; // 一時停止や元素の詳細を重ねている間は、秒数を進めない
   const t=ki.t,dur=ki.dur,T=performance.now()/1000,pair=ki.kings.length>1;
   if(t>=dur){S.kingIntro=null;return}
   const danEnd=1.35,revAt=2.15;
@@ -140,11 +159,11 @@ function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告�
     ctx.shadowColor='#ff1e42';ctx.shadowBlur=18+10*pu;
     ctx.lineWidth=4;ctx.strokeStyle='#090105';ctx.strokeText(txt,0,0,W-28);
     ctx.fillStyle='#fff0f3';ctx.fillText(txt,0,0,W-28);ctx.restore();
-    if(t>=.55){ctx.globalAlpha=a*(.4+.3*Math.sin(T*5));ctx.font=FONT(FS.f1,700);ctx.fillStyle='#cfc8e6';ctx.fillText(TT('tapSkip'),W/2,H-42)}
     ctx.restore();
+    drawKingBtn(ki,dt,H);
     return;
   }
-  // フェーズ2〜3：シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15〜4.65s）
+  // フェーズ2〜3：シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15s〜）
   const st=t-danEnd,silDur=revAt-danEnd,revealed=t>=revAt,rt=Math.max(0,t-revAt);
   const sIn=clamp(st/.2,0,1),a2=sIn*fadeOut;
   // 顕現の瞬間にフラッシュ・画面揺れ・パーティクル爆発
@@ -175,9 +194,9 @@ function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告�
   ctx.fillStyle=bgG;ctx.fillRect(0,0,W,H);
   // 回転する放射光（顕現後にゆったり開く）
   if(revealed){
-    const rayA=clamp(rt/.4,0,1)*.18;
+    const rayA=clamp(rt/.4,0,1)*.18,rayR=Math.hypot(W/2,H*.5); // 縦長の画面でも、光の先が下の帯まで届く長さ
     ctx.save();ctx.translate(W/2,cy);ctx.rotate(T*.25);
-    for(let i=0;i<16;i++){const a=i/16*TAU;ctx.fillStyle=rgba(i%2?c1:c0,rayA);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,W*.95,a,a+.11);ctx.fill()}
+    for(let i=0;i<16;i++){const a=i/16*TAU;ctx.fillStyle=rgba(i%2?c1:c0,rayA);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rayR,a,a+.11);ctx.fill()}
     ctx.restore();
   }
   // 背後の回転魔法陣
@@ -209,7 +228,7 @@ function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告�
   ki.kings.forEach((ko,idx)=>{
     const S0=SPR[ko.key];if(!S0)return;
     const maxW=pair?215:355,maxH=pair?230:295,sc0=Math.min(maxW/S0.w,maxH/S0.h);
-    const zoom=revealed?(1.08-.08*Math.exp(-rt*6)+Math.min(.08,rt*.025)):(.66+.39*preK*preK);
+    const zoom=revealed?(1.08-.08*Math.exp(-rt*6)+.08*(1-Math.exp(-rt*.45))):(.66+.39*preK*preK); // 顕現後は、長く映していても途中で止まって見えないよう、だんだんゆるやかに寄る
     const w=S0.w*sc0*zoom,h=S0.h*sc0*zoom;
     const cx=pair?(idx===0?W*.28:W*.72):W/2;
     const shx=!revealed?rnd(-2.5,2.5)*preK:0,shy=revealed?Math.sin(rt*2.2+idx)*4:rnd(-2.5,2.5)*preK;
@@ -264,8 +283,7 @@ function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告�
         ctx.fillStyle='#fff6df';ctx.fillText(nmTxt,W/2,y0+14,W-28);ctx.restore();
       });
     }
-    ctx.globalAlpha=a2*(.45+.35*Math.sin(T*5));
-    ctx.font=FONT(FS.f1,700);ctx.fillStyle='#cfc8e6';ctx.fillText(TT('tapSkip'),W/2,H-bandH*.48);
   }
   ctx.restore();
+  drawKingBtn(ki,dt,H);
 }
