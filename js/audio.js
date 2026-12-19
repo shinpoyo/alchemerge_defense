@@ -6,6 +6,40 @@ const MUS_VOL=.6; // 音楽は効果音より控えめに
 // 音の通り道：効果音(BUS)と音楽(MUS) → まとめ役のコンプレッサー → 出力。残響にも送って奥行きを出す（効果音は REV、音楽は REVM から）
 // 音量（0〜100）は 2 乗して掛ける（耳には、そのほうが目盛りどおりに聞こえる）。100 なら今までと同じ大きさ
 const volGain=v=>(v/100)**2;
+// 音量設定の下流で一時的に下げる。音声テスト用の別コンテキストには持ち越さない。
+const mixBuses=new WeakMap();
+let effectRoute=null;
+function routeEffects(bus,play){
+  const prev=effectRoute;
+  effectRoute=bus;
+  try{play()}finally{effectRoute=prev}
+}
+function accentRankSix(){
+  const {attacks,music,musicWet}=mixBuses.get(AC),now=AC.currentTime;
+  for(const [bus,low] of [[attacks,.38],[music,.68],[musicWet,.68]]){
+    const g=bus.gain;
+    g.setValueAtTime(1,now);
+    g.linearRampToValueAtTime(low,now+.022);
+    g.setValueAtTime(low,now+.14);
+    g.linearRampToValueAtTime(1,now+.39);
+  }
+}
+// 主の警告と王の降臨は、途中で終わっても予約済みの合成音までまとめて消す。
+function stopBossCue(){
+  const mix=mixBuses.get(AC);
+  if(!mix?.cue)return;
+  const {bus,source}=mix.cue,now=AC.currentTime;
+  bus.gain.setValueAtTime(1,now);bus.gain.linearRampToValueAtTime(0,now+.045);
+  if(source)source.stop(now+.05);
+  mix.cue=null;
+}
+function bossCue(play){
+  stopBossCue();
+  if(!sndOK()||sfxOff||!seVol)return;
+  const bus=AC.createGain();bus.connect(BUS);
+  mixBuses.get(AC).cue={bus,source:null};
+  routeEffects(bus,play);
+}
 function applyVol(){
   if(!AC)return;
   BUS.gain.value=REV.gain.value=sfxOff?0:volGain(seVol);
@@ -17,11 +51,14 @@ function buildAudio(ctx){
   comp.threshold.value=-16;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.22;out.gain.value=.9;
   comp.connect(out).connect(AC.destination);
   BUS=AC.createGain();BUS.connect(comp);
-  MUS=AC.createGain();MUS.connect(comp);
+  const attacks=AC.createGain(),music=AC.createGain(),musicWet=AC.createGain();
+  attacks.connect(BUS);music.connect(comp);
+  MUS=AC.createGain();MUS.connect(music);
+  mixBuses.set(AC,{attacks,music,musicWet,cue:null});
   // 残響：だんだん小さくなる雑音を、広間の響きとして使う（高い音ほど早く消えるようにして暗めに）
   const sr=AC.sampleRate,len=Math.floor(sr*2.4),ir=AC.createBuffer(2,len,sr);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){const t=i/len,k=.08+.5*(1-t);lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*(1-t)**2.6*(i<sr*.012?i/(sr*.012):1)}}
-  const cv2=AC.createConvolver(),rg=AC.createGain();cv2.buffer=ir;rg.gain.value=.55;REV=AC.createGain();REV.connect(cv2).connect(rg).connect(comp);REVM=AC.createGain();REVM.connect(cv2);applyVol();
+  const cv2=AC.createConvolver(),rg=AC.createGain();cv2.buffer=ir;rg.gain.value=.55;REV=AC.createGain();REV.connect(cv2).connect(rg).connect(comp);REVM=AC.createGain();REVM.connect(musicWet).connect(cv2);applyVol();
   noiseBuf=AC.createBuffer(1,sr*1.2,sr);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   loadSfx();
 }
@@ -36,6 +73,13 @@ function audioState(){ // 消音・画面を離れたときは音を止め、戻
 }
 document.addEventListener('visibilitychange',audioState);
 const sndOK=()=>AC&&!muted&&FX;
+function connectSynth(g,o,defaultRev){
+  g.connect(o.dst||effectRoute||BUS);
+  // スキップできる音は、停止後に共通の残響から聞こえないようにする。
+  const rv=o.rev??defaultRev;
+  if(rv<=0||effectRoute===mixBuses.get(AC).cue?.bus)return;
+  const r=AC.createGain();r.gain.value=rv;g.connect(r).connect(o.dst===MUS?REVM:REV);
+}
 // 1 つの音：o.det=少しずらした 2 本目を重ねて厚く / o.a=立ち上がり / o.lp=こもらせる高さ / o.rev=残響の量 / o.dst=出力先
 function tone(f,d,type='sine',v=.1,to=null,delay=0,o={}){
   if(!sndOK()||sfxOff&&o.dst!==MUS)return; // 効果音を消しても、音楽（出力先が MUS）は鳴らす
@@ -48,14 +92,14 @@ function tone(f,d,type='sine',v=.1,to=null,delay=0,o={}){
     os.frequency.setValueAtTime(f,t);if(to)os.frequency.exponentialRampToValueAtTime(to,t+d);
     if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=f*.012;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+d+.05)}
     os.connect(head);os.start(t);os.stop(t+d+.05)}
-  g.connect(o.dst||BUS);const rv=o.rev===undefined?.16:o.rev;if(rv>0){const r=AC.createGain();r.gain.value=rv;g.connect(r).connect(o.dst===MUS?REVM:REV)}
+  connectSynth(g,o,.16);
 }
 function noise(d,v=.1,freq=1200,delay=0,o={}){
   if(!sndOK()||sfxOff&&o.dst!==MUS)return;
   const t=AC.currentTime+delay,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
   src.buffer=noiseBuf;f.type=o.type||'lowpass';f.Q.value=o.q||.7;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(o.to||120,t+d);
   g.gain.setValueAtTime(o.a?0:v,t);if(o.a)g.gain.linearRampToValueAtTime(v,t+o.a);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  src.connect(f).connect(g).connect(o.dst||BUS);const rv=o.rev===undefined?.12:o.rev;if(rv>0){const r=AC.createGain();r.gain.value=rv;g.connect(r).connect(o.dst===MUS?REVM:REV)}
+  src.connect(f).connect(g);connectSynth(g,o,.12);
   src.start(t,Math.random()*.5);src.stop(t+d+.02);
 }
 const N=s=>440*2**(s/12);
@@ -202,8 +246,10 @@ function playSfx(key,v=.75,rate=1,pan=0,delay=0){
   const buf=SFX_BUF[key];if(!buf)return false;
   const src=AC.createBufferSource(),g=AC.createGain();
   src.buffer=buf;src.playbackRate.value=clamp(rate,.5,2);g.gain.value=v;
-  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);src.connect(g).connect(p).connect(BUS)}
-  else src.connect(g).connect(BUS);
+  const dst=effectRoute||BUS,cue=mixBuses.get(AC).cue;
+  if(dst===cue?.bus)cue.source=src;
+  if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);src.connect(g).connect(p).connect(dst)}
+  else src.connect(g).connect(dst);
   src.start(AC.currentTime+delay);
   return true;
 }
@@ -338,7 +384,7 @@ const sfx={
     const rate=2**((SCALE[m.combo]-SCALE[0])/12);
     if(!playSfx('soul',.24+.009*m.combo,rate,pan,.035))bell(N(SCALE[m.combo]),.28,.14,.035,.33);
   },
-  shoot(d,x=W/2){
+  shoot(d,x=W/2,opening=true){
     const m=combatMix();if(!m)return;
     const now=AC.currentTime,beam=d.kind==='beam',pulse=d.kind==='pulse';
     const key=elementKey(d);
@@ -353,22 +399,27 @@ const sfx={
     const pan=soundPan(x);
     // 楽器と和音は曲の調を保ち、岩や炎は高位ほど少し重くする。
     const rate=MELODIC.has(key)?1:2**(-.78*(d.t-1)/12)*rnd(.96,1.04);
-    const space=combatSpace(m);
+    // 大技が重なっても、音を引くのは約1秒に1回。照射中の更新では繰り返さない。
+    const lead=d.t===6&&opening&&canPlay(m,'spotlight',1.05);
+    const space=lead?Math.max(.8,combatSpace(m)):combatSpace(m);
     m.lastShot=now;
     const continuousLight=beam&&!d.rate&&key==='light';
     const sustain=continuousLight&&now<m.lightUntil;
     if(continuousLight)m.lightUntil=now+.64;
     const gain=((beam?.16:.31)+.022*d.t)*space*(sustain?.44:1);
-    if(d.t===6&&canPlay(m,'crest',beam?1.1:.48)){
-      if(!playSfx('crest',(beam?.19:.44)*space,rate,pan))drum(.29*space,0,135);
+    if(lead){
+      accentRankSix();
+      if(!playSfx('crest',(beam?.31:.44)*space,rate,pan))drum(.29*space,0,135);
     }
     // 複合属性は第2属性を少し遅らせる。補助音を同時にいくつも重ねない。
     const secondary=SHOT_SOUND[famL(d.fam)[1]];
     const accent=secondary||(beam?'beam':d.kind==='pierce'&&key!=='blade'?'wind':null);
-    if(accent&&accent!==key&&canPlay(m,'accent',.14)){
-      playSfx(accent,(beam?.12:.19)*space,MELODIC.has(accent)?1:rate,pan,secondary?.072:.012);
-    }
-    if(!playSfx(key,gain,rate,pan))materialTail(key,gain*.58);
+    routeEffects(d.t===6?null:mixBuses.get(AC).attacks,()=>{
+      if(accent&&accent!==key&&canPlay(m,'accent',.14)){
+        playSfx(accent,(beam?.12:.19)*space,MELODIC.has(accent)?1:rate,pan,secondary?.072:.012);
+      }
+      if(!playSfx(key,gain,rate,pan))materialTail(key,gain*.58);
+    });
   },
   hit(d,x=W/2){
     const m=combatMix(),big=!!d.splash;
@@ -380,15 +431,17 @@ const sfx={
     // 火球と氷の通常弾は共通の打撃音を引き、発射から続く音を残す。
     const soft=!big&&(key==='fire'||key==='flame'||key==='ice');
     const body=explosive?1.45:soft?.13:key==='earth'||key==='steel'||key==='burst'?1:.53;
-    if(!playSfx(big?'burst':'impact',v*body,rnd(.89,1.08),soundPan(x))){
-      const fallback=soft?v*body:v;
-      noise(big?.2:.08,fallback*.8,2200,0,{to:380,rev:.08});
-      tone(big?176:330,big?.21:.11,'triangle',fallback*.74,big?56:132);
-    }
-    if(!canPlay(m,'tail',.125))return;
-    if(!soft)materialTail(key,v*.46,.013);
-    else if(key==='ice')noise(.056,v*.45,6300,0,{to:2800});
-    else noise(key==='fire'?.105:.19,v*1.4,2100,0,{a:.006,to:390,rev:.08});
+    routeEffects(d.t===6?null:mixBuses.get(AC).attacks,()=>{
+      if(!playSfx(big?'burst':'impact',v*body,rnd(.89,1.08),soundPan(x))){
+        const fallback=soft?v*body:v;
+        noise(big?.2:.08,fallback*.8,2200,0,{to:380,rev:.08});
+        tone(big?176:330,big?.21:.11,'triangle',fallback*.74,big?56:132);
+      }
+      if(!canPlay(m,'tail',.125))return;
+      if(!soft)materialTail(key,v*.46,.013);
+      else if(key==='ice')noise(.056,v*.45,6300,0,{to:2800});
+      else noise(key==='fire'?.105:.19,v*1.4,2100,0,{a:.006,to:390,rev:.08});
+    });
   },
   leak(){
     const m=combatMix();if(!m||!canPlay(m,'leak',.24))return;
@@ -432,14 +485,25 @@ const sfx={
     noise(1,.02,9000,.5,{type:'highpass',to:6000,a:.3,rev:.9});drum(.18,.4,85);
   },
   over(){if(playSfx('over',.79))return;[0,-1,-5,-12].forEach((n,i)=>brass(N(n-19),.9,.07,i*.34,.7));bell(N(-31),3.2,.12,1.3,.95);drum(.22,1.3,70);noise(1.2,.05,300,1.3,{rev:.8})},
-  warn(){if(playSfx('warn',.7))return;for(let i=0;i<3;i++){tone(N(-17),.34,'sawtooth',.07,N(-12),i*.44,{det:6,lp:900,rev:.3});tone(N(-29),.34,'sine',.12,null,i*.44,{rev:.3});drum(.13,i*.44,70)}}, // 主が近づく警告
+  warn(){
+    bossCue(()=>{
+      if(playSfx('warn',.7))return;
+      for(let i=0;i<3;i++){tone(N(-17),.34,'sawtooth',.07,N(-12),i*.44,{det:6,lp:900,rev:.3});tone(N(-29),.34,'sine',.12,null,i*.44,{rev:.3});drum(.13,i*.44,70)}
+    });
+  },
   kingIntro(){ // 夜の王の降臨演出：DANGER 3連警報 → 地鳴り → 2.15s の顕現フラッシュで轟音と重厚な金管和音・鐘
-    if(playSfx('king_intro',.82))return;
-    for(let i=0;i<3;i++){tone(N(-17),.32,'sawtooth',.075,N(-12),i*.42,{det:6,lp:950,rev:.3});tone(N(-29),.32,'sine',.13,null,i*.42,{rev:.3});drum(.15,i*.42,68)}
-    tone(52,.85,'sine',.22,34,1.32,{rev:.5});noise(.75,.13,260,1.32,{rev:.5});drum(.24,1.35,62);
-    noise(.95,.24,1400,2.15,{rev:.8});tone(64,.95,'sine',.3,28,2.15,{rev:.65});drum(.3,2.15,58);drum(.24,2.38,50);
-    [-26,-19,-14,-11].forEach((n,i)=>brass(N(n),2.3,.075-i*.008,2.18+i*.05,.75));
-    bell(N(-14),2.6,.09,2.2,.95);bell(N(-2),2.2,.055,2.38,.9);
+    bossCue(()=>{
+      if(playSfx('king_intro',.82))return;
+      for(let i=0;i<3;i++){tone(N(-17),.32,'sawtooth',.075,N(-12),i*.42,{det:6,lp:950,rev:.3});tone(N(-29),.32,'sine',.13,null,i*.42,{rev:.3});drum(.15,i*.42,68)}
+      tone(52,.85,'sine',.22,34,1.32,{rev:.5});noise(.75,.13,260,1.32,{rev:.5});drum(.24,1.35,62);
+      noise(.95,.24,1400,2.15,{rev:.8});tone(64,.95,'sine',.3,28,2.15,{rev:.65});drum(.3,2.15,58);drum(.24,2.38,50);
+      [-26,-19,-14,-11].forEach((n,i)=>brass(N(n),2.3,.075-i*.008,2.18+i*.05,.75));
+      bell(N(-14),2.6,.09,2.2,.95);bell(N(-2),2.2,.055,2.38,.9);
+    });
+  },
+  kingReveal(){
+    tone(154,.26,'sine',.32,47,0,{rev:0});
+    noise(.19,.26,1800,0,{to:210,rev:0});
   },
   rage(){brass(N(-33),1.1,.09);brass(N(-27),1.1,.07,.08);drum(.24,0,70);drum(.2,.22,60);noise(.6,.1,900,0,{rev:.5})},                                                       // 主の怒り
   ach(){if(playSfx('ach',.49))return;bell(N(2),.9,.05,0,.7);bell(N(9),1.1,.05,.13,.7);bell(N(14),1.4,.04,.26,.8)}, // 実績：控えめな鐘

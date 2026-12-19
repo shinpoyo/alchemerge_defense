@@ -115,6 +115,7 @@ const nightOpen=i=>stageOpen(i)&&rec(i,false).clear; // そのステージをク
 const abyssOpen=i=>nightOpen(i)&&rec(i,1).clear;     // 悪夢でクリアすると「深淵」が開く
 const diffOpen=(i,n)=>n===2?abyssOpen(i):n?nightOpen(i):stageOpen(i);
 function reset(){
+  stopBossCue();
   loadStage(STAGE);
   const m0=dailyMut()==='highMana'?100:40;
   S={

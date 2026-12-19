@@ -319,7 +319,7 @@ function render(dt){
     const d=ITEMS[it.id];
     if(d.t===6){
       if(it.beamT.length)RankSix.beam(s,it.beamT,ambient);
-      RankSix.halo(s.x,s.y,d,ambient);
+      RankSix.halo(s.x,s.y,d,ambient,it.kick);
     }
     else{
       ctx.save();ctx.translate(s.x,s.y);ctx.rotate(T*(.4+d.t*.15)+it.ph);ctx.strokeStyle=rgba(d.c,.5);ctx.lineWidth=1.5;ctx.setLineDash([5,7]);
@@ -509,7 +509,7 @@ function render(dt){
       drawWaveTitle(f,k)}
   }
   ctx.restore();
-  if(S.warn>0)drawWarn(dt);
+  if(S.warn>0)drawWarn();
   // 新発見の幕
   if(S.banner){
     S.banner.t+=dt;

@@ -40,9 +40,11 @@ const RankSix=(()=>{
     ctx.restore();
   }
 
-  function halo(x,y,d,t){
+  function halo(x,y,d,t,kick=0){
+    // 照射中の反動は .35。発射の瞬間だけ六つの飾りが光る。
+    const flash=reducedMotion.matches?0:clamp((kick-.35)/.65,0,1);
     ctx.save();ctx.translate(x,y);
-    light(0,0,52,d.c,.34);
+    light(0,0,52,d.c,.34+flash*.36);
     ctx.rotate(t*.38);
     arc(33,rgba(d.c,.35));
     for(let i=0;i<6;i++){
@@ -50,6 +52,7 @@ const RankSix=(()=>{
       arc(31,gold,1.2,.1,step-.1);
       facet(ctx,32,0,5,3,'#6c431e');facet(ctx,32,0,4,2,ivory);
       if(i%2===0)light(32,0,9,gold,.72);
+      if(flash>0)glint(32+flash*6,0,flash*9);
     }
     ctx.restore();
   }

@@ -103,7 +103,12 @@ function drawDiscovery(b){
 const KING_INTRO_T=8,KING_BTN_T=.45; // カットインの秒数／ボタンが出て押せるようになるまでの秒数
 const KING_BTN={id:'king',x:0,y:0,w:0,h:0,p:0}; // 押せる範囲。画面の高さで変わるので、描くたびに決める
 const kingBtnOn=()=>!!S.kingIntro&&S.kingIntro.t>=KING_BTN_T;
-function endKingIntro(){const ki=S.kingIntro;if(ki)ki.t=Math.max(ki.t,ki.dur-.3)} // 最後の 0.3 秒（消えぎわ）へ飛ばす
+function endKingIntro(){
+  const ki=S.kingIntro;if(!ki||ki.t>=ki.dur-.3)return;
+  stopBossCue();
+  if(!ki.flashed)sfx.kingReveal(); // 飛ばした顕現の閃光には短い一撃だけ合わせる
+  ki.t=ki.dur-.3;
+}
 function drawKingBtn(ki,dt,H){ // 下の帯の真ん中に置き、警告の間から最後まで動かさない
   const b=KING_BTN,w=210,h=50,pad=view.split?8:6,cy=H-H*.13/2;
   b.x=W/2-w/2-pad;b.y=cy-h/2-pad;b.w=w+pad*2;b.h=h+pad*2; // 縮んだ画面でも指で押せるよう、見た目より少し広く取る
@@ -121,7 +126,7 @@ function drawKingBtn(ki,dt,H){ // 下の帯の真ん中に置き、警告の間�
 function drawKingIntro(dt,H){ // 夜の王 降臨カットイン：DANGER警告（0〜1.35s）→ シルエット降臨（1.35〜2.15s）→ 閃光顕現＆名前刻印（2.15s〜）
   const ki=S.kingIntro;if(!$('.ov.on'))ki.t+=dt; // 一時停止や元素の詳細を重ねている間は、秒数を進めない
   const t=ki.t,dur=ki.dur,T=performance.now()/1000,pair=ki.kings.length>1;
-  if(t>=dur){S.kingIntro=null;return}
+  if(t>=dur){stopBossCue();S.kingIntro=null;return}
   const danEnd=1.35,revAt=2.15;
   const fadeIn=clamp(t/.18,0,1),fadeOut=t>dur-.42?clamp((dur-t)/.42,0,1):1,alpha=fadeIn*fadeOut;
   const c0=ki.kings[0].c,c1=pair?ki.kings[1].c:c0;

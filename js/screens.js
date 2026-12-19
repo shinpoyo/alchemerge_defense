@@ -321,7 +321,10 @@ const toastQ=[];let toastOn=false;
 function toast(head,body){toastQ.push([head,body]);if(!toastOn)toastNext()}
 function toastNext(){
   const t=toastQ.shift(),el=$('#toast');if(!t){toastOn=false;return}
-  toastOn=true;$('#toH').textContent=t[0];$('#toB').textContent=t[1];el.classList.add('on');sfx.ach();
+  toastOn=true;$('#toH').textContent=t[0];$('#toB').textContent=t[1];el.classList.add('on');
+  // 撃破時の実績判定は victory より先。最後の王を倒した時点から通知は表示だけにする。
+  const finishing=!S.endless&&S.wave>=maxWave()&&!S.queue.length&&!S.enemies.some(e=>!e.dead);
+  if(!finishing)sfx.ach();
   setTimeout(()=>{el.classList.remove('on');setTimeout(toastNext,380)},2600);
 }
 function grantAch(id,silent){ // silent：知らせを出さずに解除する（これまでの記録ですでに満たしていた分）
