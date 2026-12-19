@@ -392,7 +392,7 @@ def gen_warn():
 
 
 def gen_king_intro():
-    # Exact sync with 4.65s Night King cut-in timeline:
+    # Synced with the first 4.65s of the Night King cut-in (the picture then holds until the button is pressed, 8s at most):
     # 0.00 / 0.42 / 0.84s: 3-pulse DANGER alarm
     # 1.32s: deep ominous rumble (silhouette phase)
     # 2.15s: massive flash reveal impact + dark brass chord + cathedral bells

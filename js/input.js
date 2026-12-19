@@ -47,7 +47,7 @@ cv.addEventListener('pointerdown',ev=>{
   const p=pos(ev);ptr=p;
   try{cv.setPointerCapture(ev.pointerId)}catch(e){}
   if(S.over||(S.cleared&&!S.endless))return;
-  if(S.kingIntro){if(S.kingIntro.t>=.45)S.kingIntro.t=Math.max(S.kingIntro.t,S.kingIntro.dur-.3);return}
+  if(S.kingIntro){if(kingBtnOn()&&inBtn(KING_BTN,p.x,p.y)){pressed=KING_BTN;KING_BTN.p=1}return} // 王の降臨中に押せるのは「迎え撃つ」だけ。元素を動かしていた指で消えないように
   if(S.banner&&S.banner.t>.4){S.banner.t=Math.max(S.banner.t,S.banner.dur-.25)}
   ring(p.x,p.y,'#8b5cf6',18,.3,1.5,2);
   if(EARLY_R&&canEarlyCall()&&inBtn(EARLY_R,p.x,p.y)){buzz(12);earlyCall();return}
@@ -119,10 +119,11 @@ document.addEventListener('contextmenu',e=>e.preventDefault()); // 長押しの�
 cv.addEventListener('wheel',ev=>{const p=pos(ev);if(p.y>=TABS[0].y&&p.y<=SHOP.y+SHOP.h){ev.preventDefault();
   SHOP.scroll[SHOP.tab]=clamp(SHOP.scroll[SHOP.tab]+(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY),0,shopMax(SHOP.tab))}},{passive:false});
 addEventListener('keydown',e=>{
-  if(S&&S.kingIntro&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(S.kingIntro.t>=.45)S.kingIntro.t=Math.max(S.kingIntro.t,S.kingIntro.dur-.3);return}
+  if(S&&S.kingIntro&&!$('.ov.on')&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat&&kingBtnOn())press(KING_BTN);return}
   if(e.code==='Space'&&!$('.ov.on')){e.preventDefault();startWave()}
   if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)&&!$('.ov.on')&&S&&!drag){e.preventDefault();undo()}});
 function press(b){
+  if(b.id==='king'){if(S.kingIntro){sfx.ui();endKingIntro()}return}
   if(b.id==='undo'){undo();return}
   if(b.id==='trash'){if(sel){const f=sel;undoable(()=>sell(f));sel=null}else floatText(b.x+b.w/2,b.y-8,TT('trashHint'),'#b9b1d0',FS.f1);return}
   if(b.id==='wave'){if(S.active&&canEarlyCall()){buzz(12);earlyCall();return}startWave();return} // 早呼びできる間は、波のボタンが早呼びになる
