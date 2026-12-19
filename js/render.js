@@ -451,7 +451,7 @@ function render(dt){
   drawShop(dt);
   for(const b of buttons)drawBtn(b,dt);
   // 作業台の下の帯：選んでいる・運んでいる元素の早見／次の波／波の進み など（band.js）
-  const inf=held?held.item:sel&&sel.item;
+  const inf=bandFound()?null:held?held.item:sel&&sel.item;
   const showEnh=sel&&!held&&canEnh(sel.item),enhW=132;
   // 横持ちでは強化ボタンを早見の右端に置き、詳細を開く領域から外す。
   const infoW=BAND.w-(view.split&&showEnh?enhW+10:0);

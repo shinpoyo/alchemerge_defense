@@ -77,7 +77,8 @@ const BOSS_PH=[{spd:1,atk:1,vul:1},{at:.5,spd:1.15,atk:1,vul:1.15,call:4},{at:.2
 function bossPhase(e){
   const k=e.hp/e.max,np=e.final&&k<=BOSS_PH[2].at?3:k<=BOSS_PH[1].at?2:1;
   if(np<=e.phase)return;
-  const ph=BOSS_PH[np-1];e.phase=np;e.spdM=ph.spd; // 怒ったら、夜の王もゆっくり歩きをやめて元の速さで加速するe.vul=ph.vul;e.atkEvery=siegeEvery(e)*ph.atk;e.rageT=1;
+  const ph=BOSS_PH[np-1];e.phase=np;e.vul=ph.vul;e.atkEvery=siegeEvery(e)*ph.atk;e.rageT=1;
+  e.spdM=ph.spd; // 怒ったら、夜の王もゆっくり歩きをやめて元の速さで加速する
   for(let i=0;i<ph.call;i++)S.queue.push({type:'mite',at:S.wt+.5+i*.28,m:1,free:true}); // 手下は入口から出る（魔力は落とさない）。主は波の最後に出るので、列はもう空いている
   if(!FX)return;
   const nm2=TT(e.final?'bossKing':'bossLord');
@@ -369,7 +370,7 @@ function towerFire(sl,it,dt){
     if(!ad){it.cd=0;return}
     if(ad.t>MIRROR_T)ad=Object.assign({},ad,{dmg:ad.dmg*MIRROR_HI,dot:ad.dot&&ad.dot*MIRROR_HI}); // ★5以上は半分の威力で映す
   }
-  useChg(it,d,(d.kind==='mirror'&&ad.rate?ad.rate:d.rate)*rm); // 鏡の攻撃速度は映した塔に合わせる（照射し続ける塔は 1 秒に 1 回）it.kick=1;
+  useChg(it,d,(d.kind==='mirror'&&ad.rate?ad.rate:d.rate)*rm);it.kick=1; // 鏡の攻撃速度は映した塔に合わせる（照射し続ける塔は 1 秒に 1 回）
   if(ad.kaleido)ad=Object.assign({},ad,pick(KALEIDO));
   if(ad.kind==='beam'){
     const bts=ts.slice(0,ad.beams||1);it.beamT=bts;it.beamC=ad.c;it.beamDur=.24;
@@ -451,9 +452,9 @@ function update(dt){
   for(const e of S.enemies){
     if(e.dead)continue;
     if(e.knT>0)e.knT-=dt;if(e.kb>0)e.kb-=dt;if(e.rwT>0)e.rwT-=dt;if(e.cfT>0)e.cfT-=dt;if(e.cfRes>0)e.cfRes-=dt;if(e.lrT>0)e.lrT-=dt;if(e.lrRes>0)e.lrRes-=dt;if(e.mirT>0)e.mirT-=dt;if(e.hazT>0)e.hazT-=dt;
-    if(e.stopT>0)e.stopT-=dt;if(e.stopRes>0)e.stopRes-=dt;
+    if(e.stopT>0)e.stopT-=dt;if(e.stopRes>0)e.stopRes-=dt;if(e.silT>0)e.silT-=dt;
     if(e.slowT>0&&!(e.stopT>0))e.slowT-=dt; // 停止中は減速タイマーを進めない（停止明けに効く）
-    if(e.drainT>0){e.drainT-=dt;const bs=e.type==='boss'||/[主王]$/.test(e.name||'');hurt(e,e.max*e.drain*(bs?DRAIN_BOSS:1)*dt,null,e.drainSrc,e.drainIt);if(e.dead)continue;e.flash=0} // 呪い：最大体力の割合で削るif(e.silT>0)e.silT-=dt;
+    if(e.drainT>0){e.drainT-=dt;const bs=e.type==='boss'||/[主王]$/.test(e.name||'');hurt(e,e.max*e.drain*(bs?DRAIN_BOSS:1)*dt,null,e.drainSrc,e.drainIt);if(e.dead)continue;e.flash=0} // 呪い：最大体力の割合で削る
     if(STAGES[STAGE].aff&&STAGES[STAGE].aff.wet)e.wetT=9;else if(e.wetT>0)e.wetT-=dt;for(const y of SYN)if(y.k!=='wetT'&&e[y.k]>0)e[y.k]-=dt; // 沈んだ都：影はいつも濡れている
     if(e.dotT>0){e.dotT-=dt;hurt(e,e.dot*dt,e.dotF,e.dotSrc,e.dotIt);if(e.dead)continue;e.flash=0;
       if(FX&&Math.random()<dt*10)flameP(e.x,e.y-e.r*.3,'#ff7a3a',1,e.r*.7)}
