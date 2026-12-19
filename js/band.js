@@ -35,6 +35,8 @@ function bandPairs(){ // 盤面・作業台の元素どうしで、いま重ね�
   }
   return out.sort((x,y)=>y.sc-x.sc);
 }
+// 戦闘中の★6の初発見は帯に出す。一度きりなので、出ている間（2.6 秒。画面を押すと早く消える）は、早見や右端のボタンで選んだ表示より先に見せる
+const bandFound=()=>S.active&&S.banner&&ITEMS[S.banner.id].t===6;
 function drawBand(T,inf,rs,bw=BAND.w){
   BAND_HIT=[];const{x:bx,y:by,h:bh}=BAND,cy=by+bh/2;
   if(S.over||(S.cleared&&!S.endless)){bandPanel();return}
@@ -61,6 +63,7 @@ function drawBand(T,inf,rs,bw=BAND.w){
     bandText(lab,rx+btW/2,y+bH/2+.5,FS.f1,on?'#ffe9a0':'#eee8ff','center',btW-6);
     BAND_HIT.push({x:rx-2,y:y-2,w:btW+4,h:bH+4,act:()=>{sfx.ui();S.bandTab=S.bandTab===k?null:k;S.bandI=k==='hint'?0:null}})});
   const L=bx+10,R=rx-8;
+  if(bandFound()){RankSix.discoveryBand(S.banner,L,R);return}
   if(S.bandTab==='moon'&&hasMoon){ // ③ 月の恵み（押すと説明）
     const got=moonGot(),i0=S.bandI;
     if(i0!=null&&got[i0]){const k=got[i0];moonIconAt(k,L+20,cy,30);
@@ -86,9 +89,6 @@ function drawBand(T,inf,rs,bw=BAND.w){
     if(p)for(const s of[p.a,p.b]){ctx.save();ctx.strokeStyle=rgba('#ffe9a0',.55+pu*.45);ctx.lineWidth=2.5;ctx.shadowColor='#ffe9a0';ctx.shadowBlur=10;
       if(s.bench){const ch=LY.pitch-6;rr(ctx,s.x-31,s.y-ch/2,62,ch,12)}else{ctx.beginPath();ctx.arc(s.x,s.y,31,0,TAU)}ctx.stroke();ctx.restore()}
     return;
-  }
-  if(S.active&&S.banner&&ITEMS[S.banner.id].t===6){
-    RankSix.discoveryBand(S.banner,L,R);return;
   }
   const step=tutorialStep();
   if(!S.active){ // ② 次の波に来る影
