@@ -254,7 +254,7 @@ function openStages(){
     const st=STAGES[RUN.stage],b=document.createElement('button');b.className='stg res';
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('resume')}</b><span>${sn(st)}${dParen(toDiff(RUN.night))}${RUN.daily?TT('dailyParen'):''}</span><span><em>${TT('resumeNote',RUN.wave+1,RUN.lives,RUN.mana)}</em></span></div>`;
     stagePreview(b,st);
-    b.onclick=()=>{audio();resumeRun();show(null);sfx.merge(2);if(S.moon&&S.moon.pend)openMoon()};
+    b.onclick=()=>{audio();resumeRun();show(null);sfx.enter(true);if(S.moon&&S.moon.pend)openMoon()};
     box.appendChild(b);
   }
   // 今日の挑戦：日付で決まるステージと難易度。開放の順に関係なく遊べる（ふつうの進行度には数えない）
@@ -267,7 +267,7 @@ function openStages(){
     const prog=!dayOpen?`<span>${TT('dailyLocked')}</span>`:r?`<span><em>${TT('dailyBest',r.best)}</em></span>`:'';
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('daily')}</b><span>${date}　${sn(st)}${dParen(+c.night)}</span>${prog}<span class="gift" style="color:#ffe9a0">✦ ${TT('mut_'+c.mut)}：${TT('mutD_'+c.mut)}</span></div>`;
     stagePreview(b,st);
-    b.onclick=()=>{audio();startDaily();show(null);sfx.merge(2)};
+    b.onclick=()=>{audio();startDaily();show(null);sfx.enter()};
     box.appendChild(b);
   };
   if(dayOpen)dayBtn();
@@ -281,7 +281,7 @@ function openStages(){
     b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span class="stProg">${state}</span>`:''}${th}${bdg}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
     b.querySelector('b').insertAdjacentHTML('afterbegin',`<i>${String(index+1).padStart(2,'0')}</i>`);
     stagePreview(b,st);
-    b.onclick=()=>{audio();DAILY=null;STAGE=i;reset();show(null);sfx.merge(2)};
+    b.onclick=()=>{audio();DAILY=null;STAGE=i;reset();show(null);sfx.enter()};
     box.appendChild(b);
   });
   if(!dayOpen)dayBtn();
@@ -451,7 +451,7 @@ $('#dNorm').onclick=()=>{NIGHT=0;sfx.ui();openStages()};
 $('#dNight').onclick=()=>{NIGHT=1;sfx.ui();openStages()};
 $('#dAbyss').onclick=()=>{NIGHT=2;sfx.ui();openStages()};
 $('#bStart').onclick=()=>{audio();sfx.ui();openStages()};
-$('#bRetry').onclick=()=>{audio();reset();show(null);sfx.merge(1)};
+$('#bRetry').onclick=()=>{audio();reset();show(null);sfx.enter()};
 $('#bAgain').onclick=$('#bStages1').onclick=()=>{audio();sfx.ui();S.cleared=false;S.over=true;openStages()};
 $('#bEndless').onclick=()=>{S.endless=true;S.cele=0;show(null);sfx.ui();saveRun()};
 function applyLang(){ // 画面の文言を、いまの言語に入れかえる
@@ -482,7 +482,7 @@ function openMenu(){
   $('#mStages').textContent=TT('mStages');$('#mReset').textContent=TT('mReset');
   $('#rSe').value=seVol;$('#rBgm').value=bgmVol;volShow();show('menu');
 }
-$('#mSound').onclick=()=>{sfxOff=!sfxOff;save();audio();if(!sfxOff)sfx.ui();openMenu()};
+$('#mSound').onclick=()=>{sfxOff=!sfxOff;save();audio();applyVol();if(!sfxOff)sfx.ui();openMenu()};
 $('#mMusic').onclick=()=>{musicOff=!musicOff;save();audio();audioState();sfx.ui();openMenu()};
 // 音量のつまみ：動かしている間もその場で音量を変え、効果音は試しに鳴らす。離したときに保存する
 function volShow(){$('#nSe').textContent=seVol+'%';$('#nBgm').textContent=bgmVol+'%';$('#vSe').classList.toggle('off',sfxOff);$('#vBgm').classList.toggle('off',musicOff)}

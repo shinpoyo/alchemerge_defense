@@ -4,12 +4,18 @@ Alchemerge Defense — Offline External SFX Generator
 Generates rich stereo mastered MP3 sound effects into sfx/*.mp3.
 Any file in sfx/ can be replaced later with custom or third-party recordings.
 """
+import argparse
 import math
 import os
 import subprocess
 import tempfile
 import wave
 import numpy as np
+
+if __package__:
+    from . import element_sfx
+else:
+    import element_sfx
 
 SR = 44100
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sfx")
@@ -262,64 +268,233 @@ def master_and_save(name, buf, wet=0.24, decay=0.58, target_db=-1.5):
 
 # ======================== SFX RECIPES ========================
 
-def gen_ui():
-    b = make_buf(0.14)
-    add_mono(b, crystal_ping(1180, 0.11), 0.0, 0.8)
-    add_mono(b, bp_noise(0.025, 5800, 3200, tau=0.008), 0.0, 0.3)
-    master_and_save("ui", b, wet=0.14, decay=0.35, target_db=-3.0)
+def punch(freq, dur, bite=1.0):
+    """Fast downward pitch bend, with harmonics audible on small speakers."""
+    t = np.arange(int(dur * SR)) / SR
+    phase = 2 * np.pi * freq * (t + .012 * (1 - np.exp(-t / .01))
+                                + .012 * bite * (1 - np.exp(-t / .0018)))
+    body = np.sin(phase) + .43 * np.sin(phase * 2.03) + .27 * np.sin(phase * 3.12)
+    return np.tanh(body * 1.4) * env_exp(len(t), .0009, dur * .24)
 
 
-def gen_pick():
-    b = make_buf(0.18)
-    add_mono(b, sine_sweep(540, 960, 0.11, tau=0.04), 0.0, 0.65)
-    add_mono(b, crystal_ping(1320, 0.14), 0.01, 0.55, pan=0.12)
-    add_mono(b, bp_noise(0.04, 4800, 7200, tau=0.015), 0.0, 0.25)
-    master_and_save("pick", b, wet=0.18, decay=0.4, target_db=-2.5)
+def fragments(buf, start, span, count, pitch, gain):
+    """Irregular shards follow the strike. Each one has a different decay and position."""
+    for _ in range(count):
+        u = RNG.random() ** 1.6
+        f = pitch * RNG.uniform(.62, 1.55)
+        d = RNG.uniform(.022, .078)
+        t = start + u * span
+        g = gain * (1 - .72 * u)
+        pan = RNG.uniform(-.7, .7)
+        add_mono(buf, bp_noise(d, f * 1.8, f, .0006, d * .19), t, g, pan)
+        add_mono(buf, crystal_ping(f, d * 1.4, .0007), t, g * .33, pan)
 
 
-def gen_drop():
-    b = make_buf(0.28)
-    add_mono(b, taiko(0.22, 195, 72), 0.0, 0.9)
-    add_mono(b, crystal_ping(660, 0.20), 0.005, 0.35, pan=-0.1)
-    add_mono(b, bp_noise(0.07, 900, 350, tau=0.025), 0.0, 0.35)
-    master_and_save("drop", b, wet=0.20, decay=0.42, target_db=-2.0)
+def gen_controls():
+    # Small ceramic pieces from the same set. Short, dry taps leave room for combat.
+    for name, root, second, interval in [
+        ("ui", 545, 860, .009), ("pick", 640, 1120, .030),
+        ("drop", 392, 253, .012), ("fail", 294, 208, .092)
+    ]:
+        b = make_buf(.38 if name == "fail" else .23)
+        add_mono(b, punch(root * .56, .094), gain=.41)
+        add_mono(b, bp_noise(.052, 2800, 740, .0005, .009), gain=.8)
+        add_mono(b, modal_bell(root, .09, bright=.52), .002, .68)
+        add_mono(b, modal_bell(second, .16, bright=.52), interval, .48)
+        if name != "fail":
+            add_mono(b, crystal_ping(root * 2.02, .15), interval, .21)
+        master_and_save(name, b, wet=.11, decay=.31, target_db=-3.5)
+    b = make_buf(.56)
+    add_mono(b, punch(156, .18), gain=.6)
+    add_mono(b, bp_noise(.25, 620, 5300, .056, .08), gain=.75)
+    for i, n in enumerate((-7, 0, 5)):
+        add_mono(b, modal_bell(note(n), .34, bright=.6), .018 + i * .044, .53 - i * .09, (i-1)*.28)
+    master_and_save("spawn", b, wet=.25, target_db=-2.5)
 
 
-def gen_spawn():
-    b = make_buf(0.55)
-    add_mono(b, sine_sweep(260, 520, 0.16, tau=0.06), 0.0, 0.55)
-    add_mono(b, modal_bell(note(2), 0.50, bright=1.1), 0.015, 0.85, pan=-0.15)
-    add_mono(b, crystal_ping(note(14), 0.42), 0.045, 0.45, pan=0.18)
-    master_and_save("spawn", b, wet=0.30, decay=0.55, target_db=-2.0)
+def gen_defeat():
+    # Keep the crack at a stable pitch. Only the mana notes rise on consecutive kills.
+    for large in (False, True):
+        b = make_buf(.68 if large else .39)
+        add_mono(b, punch(88 if large else 134, .36 if large else .15), gain=1.02)
+        add_mono(b, bp_noise(.13, 3500, 550, .0006, .019), gain=.96)
+        add_mono(b, bp_noise(.23, 1500, 190, .004, .049), .008, .75)
+        fragments(b, .008, .21 if large else .142, 14 if large else 7, 920 if large else 1430, .55)
+        if large:
+            add_mono(b, punch(132, .26), .072, .72)
+            add_mono(b, bp_noise(.46, 710, 200, .045, .14), .034, .94)
+            add_mono(b, modal_bell(294, .46, bright=.68), .09, .37)
+        master_and_save("thud" if large else "kill", b, wet=.2, decay=.41, target_db=-1.8)
+    b = make_buf(.39)
+    add_mono(b, modal_bell(note(5), .34, bright=.55), gain=.72)
+    add_mono(b, crystal_ping(note(12), .26), .042, .31, .18)
+    master_and_save("soul", b, wet=.26, decay=.45, target_db=-3)
+
+    b = make_buf(2.05)
+    add_mono(b, punch(82, .48), gain=1.25)
+    add_mono(b, taiko(.82, 108, 47), .074, .95)
+    add_mono(b, bp_noise(.84, 2300, 110, .002, .215), gain=1.34)
+    add_mono(b, bp_noise(1.26, 625, 120, .08, .38), .054, 1.1)
+    fragments(b, .018, .48, 28, 1080, .72)
+    for i, n in enumerate((-19, -12, -7)):
+        add_mono(b, modal_bell(note(n), 1.6, bright=.68), .12 + .054 * i, .46 / (1 + i), (i-1)*.4)
+    master_and_save("boom", b, wet=.34, decay=.64, target_db=-1.5)
 
 
-def gen_fail():
-    b = make_buf(0.32)
-    add_mono(b, sine_sweep(190, 125, 0.14, tau=0.06), 0.0, 0.75)
-    add_mono(b, sine_sweep(148, 92, 0.18, tau=0.08), 0.10, 0.70)
-    add_mono(b, bp_noise(0.08, 520, 260, tau=0.03), 0.0, 0.3)
-    master_and_save("fail", b, wet=0.12, decay=0.3, target_db=-2.5)
+def element_clip(name, attack=None, *, preview=False):
+    # Standalone previews have the full decay. For the game retain a quiet,
+    # short attack layer so the cast is audible through overlapping effects.
+    b = element_sfx.render(name, SR, short=not preview)
+    if attack is not None:
+        n = attack.shape[1]
+        b[:, :n] += attack * (.22 * np.exp(-np.arange(n) / (SR * .052)))
+    wet = {"fire": .055, "flame": .105, "ice": .13,
+           "blaze": .11, "glass": .24, "arc": .20, "earth": .13,
+           "spirit": .32, "light": .28, "flute": .26}.get(name, .16)
+    master_and_save(name, b, wet=wet, target_db=-2)
+
+
+def gen_attacks():
+    # Each family has a different attack envelope, not just a transposed note.
+    b = make_buf(.42)
+    add_mono(b, punch(156, .14), gain=.68)
+    add_mono(b, bp_noise(.34, 1400, 160, .014, .1), gain=1.18)
+    add_mono(b, bp_noise(.28, 390, 3600, .047, .076), .015, .96)
+    fragments(b, .005, .175, 10, 1740, .235)
+    element_clip("blaze", b)
+
+    b = make_buf(.405)
+    add_mono(b, bp_noise(.25, 3400, 670, .006, .064), gain=1.3)
+    for i, (freq, at) in enumerate(((340, 0), (505, .028), (820, .081), (1190, .137))):
+        add_mono(b, sine_sweep(freq, freq*1.42, .068, .002, .024), at, .46/(i+1), (-1)**i*.2)
+    add_mono(b, bp_noise(.24, 900, 3600, .03, .082), .034, .69)
+    element_clip("water", b)
+
+    b = make_buf(.34)
+    add_mono(b, bp_noise(.265, 1100, 5800, .06, .05), gain=1.35)
+    add_mono(b, bp_noise(.205, 3400, 410, .035, .065), .029, 1.12)
+    add_mono(b, sine_sweep(620, 254, .17, .032, .058), .008, .19)
+    element_clip("wind", b)
+
+    b = make_buf(.39)
+    add_mono(b, punch(116, .22), gain=.85)
+    add_mono(b, bp_noise(.22, 1050, 170, .001, .069), gain=1.35)
+    fragments(b, 0, .109, 10, 515, .68)
+    element_clip("earth", b)
+
+    b = make_buf(.42)
+    add_mono(b, bp_noise(.19, 1800, 5800, .007, .056), gain=.89)
+    fragments(b, .001, .126, 12, 1880, .64)
+    for i, f in enumerate((1180, 1764, 2344)):
+        add_mono(b, crystal_ping(f, .29), i*.019, .37/(i+1), (i-1)*.39)
+    element_clip("glass", b)
+
+    b = make_buf(.3)
+    add_mono(b, punch(137, .18), gain=.84)
+    for i, at in enumerate((0, .019, .038, .084, .115)):
+        add_mono(b, bp_noise(.09, 4500, 580, .0005, .017), at, 1.35-i*.18, (-1)**i*.26)
+        add_mono(b, np.tanh(sine_sweep(1320+i*310, 93, .056, .0008, .016)*3), at, .28-i*.036)
+    element_clip("arc", b)
+
+    b = make_buf(.39)
+    add_mono(b, bp_noise(.19, 4800, 1200, .039, .065), gain=1.17)
+    for i, f in enumerate((710, 1130, 1890)):
+        add_mono(b, modal_bell(f, .31, bright=.35), .048, .33/(i+1))
+    add_mono(b, punch(245, .105), .048, .36)
+    master_and_save("blade", b, wet=.21)
+
+    b = make_buf(.45)
+    add_mono(b, bp_noise(.29, 820, 3550, .048, .08), gain=.84)
+    for ratio, pan in ((1, -.28), (1.5, .28)):
+        add_mono(b, sine_sweep(680*ratio, 392*ratio, .31, .014, .082), gain=.27, pan=pan)
+        add_mono(b, modal_bell(392*ratio, .37, attack=.048, bright=.41), .01, .27, pan)
+    master_and_save("beam", b, wet=.26)
+
+    b = make_buf(.535)
+    add_mono(b, bp_noise(.31, 410, 2050, .089, .115), gain=.94)
+    add_mono(b, bp_noise(.255, 1170, 235, .012, .058), .035, 1.1)
+    add_mono(b, punch(98, .29), .018, .9)
+    add_mono(b, brass_note(147, .38, lp0=1020, lp1_f=270, attack=.025), .01, .32)
+    master_and_save("void", b, wet=.29)
+
+    b = make_buf(.53)
+    for i, f in enumerate((440, 660, 880)):
+        add_mono(b, modal_bell(f, .39, bright=.67), i*.036, .57/(i+1), (i-1)*.25)
+    add_mono(b, bp_noise(.24, 2750, 650, .007, .066), gain=.78)
+    master_and_save("chime", b, wet=.28)
+    # Impact layers and the low crest shared by rank-six spells.
+    b = make_buf(.18)
+    add_mono(b, punch(185, .095), gain=.6)
+    add_mono(b, bp_noise(.078, 2500, 720, .0004, .016), gain=1.15)
+    fragments(b, .002, .042, 3, 890, .37)
+    master_and_save("impact", b, wet=.09)
+    b = make_buf(.56)
+    add_mono(b, punch(102, .33), gain=1.02)
+    add_mono(b, bp_noise(.37, 2350, 230, .001, .091), gain=1.15)
+    add_mono(b, bp_noise(.265, 750, 145, .01, .079), .022, 1.3)
+    fragments(b, .009, .14, 9, 720, .44)
+    master_and_save("burst", b, wet=.2)
+
+    b = make_buf(.92)
+    add_mono(b, punch(81, .398), gain=.91)
+    add_mono(b, bp_noise(.52, 2600, 240, .013, .132), gain=1.16)
+    for i, f in enumerate((147, 220, 294)):
+        add_mono(b, brass_note(f, .63, lp0=1250, lp1_f=340, attack=.019), .012+i*.021, .33, (i-1)*.28)
+    add_mono(b, modal_bell(880, .55, bright=.45), .106, .26)
+    master_and_save("crest", b, wet=.32)
+
+    b = make_buf(.85)
+    for i, n in enumerate((-7, 0, 5)):
+        add_mono(b, modal_bell(note(n), .7, bright=.69), i*.044, .51/(i+1), (i-1)*.3)
+    for i, f in enumerate((1130, 860, 1130)):
+        add_mono(b, crystal_ping(f, .055), .112*i, .42, (-1)**i*.32)
+        add_mono(b, bp_noise(.043, 2700, 610, .0004, .01), .112*i, .69)
+    master_and_save("clock", b, wet=.26)
+
+    b = make_buf(.69)
+    for i, n in enumerate((12, 7, 5, 0)):
+        add_mono(b, modal_bell(note(n), .42, attack=.029, bright=.36),
+                 i*.059, .38, math.sin(i*2)*.55)
+    add_mono(b, bp_noise(.49, 5600, 670, .068, .122), gain=.36)
+    master_and_save("dream", b, wet=.38)
+
+
+def gen_gameplay():
+    # Independent seed so these clips can be rebuilt without regenerating long cues.
+    global RNG
+    RNG = np.random.default_rng(20261219)
+    gen_controls()
+    gen_defeat()
+    gen_attacks()
+    for key in element_sfx.ELEMENTS:
+        if key not in ("blaze", "water", "wind", "earth", "glass", "arc"):
+            element_clip(key)
+    for tier in (1, 2, 3):
+        gen_merge(tier)
+    gen_disc()
 
 
 def gen_merge(tier):
     # tier 1 (low), 2 (mid), 3 (high)
-    dur = 1.05 + tier * 0.35
+    dur = .61 + tier * .31
     b = make_buf(dur)
     # Magical intake whoosh
-    add_mono(b, bp_noise(0.22, 500, 5400, attack=0.14, tau=0.09), 0.0, 0.55)
+    add_mono(b, bp_noise(0.18, 450, 4800, attack=0.067, tau=0.076), 0.0, 0.87)
     # Alchemy impact thump
-    add_mono(b, taiko(0.36, 135 - tier * 10, 44), 0.03, 0.85 + tier * 0.08)
+    add_mono(b, taiko(0.36, 135 - tier * 10, 44), 0.067, 0.72 + tier * 0.08)
+    add_mono(b, punch(176 - tier * 14, .22), .066, .73)
+    fragments(b, .072, .11, 4 + tier, 1360, .27)
     # Expanding harmonic bell chord
     chord = [0, 4, 7, 12, 16, 19][:3 + tier]
-    base = tier * 2 - 10
+    base = -7
     for i, n_semi in enumerate(chord):
         pan = ((i % 2) * 2 - 1) * min(0.45, 0.12 + i * 0.07)
-        add_mono(b, modal_bell(note(n_semi + base), 0.85 + tier * 0.22, bright=1.05), 0.05 + i * 0.048, 0.65 / (1 + i * 0.1), pan=pan)
+        add_mono(b, modal_bell(note(n_semi + base), 0.5 + tier * 0.17, bright=.74), 0.078 + i * 0.043, 0.5 / (1 + i * 0.1), pan=pan)
     if tier >= 2:
-        add_mono(b, brass_note(note(base - 12), 0.95 + tier * 0.2, lp0=260, lp1_f=950, attack=0.16), 0.06, 0.32)
+        add_mono(b, brass_note(note(base - 12), .65 + tier * .16, lp0=260, lp1_f=950, attack=0.16), 0.06, 0.32)
     if tier >= 3:
         add_mono(b, bp_noise(0.7, 6500, 9500, attack=0.18, tau=0.25), 0.18, 0.22)
-    master_and_save(f"merge_{tier}", b, wet=0.32 + tier * 0.04, decay=0.62, target_db=-1.5)
+    master_and_save(f"merge_{tier}", b, wet=.2 + tier * .036, decay=0.62, target_db=-1.5)
 
 
 def gen_disc():
@@ -327,7 +502,8 @@ def gen_disc():
     # Warm shimmering chord swell
     for i, n_semi in enumerate([-10, -3, 2, 6]):
         add_mono(b, brass_note(note(n_semi), 2.1, lp0=480, lp1_f=2400, attack=0.26), 0.02, 0.24, pan=(i - 1.5) * 0.22)
-    add_mono(b, taiko(0.55, 86, 44), 0.0, 0.72)
+    add_mono(b, punch(118, .31), .028, .6)
+    add_mono(b, bp_noise(.28, 740, 4300, .08, .091), .02, .76)
     # Sparkling ascending chime arpeggio
     for i, n_semi in enumerate([0, 4, 7, 11, 14, 19, 23, 26]):
         pan = math.sin(i * 0.9) * 0.45
@@ -355,31 +531,6 @@ def gen_moon_pick():
     for n_semi in (-10, -3, 2):
         add_mono(b, brass_note(note(n_semi), 1.5, lp0=650, lp1_f=2200, attack=0.18), 0.26, 0.20)
     master_and_save("moon_pick", b, wet=0.38, decay=0.66, target_db=-1.5)
-
-
-def gen_kill():
-    b = make_buf(0.18)
-    add_mono(b, crystal_ping(820, 0.14), 0.0, 0.72)
-    add_mono(b, sine_sweep(680, 240, 0.09, tau=0.03), 0.0, 0.55)
-    add_mono(b, bp_noise(0.05, 4200, 1800, tau=0.016), 0.0, 0.35)
-    master_and_save("kill", b, wet=0.18, decay=0.38, target_db=-2.0)
-
-
-def gen_thud():
-    b = make_buf(0.38)
-    add_mono(b, taiko(0.34, 128, 38), 0.0, 1.0)
-    add_mono(b, bp_noise(0.14, 1100, 260, tau=0.045), 0.0, 0.55)
-    add_mono(b, crystal_ping(480, 0.15), 0.01, 0.28)
-    master_and_save("thud", b, wet=0.22, decay=0.45, target_db=-1.5)
-
-
-def gen_boom():
-    b = make_buf(2.1)
-    add_mono(b, taiko(0.95, 86, 26), 0.0, 1.05)
-    add_mono(b, sine_sweep(58, 22, 1.05, attack=0.01, tau=0.38), 0.04, 0.85)
-    add_mono(b, bp_noise(0.85, 1600, 140, attack=0.004, tau=0.26), 0.0, 0.85)
-    add_mono(b, modal_bell(note(-19), 1.9, bright=0.75), 0.08, 0.58)
-    master_and_save("boom", b, wet=0.38, decay=0.68, target_db=-1.0)
 
 
 def gen_warn():
@@ -481,21 +632,27 @@ def gen_leak():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--gameplay", action="store_true",
+                       help="Only rebuild controls, alchemy, attacks and defeat sounds")
+    group.add_argument("--audition", metavar="DIR",
+                       help="Export full-length material and instrument sounds to DIR")
+    args = parser.parse_args()
+    if args.audition:
+        if os.path.realpath(args.audition) == os.path.realpath(OUT_DIR):
+            parser.error("Choose a preview folder outside the in-game sfx folder")
+        OUT_DIR = args.audition
+        os.makedirs(OUT_DIR, exist_ok=True)
+        for key in element_sfx.ELEMENTS:
+            element_clip(key, preview=True)
+        raise SystemExit
     print(f"Generating external SFX into {OUT_DIR} ...")
-    gen_ui()
-    gen_pick()
-    gen_drop()
-    gen_spawn()
-    gen_fail()
-    gen_merge(1)
-    gen_merge(2)
-    gen_merge(3)
-    gen_disc()
+    gen_gameplay()
+    if args.gameplay:
+        raise SystemExit
     gen_moon_open()
     gen_moon_pick()
-    gen_kill()
-    gen_thud()
-    gen_boom()
     gen_warn()
     gen_king_intro()
     gen_wave(False)

@@ -246,11 +246,11 @@ function kill(e){
     if(!DAILY){grantAch('firstBoss');if(e.final)grantAch('king')}} // 主・王の実績は、ふつうのステージで倒したときだけ（今日の挑戦は進行に数えない）。合計の数（stats）には挑戦のぶんも入る
   checkAch();
   burst(e.x,e.y,e.def.rim,boss?50:10,boss?260:110);burst(e.x,e.y,'#1a1230',6,60,{ty:'d'});
-  if(boss){ring(e.x,e.y,'#ff3b6b',140,.7,5);ring(e.x,e.y,'#ffffff',90,.4,2);sparks(e.x,e.y,'#ffd0d8',40,380);shake(12);sfx.boom();S.flash=.3;S.flashC='#ff3b6b';
+  if(boss){ring(e.x,e.y,'#ff3b6b',140,.7,5);ring(e.x,e.y,'#ffffff',90,.4,2);sparks(e.x,e.y,'#ffd0d8',40,380);shake(12);sfx.bossDown(e.x);S.flash=.3;S.flashC='#ff3b6b';
     P(e.x,e.y,0,0,.22,e.r*5,'#ffffff');hitStop(e.final?HS_KING:HS_BOSS);buzz(e.final?[30,30,80]:40)}
   else if(e.def.big){ // 大型：白い閃きと輪、軽い揺れ、重い音
-    P(e.x,e.y,0,0,.14,e.r*3.4,'#ffffff');ring(e.x,e.y,'#ffffff',e.r*2.8,.22,3,e.r*.6);sparks(e.x,e.y,'#ffffff',8,240);shake(3.5);sfx.thud();hitStop(HS_BIG);buzz(12)}
-  else sfx.kill();
+    P(e.x,e.y,0,0,.14,e.r*3.4,'#ffffff');ring(e.x,e.y,'#ffffff',e.r*2.8,.22,3,e.r*.6);sparks(e.x,e.y,'#ffffff',8,240);shake(3.5);sfx.thud(e.x);hitStop(HS_BIG);buzz(12)}
+  else sfx.kill(e.x);
   const n=boss?12:Math.min(3,1+(e.reward/6|0));
   for(let i=0;i<n;i++)fx.push({ty:'mana',x:e.x,y:e.y,cx:e.x+rnd(-60,60),cy:e.y+rnd(-70,-20),t:-i*.05,dur:rnd(.5,.75)});
 }
@@ -289,7 +289,7 @@ function wardTick(dt=1/30){ // 浄めの霧：広さの中にいる影は、ず�
       if(d.slow)applyHit(e,d,1,d.c); // 廃墟：広さの中の影はずっと遅くなる
       if(d.ward!=='sil')continue;
       if(!(e.silT>0)){
-        tag(e,'stSil',d.c);
+        tag(e,'stSil',d.c);sfx.ward(d,sl.x);
         if(FX&&d.t===6)RankSix.cast(d,e.x,e.y,26);
       }
       e.silT=Math.max(e.silT||0,.3);if(d.dps)hurt(e,d.dps*enhM(it)*dt,d.fam,d.id,it)}}
@@ -356,8 +356,8 @@ function towerFire(sl,it,dt){
     for(const e of ts){applyHit(e,d,m,d.c);hurt(e,d.dmg*m*rm*dt,d.fam);if(FX&&Math.random()<dt*14)sparks(e.x,e.y,d.c,1,90)}
     if((it.chg||0)>0){it.chgB=(it.chgB||0)+it.chg;it.chg=0;it.chgT=0;it.cd=0}
     if((it.chgB||0)>0){it.cd-=dt;if(it.cd<=0){it.chgB--;it.cd+=CHG_GAP;it.kick=1;
-      for(const e of ts){applyHit(e,d,m,d.c);hurt(e,d.dmg*.5*m,d.fam);if(FX){fx.push({ty:'line',x,y,ex:e.x,ey:e.y,color:d.c,t:0,dur:.16});sparks(e.x,e.y,d.c,4,130)}}sfx.shoot(d)}}
-    if(ts.length){it.kick=Math.max(it.kick,.35);if(Math.random()<dt*6)sfx.shoot(d)}
+      for(const e of ts){applyHit(e,d,m,d.c);hurt(e,d.dmg*.5*m,d.fam);if(FX){fx.push({ty:'line',x,y,ex:e.x,ey:e.y,color:d.c,t:0,dur:.16});sparks(e.x,e.y,d.c,4,130)}}}}
+    if(ts.length){it.kick=Math.max(it.kick,.35);sfx.shoot(d,x)}
     return;
   }
   if(it.beamDur>0){it.beamDur-=dt;it.beamT=it.beamT.filter(e=>!e.dead);if(it.beamDur<=0)it.beamT.length=0}else it.beamT.length=0;
@@ -380,12 +380,12 @@ function towerFire(sl,it,dt){
       if(FX){fx.push({ty:'line',x,y,ex:e.x,ey:e.y,color:ad.c,t:0,dur:.22});sparks(e.x,e.y,ad.c,5,130);
         if(ad.splash){ring(e.x,e.y,ad.c,ad.splash,.3,2.5);burst(e.x,e.y,ad.c,8,110)}}
     }
-    sfx.shoot(ad);return;
+    sfx.shoot(ad,x);return;
   }
   if(ad.kind==='pulse'){
     for(const e of ts){applyHit(e,ad,m,ad.c);hurt(e,ad.dmg*m,ad.fam)}
     if(ad.echo)(S.echoes=S.echoes||[]).push({t:ad.echo,x,y,R,ad,m,src:HIT}); // 山彦：少し遅れて、もう一度当たる
-    if(FX)pulseFx(VIS[ad.id],x,y,R,ad);sfx.shoot(ad);return;
+    if(FX)pulseFx(VIS[ad.id],x,y,R,ad);sfx.shoot(ad,x);return;
   }
   // 毒・氷・呪いは、まだ効いていない敵を先に狙う
   let tg=ts[0];
@@ -405,7 +405,7 @@ function towerFire(sl,it,dt){
       for(const p of pts.slice(1)){sparks(p[0],p[1],ad.c,3,120);
         if(ad.knock)ring(p[0],p[1],ad.c,3,.3,3,26);        // 磁石：輪がすぼまって引き寄せる
         if(ad.slow){flakes(p[0],p[1],2,70);ring(p[0],p[1],'#bfeaff',18,.3,2)}}}
-    sfx.shoot(ad);return;
+    sfx.shoot(ad,x);return;
   }
   if(ad.kind==='pierce'){
     const a=Math.atan2(tg.y-y,tg.x-x),L=R*1.25,ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L,pHit=[];
@@ -413,25 +413,26 @@ function towerFire(sl,it,dt){
       const k=clamp(((e.x-x)*(ex-x)+(e.y-y)*(ey-y))/(L*L),0,1),px=x+(ex-x)*k,py=y+(ey-y)*k;
       if((e.x-px)**2+(e.y-py)**2<(e.r+9)**2){pHit.push(e);applyHit(e,ad,m,ad.c);hurt(e,ad.dmg*m,ad.fam);if(FX)sparks(e.x,e.y,ad.c,3,140)}}
     if(ad.rico&&pHit.length){const hs=new Set(pHit),src=pHit[0];spawnRico(src.x,src.y,ad,m,ad.rico,hs)}
-    if(FX)pierceFx(VIS[ad.id],x,y,ex,ey,ad,a);sfx.shoot(ad);return;
+    if(FX)pierceFx(VIS[ad.id],x,y,ex,ey,ad,a);sfx.shoot(ad,x);return;
   }
   const vis=VIS[ad.id]||'orb',sh={x,y,tx:tg.x,ty:tg.y,tg,d:ad,m,vis,h:0,a:Math.atan2(tg.y-y,tg.x-x),rot:rnd(TAU),seed:rnd(99),
     spd:ad.fast?900:vis==='bullet'?720:vis==='blade'?560:LOB[vis]?310:ad.splash?350:480,rico:ad.rico||0,hit:ad.rico?new Set():null,src:HIT};
   if(vis==='meteor'){sh.x=tg.x-100;sh.y=tg.y-330;sh.spd=640}                 // 終焉：空から落ちてくる
   if(vis==='snipe'&&FX)fx.push({ty:'line',x,y,ex:tg.x,ey:tg.y,color:ad.c,t:0,dur:.14});
   sh.d0=Math.max(30,Math.hypot(tg.x-sh.x,tg.y-sh.y));S.shots.push(sh);
-  sfx.shoot(ad);
+  sfx.shoot(ad,x);
 }
 function shotHit(s){HIT=s.src||null;shotHit0(s);HIT=null}
 function shotHit0(s){
   const d=s.d,dm=d.dmg*s.m;
   if(d.fuse){(S.fuses=S.fuses||[]).push({t:d.fuse,T:d.fuse,x:s.x,y:s.y,d,m:s.m,dm,src:HIT});return} // 爆弾：落ちた場所で少し遅れて爆ぜる
-  if(d.splash){sfx.hit(d);
+  if(d.splash){sfx.hit(d,s.x);
     for(const e of S.enemies){if(e.dead)continue;if((e.x-s.x)**2+(e.y-s.y)**2<(d.splash+e.r)**2){if(s.hit)s.hit.add(e);applyHit(e,d,s.m,d.c);hurt(e,dm,d.fam)}}
     if(s.rico>0){if(!s.hit)s.hit=new Set();if(s.tg)s.hit.add(s.tg);spawnRico(s.x,s.y,d,s.m,s.rico,s.hit)}
   }else if(s.tg&&!s.tg.dead){
     const e=s.tg,hx=e.x,hy=e.y;if(s.hit)s.hit.add(e);
     applyHit(e,d,s.m,d.c);hurt(e,dm,d.fam);
+    if(!e.dead)sfx.hit(d,hx); // とどめでは破砕音を優先
     if(s.rico>0){if(!s.hit)s.hit=new Set([e]);spawnRico(hx,hy,d,s.m,s.rico,s.hit)}
   }else return;
   if(FX)impact(s);
@@ -439,7 +440,7 @@ function shotHit0(s){
 function update(dt){
   S.time+=dt;
   if(S.fuses&&S.fuses.length){for(const o of S.fuses){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of S.enemies)if(!e.dead&&(e.x-o.x)**2+(e.y-o.y)**2<(o.d.splash+e.r)**2)applyHit(e,o.d,o.m,o.d.c);blast(o.x,o.y,o.d.splash,o.dm,o.d,false);HIT=null}S.fuses=S.fuses.filter(o=>!o.done)}
-  if(S.echoes&&S.echoes.length){for(const o of S.echoes){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of inRange(o.x,o.y,o.R)){applyHit(e,o.ad,o.m,o.ad.c);hurt(e,o.ad.dmg*o.m*ECHO_POW,o.ad.fam)}HIT=null;if(FX){pulseFx(VIS[o.ad.id],o.x,o.y,o.R*.85,o.ad);sfx.shoot(o.ad)}}S.echoes=S.echoes.filter(o=>!o.done)}
+  if(S.echoes&&S.echoes.length){for(const o of S.echoes){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of inRange(o.x,o.y,o.R)){applyHit(e,o.ad,o.m,o.ad.c);hurt(e,o.ad.dmg*o.m*ECHO_POW,o.ad.fam)}HIT=null;if(FX){pulseFx(VIS[o.ad.id],o.x,o.y,o.R*.85,o.ad);sfx.shoot(o.ad,o.x)}}S.echoes=S.echoes.filter(o=>!o.done)}
   if(S.active){
     S.wt+=dt;
     if(S.bossAt!==null&&!S.warned&&S.wt>=S.bossAt-WARN_LEAD){S.warned=true;if(FX&&!S.warnFinal){S.warn=WARN_T;sfx.warn();buzz([60,80,60,80,60])}} // 夜の主が現れる少し前に警告（夜の王は専用のDANGERカットインに統合）
@@ -476,7 +477,7 @@ function update(dt){
     if(e.d>=e.P.len){
       if(e.type!=='boss'){leak(e);continue}
       // 主・王は通り抜けず、灯の前に居すわって攻撃する。その間に倒せば被害はそこまで
-      e.d=e.P.len;if(!e.siege){e.siege=true;e.atk=e.final?KING_SIEGE_FIRST:SIEGE_FIRST;e.hits=0;if(FX){floatText(CORE.x-60,CORE.y-46,TT('siege'),'#ff8a9a',FS.f2);sfx.wave(5)}}
+      e.d=e.P.len;if(!e.siege){e.siege=true;e.atk=e.final?KING_SIEGE_FIRST:SIEGE_FIRST;e.hits=0;if(FX){floatText(CORE.x-60,CORE.y-46,TT('siege'),'#ff8a9a',FS.f2);sfx.siege()}}
       if(!stopped)e.atk-=dt;if(e.lunge>0)e.lunge-=dt*4;
       if(!stopped&&e.atk<=0){e.atk+=e.atkEvery||siegeEvery(e);siegeHit(e);if(e.dead)continue}
     }else e.siege=false;
@@ -489,7 +490,14 @@ function update(dt){
     if(sl.path){ // 罠：上を通る敵にかかり続ける
       const d=ITEMS[it.id],tr=d.range*moonTrap(); // 月の恵み：深い罠
       if(d.boom){if(it.cd>0){it.cd-=dt;continue}if(S.enemies.some(e=>!e.dead&&!e.def.fly&&(e.x-sl.x)**2+(e.y-sl.y)**2<(d.range+e.r*.5)**2))explode(sl,d);continue} // 火薬：踏まれたら爆ぜて消える（地雷・地雷原は消えずに、しばらくするとまた爆ぜる）
-      for(const e of S.enemies){if(!e.dead&&!e.def.fly){if((e.x-sl.x)**2+(e.y-sl.y)**2<(tr+e.r*.5)**2)applyHit(e,d,enhM(it)*moonTrap(),d.c,sl);else if(e._mirSl===sl)e._mirSl=null}} // 飛ぶ敵は罠にかからない
+      let occupied=false;
+      for(const e of S.enemies){
+        if(e.dead||e.def.fly)continue;
+        if((e.x-sl.x)**2+(e.y-sl.y)**2<(tr+e.r*.5)**2){
+          occupied=true;applyHit(e,d,enhM(it)*moonTrap(),d.c,sl);
+        }else if(e._mirSl===sl)e._mirSl=null;
+      }
+      if(FX)sfx.trap(it,sl.x,occupied);
       continue;
     }
     towerFire(sl,it,dt);HIT=null;

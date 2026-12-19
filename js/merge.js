@@ -15,11 +15,11 @@ function explode(sl,d){ // 火薬：まわりの影すべてに大きな威力�
 }
 function blast(x,y,R,dmg,d,big){ // 爆発：まわり R の影すべてに dmg（火薬・地雷・爆弾）
   for(const e of S.enemies)if(!e.dead&&(e.x-x)**2+(e.y-y)**2<(R+e.r)**2)hurt(e,dmg,d.fam,d.id);
-  if(FX){ring(x,y,'#ffe45c',R,.45,4);ring(x,y,d.c,R*.6,.35,3);burst(x,y,d.c,big?28:18,220);sparks(x,y,'#ffd27a',big?24:14,300);shake(big?6:3);sfx.boom();if(big){buzz(30);floatText(x,y-26,TT('stBoom'),'#ffd27a',FS.f2)}}
+  if(FX){ring(x,y,'#ffe45c',R,.45,4);ring(x,y,d.c,R*.6,.35,3);burst(x,y,d.c,big?28:18,220);sparks(x,y,'#ffd27a',big?24:14,300);shake(big?6:3);sfx.hit(d,x);if(big){buzz(30);floatText(x,y-26,TT('stBoom'),'#ffd27a',FS.f2)}}
 }
 function useRelic(sl){ // 聖灰：砦へ運ぶと消えて灯がもどる
   const it=sl.item,d=it&&ITEMS[it.id];if(!d||d.kind!=='relic')return false;
-  sl.item=null;S.lives+=d.heal;S.coreHit=0;sfx.disc();buzz(20);
+  sl.item=null;S.lives+=d.heal;S.coreHit=0;sfx.heal(d);buzz(20);
   if(d.t===6)RankSix.cast(d,CORE.x,CORE.y,82);
   else if(FX){ring(CORE.x,CORE.y,d.c,70,.5,4);ring(CORE.x,CORE.y,'#ffe9a0',40,.35,2);burst(CORE.x,CORE.y,d.c,24,160);sparks(CORE.x,CORE.y,'#fffbe8',14,220)}
   floatText(CORE.x-6,CORE.y-34,TT('livesUp',d.heal),'#ffe9a0',FS.f3);
@@ -38,7 +38,7 @@ function dropOn0(from,to){
     if(!fits(it.id,to)){it.shake=.35;sfx.fail();floatText(to.x,to.y-30,TT(ITEMS[it.id].kind==='relic'?'useOnCore':to.path?'onlyTrap':'trapOnPath'),'#b9b1d0',FS.f2);return}
     to.item=it;from.item=null;it.s=1.3;it.sv=-2;it.cd=Math.max(it.cd,.15);it.chg=0;it.chgT=0;it.chgB=0;
     noteChal(it.id,to);
-    sfx.drop();ring(to.x,to.y,ITEMS[it.id].c,38,.3,2);buzz(8);
+    sfx.place(ITEMS[it.id],to);ring(to.x,to.y,ITEMS[it.id].c,38,.3,2);buzz(8);
     if(!to.bench)S.started=true;
     if(to.field&&S.tut<2)S.tut=2;
     return;
@@ -96,6 +96,7 @@ function enhance(sl){ // 選んでいる最高ランクを魔力で +1
 function mergeDone(f){
   const n=f.res,d=ITEMS[n.id];
   n.s=.25;n.sv=9;
+  materialCue(d,f.x,f.isNew?.26:.37,d.t===6?.52:.145);
   if(d.t===6){
     RankSix.forge(f.x,f.y,d);
     sfx.ascend(f.isNew);buzz([16,45,28]);
@@ -131,7 +132,7 @@ function spawnBase(id,b,to){ // 失敗したら理由（'full'／'mana'）を返
   if(S.tut===3)tutDone();
   if(to){if(!to.bench)S.started=true;if(to.field&&S.tut<2)S.tut=2}
   else it.fly=.55; // ボタンから作業台へ、光の尾を引いて飛ぶ
-  sfx.spawn(Math.max(0,BASES.indexOf(id))+ITEMS[id].t-1);tone(N(12+ITEMS[id].t*2),.18,'sine',.06,null,.16);buzz(10);
+  sfx.spawn(Math.max(0,BASES.indexOf(id))+ITEMS[id].t-1);materialCue(ITEMS[id],free.x,.32,to?.04:.22);buzz(10);
   if(FX){sparks(it.rx,it.ry,ITEMS[id].c,10,160);fx.push({ty:'land',x:free.x,y:free.y,color:ITEMS[id].c,t:to?0:-.22,dur:.7})}
   floatText(W-74,48,'−'+cost,'#ffb89a',FS.f2);S.manaBump=1;S.started2=true;
   if(!S.active)saveRun();
@@ -172,13 +173,13 @@ function undo(){
     if(a.items[i]!==it||a.lv[i]!==b.lv[i]){it.held=false;it.hide=0;it.fly=0;it.s=.6;it.sv=6;it.shake=0}});
   S.mana-=dm;S.lives-=dl;S.ws=b.ws;S.made=b.made;S.manaBump=1;
   if(dm)floatText(W-74,48,(dm>0?'−':'+')+Math.abs(dm),dm>0?'#ffb89a':'#e8c36a',FS.f2);
-  sfx.drop();tone(520,.12,'sine',.05,330);buzz(8);floatText(clamp(bx,70,W-70),b0.y-8,TT('undone'),'#cfc8e6',FS.f1);
+  sfx.undo();buzz(8);floatText(clamp(bx,70,W-70),b0.y-8,TT('undone'),'#cfc8e6',FS.f1);
   if(!S.active)saveRun();
 }
 function sell(slot){
   const it=slot.item;if(!it)return;
   const v=Math.floor(itemValue(it)/2);S.mana+=v;slot.item=null;
   const b=btn('trash');burst(b.x+b.w/2,b.y+b.h/2,'#8d86a3',14,100);floatText(b.x+b.w/2,b.y-8,'+'+v,'#e8c36a',FS.f2);
-  sfx.drop();tone(240,.2,'sine',.06,90);
+  sfx.sell();
   if(!S.active)saveRun();
 }
