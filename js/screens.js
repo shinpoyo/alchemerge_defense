@@ -11,6 +11,8 @@ const UI_PATHS={
   next:'M8 4L16 12L8 20'
 };
 const uiIcon=k=>`<svg class="uiIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="${UI_PATHS[k]}"/></svg>`;
+// クリア済みの星冠紋章（右上に添える。通常＝金／悪夢＝紅／深淵＝紫に CSS 変数で色づく）
+const clearCrest=()=>`<span class="clearMark" role="img" aria-label="${TT('cleared').replace(/^✦\s*/,'')}"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="cmFill" d="M6.2 21.5L4.5 11.8L10.1 15.2L14 9.2L17.9 15.2L23.5 11.8L21.8 21.5Z"/><path class="cmLine" d="M6.2 21.5L4.5 11.8L10.1 15.2L14 9.2L17.9 15.2L23.5 11.8L21.8 21.5ZM6.5 24.2H21.5"/><path class="cmStar" d="M14 1.6L15.1 4.4L17.9 5.5L15.1 6.6L14 9.4L12.9 6.6L10.1 5.5L12.9 4.4ZM14 15.3L15.6 17.4L14 19.5L12.4 17.4Z"/><circle class="cmStar" cx="4.5" cy="10.2" r="1.15"/><circle class="cmStar" cx="23.5" cy="10.2" r="1.15"/></svg></span>`;
 // タイトルの光粒。ゲームの乱数やフレーム更新には依存させない。
 $('.embers').innerHTML=Array.from({length:32},(_,i)=>
   `<i style="--x:${4+i*37%92}%;--y:${8+i*29%76}%;--delay:-${i*.71}s"></i>`).join('');
@@ -224,6 +226,7 @@ function renderCodexItems(){
 $('#bClose').onclick=()=>{sfx.ui();show(null)};
 function stagePreview(b,st){
   if(st.bg)b.style.setProperty('--scene',`url("${new URL(st.bg,document.baseURI).href}")`);
+  if(b.classList.contains('cleared'))b.insertAdjacentHTML('beforeend',clearCrest());
   b.insertAdjacentHTML('beforeend',uiIcon(b.disabled?'lock':'next'));
   const c=b.querySelector('canvas');
   const g=c.getContext('2d'),k=c.width/450;g.setTransform(k,0,0,k,0,-42*k);g.lineJoin=g.lineCap='round';
@@ -241,6 +244,7 @@ function openStages(){
   if(nightSel!==null){NIGHT=nightSel;nightSel=null} // 今日の挑戦から戻ったら、難易度の選択を挑戦の前に戻す
   NIGHT=toDiff(NIGHT);
   while(NIGHT&&!ORDER.some(i=>diffOpen(i,NIGHT)))NIGHT--; // 開いていない難易度が選ばれていたら、1 段ずつ下げる
+  $('#stages').dataset.diff=String(NIGHT);
   $('#dNorm').classList.toggle('on',!NIGHT);$('#dNight').classList.toggle('on',NIGHT===1);$('#dAbyss').classList.toggle('on',NIGHT===2);
   $('#dNight').disabled=!ORDER.some(i=>nightOpen(i));
   $('#dAbyss').disabled=!ORDER.some(i=>abyssOpen(i));
@@ -257,22 +261,24 @@ function openStages(){
   // 初めての人がいきなり難しいステージに入らないよう、宵の回廊をクリアするまでは一覧の最後に鍵つきで出す
   const dayOpen=rec(0,false).clear;
   const dayBtn=()=>{
-    const k=dayKey(),c=dailyNow(k),st=STAGES[c.stage],r=daily[k],b=document.createElement('button');b.className='stg day';b.disabled=!dayOpen;
+    const k=dayKey(),c=dailyNow(k),st=STAGES[c.stage],r=daily[k],clr=dayOpen&&!!(r&&r.clear),b=document.createElement('button');
+    b.className='stg day'+(clr?' cleared':'');b.disabled=!dayOpen;
     const date=new Date().toLocaleDateString(LANG==='ja'?'ja-JP':'en-US',{month:'short',day:'numeric'});
-    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('daily')}</b><span>${date}　${sn(st)}${dParen(+c.night)}</span><span>${!dayOpen?TT('dailyLocked'):r?`<em>${TT(r.clear?'dailyClear':'dailyBest',r.best)}</em>`:TT('dailyNew')}</span><span class="gift" style="color:#ffe9a0">✦ ${TT('mut_'+c.mut)}：${TT('mutD_'+c.mut)}</span></div>`;
+    const prog=!dayOpen?`<span>${TT('dailyLocked')}</span>`:r?`<span><em>${TT('dailyBest',r.best)}</em></span>`:'';
+    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${TT('daily')}</b><span>${date}　${sn(st)}${dParen(+c.night)}</span>${prog}<span class="gift" style="color:#ffe9a0">✦ ${TT('mut_'+c.mut)}：${TT('mutD_'+c.mut)}</span></div>`;
     stagePreview(b,st);
     b.onclick=()=>{audio();startDaily();show(null);sfx.merge(2)};
     box.appendChild(b);
   };
   if(dayOpen)dayBtn();
   ORDER.forEach((i,index)=>{const st=STAGES[i];
-    const open=diffOpen(i,NIGHT),r=rec(i,NIGHT),b=document.createElement('button');
-    b.className='stg';b.disabled=!open;
-    const state=!open?'':r.clear?`<em>${TT('cleared')}</em>`:r.best?TT('bestWave',r.best):TT('untried');
+    const open=diffOpen(i,NIGHT),r=rec(i,NIGHT),clr=open&&!!r.clear,b=document.createElement('button');
+    b.className='stg'+(clr?' cleared':'');b.disabled=!open;
+    const state=!open||clr?'':r.best?TT('bestWave',r.best):'';
     const gift=!NIGHT&&Object.keys(UNLOCK).find(id=>UNLOCK[id]===i&&!disc.has(id)); // このステージのクリアで届く基本元素（まだ持っていないもの）
     const bdg=Array.isArray(r.badges)&&r.badges.length?`<span class="gift" style="color:#ffe9a0">${r.badges.map(x=>'✦'+TT('badge_'+x)).join('　')}</span>`:'';
     const th=st.theme&&WAVE_THEMES[st.theme]?`<span class="gift" style="color:${WAVE_THEMES[st.theme].c}">◆ ${TT('th_'+st.theme)}</span>`:'';
-    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span>${state}</span>`:''}${th}${bdg}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
+    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span class="stProg">${state}</span>`:''}${th}${bdg}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
     b.querySelector('b').insertAdjacentHTML('afterbegin',`<i>${String(index+1).padStart(2,'0')}</i>`);
     stagePreview(b,st);
     b.onclick=()=>{audio();DAILY=null;STAGE=i;reset();show(null);sfx.merge(2)};
