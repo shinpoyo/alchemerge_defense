@@ -279,8 +279,8 @@ function drawBossBar1(e,dt,y){
   ctx.restore();
 }
 // 主が近づく警告：戦場のふちが赤く脈打ち、縞の帯が流れる
-function drawWarn(dt){
-  S.warn-=dt;const k=1-Math.max(0,S.warn)/WARN_T,a=k<.1?k/.1:k>.82?(1-k)/.18:1,T=performance.now()/1000,pu=.5+.5*Math.sin(T*11);
+function drawWarn(){
+  const k=1-S.warn/WARN_LEAD,a=k<.1?k/.1:k>.82?(1-k)/.18:1,T=performance.now()/1000,pu=.5+.5*Math.sin(T*11);
   let g=ctx.createRadialGradient(W/2,282,140,W/2,282,340);g.addColorStop(0,'rgba(255,42,74,0)');g.addColorStop(1,rgba('#ff2a4a',a*(.22+.2*pu)));ctx.fillStyle=g;ctx.fillRect(0,46,W,472);
   const y=150,h=46;ctx.globalAlpha=a;ctx.fillStyle='#14040a59';ctx.fillRect(0,y,W,h); // 帯は薄くして、下の塔や敵が透けて見えるように（2026-12-11）
   ctx.save();ctx.beginPath();ctx.rect(0,y,W,5);ctx.rect(0,y+h-5,W,5);ctx.clip();ctx.fillStyle='#ff3b6b';

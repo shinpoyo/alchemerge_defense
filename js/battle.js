@@ -72,7 +72,7 @@ function spawnEnemy(q){
 /* 主・王の段階：体力が半分を切ると怒り、足が速まり、入口から手下を呼ぶ。夜の王は 25% でさらに激昂し、灯への攻撃も早くなる。
    怒ると守りが甘くなり、受ける傷が同じ割合で増える（vul）。速くなったぶん早く倒れるので、倒れるまでに進む道のりはこれまでと変わらない */
 const KING_CALL_FIRST=2,KING_CALL_EVERY=2.5,KING_CALL_MANA=.2; // 夜の王がいる間に雑魚が湧く：最初の 1 体までの秒数／その後の間隔／落とす魔力（ふつうの雑魚の 2 割）
-const BOSS_BORN=.7,SPAWN_BORN=.25,WARN_T=2.6,WARN_LEAD=2.4; // 現れるときにふくらむ秒数／警告を出している秒数／現れる何秒前から警告するか
+const BOSS_BORN=.7,SPAWN_BORN=.25,WARN_LEAD=2.4; // 出現時にふくらむ秒数／主の出現何秒前から警告するか
 const BOSS_PH=[{spd:1,atk:1,vul:1},{at:.5,spd:1.15,atk:1,vul:1.15,call:4},{at:.25,spd:1.3,atk:.85,vul:1.3,call:6}]; // 3 段階目（体力 25%）は夜の王だけ
 function bossPhase(e){
   const k=e.hp/e.max,np=e.final&&k<=BOSS_PH[2].at?3:k<=BOSS_PH[1].at?2:1;
@@ -351,13 +351,13 @@ function towerFire(sl,it,dt){
   const d=ITEMS[it.id],b=it.buff,m=(b?1+b.buffD*moonBuff():1)*enhM(it)*soulM(it)*moonTower()*modMul('towerDmg',sl,it),rm=(b?1+b.buffR*moonBuff():1)*modMul('towerRate',sl,it),R=d.range*modMul('towerRange',sl,it),x=sl.x,y=sl.y; // m：ダメージの倍率、rm：攻撃速度の倍率（支援・月の恵み・MODS を含む）
   if(noAtk(d)){it.beamT.length=0;return}
   if(d.kind==='beam'&&!d.rate){
-    const ts=inRange(x,y,R,d.beams);it.beamT=ts;it.beamC=null;
+    const opening=!it.beamT.length,ts=inRange(x,y,R,d.beams);it.beamT=ts;it.beamC=null;
     if(!ts.length){idleChg(it,d,dt);it.cd=0;return}
     for(const e of ts){applyHit(e,d,m,d.c);hurt(e,d.dmg*m*rm*dt,d.fam);if(FX&&Math.random()<dt*14)sparks(e.x,e.y,d.c,1,90)}
     if((it.chg||0)>0){it.chgB=(it.chgB||0)+it.chg;it.chg=0;it.chgT=0;it.cd=0}
     if((it.chgB||0)>0){it.cd-=dt;if(it.cd<=0){it.chgB--;it.cd+=CHG_GAP;it.kick=1;
       for(const e of ts){applyHit(e,d,m,d.c);hurt(e,d.dmg*.5*m,d.fam);if(FX){fx.push({ty:'line',x,y,ex:e.x,ey:e.y,color:d.c,t:0,dur:.16});sparks(e.x,e.y,d.c,4,130)}}}}
-    if(ts.length){it.kick=Math.max(it.kick,.35);sfx.shoot(d,x)}
+    if(ts.length){it.kick=Math.max(it.kick,opening&&d.t===6?1:.35);sfx.shoot(d,x,opening)}
     return;
   }
   if(it.beamDur>0){it.beamDur-=dt;it.beamT=it.beamT.filter(e=>!e.dead);if(it.beamDur<=0)it.beamT.length=0}else it.beamT.length=0;
@@ -443,7 +443,15 @@ function update(dt){
   if(S.echoes&&S.echoes.length){for(const o of S.echoes){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of inRange(o.x,o.y,o.R)){applyHit(e,o.ad,o.m,o.ad.c);hurt(e,o.ad.dmg*o.m*ECHO_POW,o.ad.fam)}HIT=null;if(FX){pulseFx(VIS[o.ad.id],o.x,o.y,o.R*.85,o.ad);sfx.shoot(o.ad,o.x)}}S.echoes=S.echoes.filter(o=>!o.done)}
   if(S.active){
     S.wt+=dt;
-    if(S.bossAt!==null&&!S.warned&&S.wt>=S.bossAt-WARN_LEAD){S.warned=true;if(FX&&!S.warnFinal){S.warn=WARN_T;sfx.warn();buzz([60,80,60,80,60])}} // 夜の主が現れる少し前に警告（夜の王は専用のDANGERカットインに統合）
+    // 主の出現予定と同じ時計を使う。途中で速度変更・一時停止しても表示がずれない。
+    if(S.bossAt!==null&&!S.warnFinal&&(!S.warned||S.warn>0)){
+      const left=S.bossAt-S.wt;
+      if(left<=WARN_LEAD){
+        if(!S.warned&&FX&&left>0){sfx.warn();buzz([60,80,60,80,60])}
+        S.warned=true;S.warn=FX?Math.max(0,left):0;
+        if(left<=.06*S.speed)stopBossCue();
+      }
+    }
     while(S.queue.length&&S.queue[0].at<=S.wt)spawnEnemy(S.queue.shift());
     // 夜の王がいる間は、入口から雑魚が少しずつ湧きつづける（魔力は少しだけ）。王を倒すと、残りの敵は消えて波が終わる
     if(S.enemies.some(e=>e.final&&!e.dead)){S.kingCallT=(S.kingCallT??KING_CALL_FIRST)-dt;
@@ -520,7 +528,12 @@ function endWave(){
   else if(S.wave>rec().best){const prev=rec();prog[pkey()]=Object.assign({},prev,{best:S.wave,clear:prev.clear||S.wave>=maxWave()});save()}
   if(FX)checkAch();
   floatText(W/2,300,TT('waveDone',S.wave),'#ffe9a0',FS.f4);floatText(W/2,328,TT('manaPlus',bonus),'#e8c36a',FS.f2);
-  sfx.waveEnd();
   if(FX)for(let i=0;i<5;i++)fx.push({ty:'mana',x:W/2+rnd(-40,40),y:330,cx:W/2+rnd(-80,80),cy:200,t:-i*.06,dur:.7});
-  if(S.wave>=maxWave()&&!S.endless){clearRun();S.newBase=DAILY?null:checkUnlock();if(FX)save();victory()}else{saveRun();if(moonOffer())saveRun()}
+  if(S.wave>=maxWave()&&!S.endless){
+    clearRun();S.newBase=DAILY?null:checkUnlock();if(FX)save();victory();
+  }else{
+    saveRun();
+    if(moonOffer())saveRun();
+    else sfx.waveEnd();
+  }
 }

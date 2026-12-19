@@ -2,8 +2,9 @@
 // クリア・ゲームオーバー・基本元素の取得演出（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 /* ---------------- クリア・ゲームオーバー ---------------- */
 const FW=['#ffe9a0','#ff9ae0','#8fe6ff','#b98cff','#7df0c0','#ff6a3d','#ffffff','#ffd23c'];
+const VICTORY_BEAT=.65; // 王の撃破音と最後の鐘を聴かせてから、光の柱とファンファーレへ
 function victory(){
-  S.cleared=true;S.cele=.0001;S.slowmo=0;S.flash=1;S.flashC='#fff6d8';shake(14);
+  S.cleared=true;S.cele=0;S.slowmo=0;
   if(!FX)return;
   if(!DAILY&&S.lives>=DIFF[NIGHT].lives)grantAch('flawless'); // 今日の挑戦のクリアは数えない（「はじめての夜明け」などと同じ扱い）
   let gotB=[];
@@ -14,18 +15,22 @@ function victory(){
     if(cur.size)r.badges=[...cur];
     if(gotB.length)save();
   }
+  const game=S;
+  setTimeout(()=>{if(S!==game||!S.cleared||S.endless)return;
+    const mv=mvpOf(),bTxt=gotB.length?`<br><span style="color:#ffe9a0">✦ ${TT('badgeGot',gotB.map(b=>TT('badge_'+b)).join('・'))}</span>`:'';
+    $('#t2').innerHTML=spanify(TT('dawn'));$('#clearSub').innerHTML=TT('clearSub',maxWave(),disc.size,TOTAL)+bTxt+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'')+(S.newBase?`<br><em class="nb" style="color:${ITEMS[S.newBase].c}">${TT('baseArrive',nm(ITEMS[S.newBase]))}</em>`:'');
+    if(S.newBase){shopShow(S.newBase);SHOP.dotT[1]=6}
+    show('clear');
+    if(S.newBase)baseGetOpen(S.newBase)},1500);
+}
+function victoryBurst(){
+  S.flash=1;S.flashC='#fff6d8';shake(14);
   sfx.clear();buzz([40,60,40,60,120]);
   // 置いてある塔すべてから光の柱
   for(const sl of slots)if(sl.item){const c=ITEMS[sl.item.id].c;ring(sl.x,sl.y,c,90,.9,4);
     for(let i=0;i<26;i++)P(sl.x+rnd(-8,8),sl.y,rnd(-25,25),rnd(-520,-160),rnd(.6,1.4),rnd(4,8),c,{drag:.6});sl.item.sv=10}
   for(let i=0;i<7;i++)ring(W/2,300,FW[i],140+i*60,.8+i*.14,5,10);
   for(let i=0;i<160;i++)confetti(rnd(W),rnd(-260,0));
-  setTimeout(()=>{if(!S.cleared)return;
-    const mv=mvpOf(),bTxt=gotB.length?`<br><span style="color:#ffe9a0">✦ ${TT('badgeGot',gotB.map(b=>TT('badge_'+b)).join('・'))}</span>`:'';
-    $('#t2').innerHTML=spanify(TT('dawn'));$('#clearSub').innerHTML=TT('clearSub',maxWave(),disc.size,TOTAL)+bTxt+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'')+(S.newBase?`<br><em class="nb" style="color:${ITEMS[S.newBase].c}">${TT('baseArrive',nm(ITEMS[S.newBase]))}</em>`:'');
-    if(S.newBase){shopShow(S.newBase);SHOP.dotT[1]=6}
-    show('clear');
-    if(S.newBase)baseGetOpen(S.newBase)},1500);
 }
 /* 基本元素の取得演出：暗転 → 放射光とパーティクル → 元素がポップイン → 小見出しと名前 → 1.5 秒後に「タップで閉じる」。
    タップで元素が素材パレットの位置へ飛び、クリア画面（すでに下に出ている）が見える。イントロ中のタップは、タップ待ちまで飛ばす */
@@ -102,7 +107,11 @@ function firework(x,y,color){
   if(kind>.6)for(let i=0;i<24;i++){const a=rnd(TAU),v=rnd(20,90);P(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(1.4,2.4),3,'#ffe9a0',{g:70,drag:.7,tw:1})}
 }
 function celebrate(dt){
-  S.cele+=dt;S.dawn=Math.min(1,S.dawn+dt*.25);
+  const prev=S.cele;
+  S.cele+=dt;
+  if(S.cele<VICTORY_BEAT||!FX)return;
+  if(prev<VICTORY_BEAT)victoryBurst();
+  S.dawn=Math.min(1,S.dawn+dt*.25);
   S.rocketT-=dt;
   if(S.rocketT<=0){
     S.rocketT=S.cele<5?rnd(.1,.3):rnd(.35,.8);
@@ -112,6 +121,7 @@ function celebrate(dt){
   if(Math.random()<dt*10)P(rnd(W),rnd(60,520),0,rnd(-20,-60),rnd(1,2),rnd(3,6),pick(FW),{tw:1,drag:.2});
 }
 function gameOver(){
+  stopBossCue();
   clearRun();S.over=true;S.active=false;S.warn=0;S.hitstop=0;S.shake=18;S.flash=.8;S.flashC='#ff2a4a';
   if(!FX)return;
   save();
