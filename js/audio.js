@@ -164,7 +164,7 @@ function combatSpace(m){
 }
 const soundPan=x=>clamp((x/W-.5)*.76,-.38,.38);
 const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame',ragnarok:'flame',phoenix:'flame',crater:'flame',heat:'flame',wisp:'flame',
-  water:'water',river:'water',sea:'water',steam:'water',tsunami:'water',mist:'water',
+  water:'water',river:'water',sea:'water',ocean:'water',steam:'water',tsunami:'water',deluge:'water',leviathan:'water',ryujin:'water',mist:'water',
   earth:'earth',rock:'earth',mountain:'earth',peak:'earth',sand:'earth',quicksand:'earth',sandstorm:'earth',golem:'earth',colossus:'earth',swamp:'earth',
   wind:'wind',gust:'wind',tornado:'wind',typhoon:'wind',fujin:'wind',
   bolt:'volt',inazuma:'volt',cataclysm:'volt',magnet:'volt',railgun:'volt',
@@ -172,7 +172,7 @@ const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame'
   miasma:'poison',spore:'poison',bog:'poison',abyss:'poison',
   curse:'dark',reaper:'dark',obsidian:'earth',
   iron:'metal',titan:'metal',engine:'metal',
-  star:'light',stone:'light',dragon:'dragon',
+  star:'light',stone:'light',dragon:'dragon',dragonking:'dragon',calamitydragon:'flame',mechadragon:'metal',
   hotspring:'water',raincloud:'water',geyser:'water',plasma:'volt',thunderbird:'volt',eel:'volt',raijin:'volt',thunderlord:'volt',eternity:'dark',
   glacier:'ice',icicle:'ice',iceage:'ice',volcano:'flame',eruption:'flame',blueflame:'flame',mud:'earth',
   tank:'metal',katana:'metal',fortress:'metal',wraith:'dark',hyakki:'dark',forest:'poison',yggdrasil:'light',holysword:'light',myth:'light',
@@ -211,16 +211,16 @@ const SHOT_SOUND={flame:'blaze',dragon:'dragon',water:'water',poison:'poison',ea
 const MATERIAL={
   fire:'fire',flame:'flame',glass:'glass',
   steam:'steam',mist:'steam',hotspring:'steam',geyser:'steam',heat:'steam',
-  sea:'surf',tsunami:'surf',poseidon:'surf',uzushio:'surf',raincloud:'rain',
+  sea:'surf',ocean:'surf',tsunami:'surf',deluge:'surf',poseidon:'surf',uzushio:'surf',leviathan:'surf',raincloud:'rain',
   hai:'sand',sand:'sand',sandstorm:'sand',desert:'sand',quicksand:'sand',sunadokei:'sand',kaname:'earth',
   gem:'chime',crystal:'chime',mirror:'chime',obsidian:'blade',katana:'blade',holysword:'blade',
-  engine:'steel',tank:'burst',titan:'burst',fortress:'burst',bakudan:'steel',daibakuhatsu:'steel',
+  engine:'steel',tank:'burst',titan:'burst',fortress:'burst',mechadragon:'burst',bakudan:'steel',daibakuhatsu:'steel',
   laser:'beam',ray:'beam',photon:'beam',bigbang:'burst',supernova:'burst',
   fue:'flute',kusabue:'flute',shirabe:'flute',koto:'strings',wakon:'strings',tengaku:'strings',
   taiko:'taiko',jibiki:'taiko',jishin:'earth',yamabiko:'taiko',goon:'burst',tenchi:'taiko',
   juka:'dark',komoriuta:'dream',siren:'spirit',chinkonka:'spirit',soukyoku:'strings',
   sanbika:'spirit',shukufuku:'light',hanabi:'fireworks',shakudama:'fireworks',
-  hitodama:'blaze',akuma:'dark',maou:'dragon',akuryo:'dark',hougyoku:'chime'
+  hitodama:'blaze',akuma:'dark',maou:'dragon',akuryo:'dark',hougyoku:'chime',ryujin:'dragon',calamitydragon:'dragon'
 };
 function elementKey(d){
   // 万華鏡は発射のたびに選ばれた属性で鳴らす。

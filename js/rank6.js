@@ -164,17 +164,17 @@ const RankSix=(()=>{
   }
 
   // 広域攻撃を敵・塔より先に描く。短時間の連射は同じ発射点の波動を更新する。
-  function cast(d,x,y,r,pts){
+  function cast(d,x,y,r,pts,a=0){
     if(!FX)return;
     const minor=d.kind==='ward',pulse=d.kind==='pulse';
-    const dur=minor?.52:pts?.39:pulse?.86:d.kind==='relic'?1:.58;
+    const dur=minor?.52:pts?.39:d.kind==='pierce'?.52:pulse?.86:d.kind==='relic'?1:.58;
     let count=0;
     for(let i=fx.length-1;i>=0;i--){
       const f=fx[i];
       if(f.ty!=='sixCast'||f.minor!==minor)continue;
       if((pulse&&f.id===d.id&&f.x===x&&f.y===y)||++count>=10)fx.splice(i,1);
     }
-    FXP({ty:'sixCast',id:d.id,x,y,r,pts,dur,minor});
+    FXP({ty:'sixCast',id:d.id,x,y,r,pts,a,dur,minor});
   }
   function field(){
     let large=0,active=false;
@@ -188,7 +188,7 @@ const RankSix=(()=>{
       ctx.save();ctx.translate(f.x,f.y);
       ctx.globalAlpha*=Math.min(1,(1-k)*1.9)*(f.minor?1:1/Math.sqrt(Math.max(1,large*.7)));
       if(f.pts)chain(f,t);
-      else spells[f.id](f.r,p,t);
+      else spells[f.id](f.r,p,t,f.a);
       ctx.restore();
     }
     ctx.restore();
@@ -334,20 +334,122 @@ const RankSix=(()=>{
       facet(ctx,w-5,2,2.5,12,ivory);
     }
   }
+  function tideBeast(r,p,t){
+    const w=r*(.55+.45*p);
+    light(0,0,r,'#1e9cff',.62);
+    ctx.beginPath();ctx.arc(0,0,w,0,TAU);ctx.fillStyle='#0932686e';ctx.fill();
+    arc(w,'#8ae6ff',2.2);arc(w*.74,'#38c4ff',1.6);arc(w*.45,ivory,1.1);
+    ctx.rotate(-t*2.4);
+    for(let i=0;i<6;i++){
+      ctx.rotate(step);
+      const reach=r*(.45+.55*p);
+      ctx.beginPath();ctx.moveTo(22,0);
+      ctx.bezierCurveTo(reach*.35,-reach*.48,reach*.88,-reach*.42,reach,0);
+      ctx.bezierCurveTo(reach*.72,-reach*.18,reach*.34,-reach*.24,22,0);
+      ctx.fillStyle=i%2?'#29b4ff78':'#7ceeff66';ctx.fill();stroke('#b8f4ff',1.5);
+      facet(ctx,reach*.86,-8,4,16,ivory);
+      if(i%2===0){light(reach,0,26,'#5cd8ff',.75);glint(reach,0,10)}
+    }
+  }
+  function dragonBreath(r,p,t,a=0){
+    const len=r*(.35+.65*p);
+    ctx.rotate(a);
+    light(0,0,46,'#ffb84a',.72);
+    ctx.save();ctx.rotate(TAU/4);
+    for(const side of [-1,1])wing(side,44,'#ff8c2a80',gold,.35);
+    ctx.restore();
+    const g=ctx.createLinearGradient(0,0,len,0);
+    g.addColorStop(0,'#fff8d6');g.addColorStop(.38,'#ffbe42');g.addColorStop(.82,'#ff4a1a');g.addColorStop(1,'rgba(255,74,26,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(0,-7);ctx.quadraticCurveTo(len*.5,-24*(1-t*.35),len,-10);
+    ctx.lineTo(len+18,0);ctx.lineTo(len,10);ctx.quadraticCurveTo(len*.5,24*(1-t*.35),0,7);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(len,0);stroke('#fff8e0',7*(1-t*.45));
+    for(let i=1;i<=3;i++){
+      const x=len*i/3.6,ry=18+i*5+p*10;
+      ctx.beginPath();ctx.ellipse(x,0,6+p*4,ry,0,0,TAU);stroke(i%2?gold:ivory,1.6);
+      glint(x,-ry*.65,7,gold);glint(x,ry*.65,7,ivory);
+    }
+    light(len,0,42,'#ff9a30',.82);glint(len,0,16);
+  }
+  function dragonTorrent(r,p,t,a=0){
+    const len=r*(.32+.68*p);
+    ctx.rotate(a);
+    light(0,0,42,'#4ae8d8',.75);arc(22,'#a8fff4',1.4);
+    const g=ctx.createLinearGradient(0,0,len,0);
+    g.addColorStop(0,'#e8fffb');g.addColorStop(.45,'#4ae8d8');g.addColorStop(.85,'#2684ff');g.addColorStop(1,'rgba(38,132,255,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(0,-6);ctx.quadraticCurveTo(len*.5,-21,len,-8);
+    ctx.lineTo(len+14,0);ctx.lineTo(len,8);ctx.quadraticCurveTo(len*.5,21,0,6);ctx.closePath();ctx.fill();
+    for(const side of [-1,1]){
+      ctx.beginPath();
+      for(let i=0;i<=24;i++){
+        const u=i/24,x=len*u,y=Math.sin(u*TAU*2.2-t*14)*16*side*Math.sin(u*Math.PI);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      stroke(side>0?'#b8fff6':'#64c4ff',2.8);
+    }
+    for(let i=1;i<=3;i++){
+      const x=len*i/3.4;
+      ctx.beginPath();ctx.arc(x,0,17+p*8,-.9,.9);stroke(ivory,2);
+      glint(x,0,9,'#c8fff8');
+    }
+    light(len,0,38,'#4ae8d8',.8);glint(len,0,14,'#e8fffb');
+  }
+  function calamityImpact(r,p,t){
+    const w=r*p;
+    light(0,0,r*1.1,'#ff2a5a',.82);
+    ctx.beginPath();ctx.arc(0,0,w*.88,0,TAU);ctx.fillStyle='#24061899';ctx.fill();
+    arc(w,'#ff4268',2.4);arc(w*.84,'#d078ff',1.4);
+    ctx.rotate(-t*1.2);
+    polygon(6,w*.68,0,w*.34);stroke('#ff8ca8',1.6);
+    for(let i=0;i<6;i++){
+      ctx.rotate(step);
+      facet(ctx,w*.72,0,w*.38,5,'#ff385c');
+      facet(ctx,w*.74,0,w*.26,2,ivory);
+      light(w,0,20,'#c040ff',.7);glint(w,0,9,'#ffd0dc');
+    }
+  }
+  function mechaImpact(r,p,t){
+    const w=r*p;
+    light(0,0,r,'#88d8ff',.75);
+    arc(w,'#d8e8ff',2.2);arc(w*.76,gold,1.2);
+    ctx.save();ctx.rotate(t*1.5);polygon(6,w*.92);stroke('#a8d8ff',2);ctx.restore();
+    ctx.save();ctx.rotate(-t*2);polygon(6,w*.56);stroke(ivory,1.4);ctx.restore();
+    for(let i=0;i<6;i++){
+      ctx.rotate(step);
+      facet(ctx,w*.66,0,w*.36,3.2,'#c8dcff');
+      facet(ctx,w*.96,0,6,2.2,gold);
+      glint(w,0,8,'#e8f6ff');
+    }
+    light(0,0,w*.45,ivory,.85);
+  }
   function shot(s){
     ctx.save();clipField();ctx.translate(s.x,s.y-s.h);ctx.rotate(s.a);
+    const id=s.d.id;
     if(!reducedMotion.matches){
-      const myth=s.d.id==='myth',len=myth?108:54;
+      const len=id==='myth'?108:id==='calamitydragon'?92:id==='mechadragon'?68:54;
+      const col=id==='myth'?'#ffa32b':id==='calamitydragon'?'#ff2e5c':id==='mechadragon'?'#88d8ff':'#ff5022';
       const tail=ctx.createLinearGradient(-len,0,0,0);
-      tail.addColorStop(0,rgba(s.d.c,0));tail.addColorStop(1,myth?'#ffa32b':'#ff5022');
+      tail.addColorStop(0,rgba(s.d.c,0));tail.addColorStop(1,col);
       for(let i=-1;i<=1;i++){
-        ctx.beginPath();ctx.moveTo(-len,i*13);ctx.quadraticCurveTo(-len*.5,i*5,0,0);
+        ctx.beginPath();ctx.moveTo(-len,i*(id==='mechadragon'?8:13));ctx.quadraticCurveTo(-len*.5,i*5,0,0);
         stroke(tail,i?2:7);
       }
     }
-    if(s.d.id==='myth'){
+    if(id==='myth'){
       light(0,0,29,'#ffad38');facet(ctx,-24,0,49,6,gold);facet(ctx,-15,0,36,2,ivory);
       facet(ctx,-10,0,3,15,ivory);glint(10,0,11);
+    }else if(id==='calamitydragon'){
+      light(0,0,34,'#ff2a5a');
+      ctx.save();ctx.rotate(TAU/4);
+      for(const side of [-1,1])wing(side,30,'#2b0718d8','#ff4268',.62);
+      ctx.restore();
+      ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fillStyle='#1a0512';ctx.fill();stroke('#ff4268',2);
+      facet(ctx,2,0,12,4,'#ff7a98');glint(8,0,11,'#ffd6e0');
+    }else if(id==='mechadragon'){
+      light(0,0,26,'#7cd4ff');
+      facet(ctx,-6,0,26,6,'#6e7e98');facet(ctx,0,0,22,4,'#dce8f8');facet(ctx,4,0,14,1.8,ivory);
+      facet(ctx,-12,-8,10,2.5,gold);facet(ctx,-12,8,10,2.5,gold);glint(12,0,9,'#bfeaff');
     }else{
       light(-5,0,28,'#ff5516');
       ctx.rotate(TAU/4);
@@ -444,7 +546,9 @@ const RankSix=(()=>{
   const spells={
     bigbang:nova,doomsday:clock,gaia:earth,chaos:(r,p,t)=>vortex(r,p,t,true),
     kamikaze:vortex,tenchi:resonance,slumber:dream,lucifer:eclipse,
-    myth:judgment,rinne:rebirth,seiiki:purify,hougyoku:treasure,elixir:flower
+    myth:judgment,rinne:rebirth,seiiki:purify,hougyoku:treasure,elixir:flower,
+    leviathan:tideBeast,dragonking:dragonBreath,ryujin:dragonTorrent,
+    calamitydragon:calamityImpact,mechadragon:mechaImpact
   };
   return {cast,field,forge,discovery,discoveryBand,halo,beam,shot,trap};
 })();

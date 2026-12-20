@@ -90,7 +90,7 @@ function bossPhase(e){
 /* 属性シナジー：ある系統の直撃で影に状態をかけ、その状態の影は別の系統から SYN_MUL 倍の傷を受ける。ボスは持続が半分。状態は戦闘中のみ（セーブには入れない）
    from：おもにかける系統（目安）　by：かける元素　to：よく効く系統　k：影の残り秒数　st：状態名　c：色。組は 2 系統の元素で自分にかからないように選ぶ（MULTI を見る） */
 const SYN_MUL=1.5,SYN_T=2.5;
-const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','raincloud','geyser','tsunami','typhoon','uzushio','poseidon','swamp','mud','bottomless','awa','shabondama']}, // 濡れ：雷と氷の両方がよく効く
+const SYN=[{to:['volt','ice'],k:'wetT',st:'stWet',c:'#6ab8ff',by:['sea','ocean','raincloud','geyser','tsunami','deluge','typhoon','uzushio','poseidon','leviathan','ryujin','swamp','mud','bottomless','awa','shabondama']}, // 濡れ：雷と氷の両方がよく効く
   {to:['earth'],k:'britT',st:'stBrit',c:'#e8f6ff',by:['blizzard','frost','iceage','absolutezero','sabi','fuka','shinshoku','iseki','permafrost']}, // ひび割れ：土で砕ける
   {to:['water'],k:'dryT',st:'stDry',c:'#f0d08a',by:['gust','tornado','sandstorm','fujin','kanbatsu','kouya']}, // 乾き：乾いた土や砂は水で崩れる
   {to:['flame'],k:'tinderT',st:'stTinder',c:'#ff9a4a',by:['leaves','kinosei','spore','swamp','bog']}, // 火種：木の葉・胞子・沼のガスなど燃えるものをまとわせる

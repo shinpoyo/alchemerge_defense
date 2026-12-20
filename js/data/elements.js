@@ -110,6 +110,7 @@ const ITEMS={
   colossus:{name:'巨像',    t:4,c:'#e0b888',kind:'pulse',dmg:190,rate:.6,  range:85, knock:18,                  desc:'近くの敵をまとめて叩き返す'},
   sun:     {name:'太陽',    t:4,c:'#ffc23c',kind:'pulse',dmg:60, rate:1,   range:130,dot:40,dotT:3,             desc:'広くまわりを灼く'},
   tsunami: {name:'津波',    t:4,c:'#4a9cff',kind:'pierce',dmg:130,rate:.8, range:170,slow:.5,slowT:2,           desc:'一直線に押し流す'}, // 海＋地震（2026-12-18。それまでは海＋海）
+  ocean:   {name:'大洋',    t:4,c:'#2678e8',kind:'bolt', dmg:120,rate:.75, range:145,splash:75,slow:.45,slowT:1.8,desc:'果てしない大うねりで広く飲みこみ、遅くする'}, // 海＋海（2026-12-20）
   peak:    {name:'霊峰',    t:4,c:'#d8b890',kind:'bolt', dmg:340,rate:.45, range:130,splash:75,                 desc:'すべてを押しつぶす'},
   typhoon: {name:'台風',    t:4,c:'#8af0d8',kind:'pulse',dmg:55, rate:2,   range:125,slow:.3,slowT:1,           desc:'まわりを吹き荒らす'}, // 竜巻＋竜巻／雨雲＋竜巻（2026-12-18。それまでの海＋竜巻は渦潮にした）
   // 渦潮：海＋竜巻。whirl：誘惑（lure）と同じ動き（塔のいちばん近くの道へ引き寄せて止める）を、渦の見た目と「巻きこみ」の名前で出す
@@ -132,6 +133,7 @@ const ITEMS={
   holysword:{name:'聖剣',   t:5,c:'#fff2b0',kind:'pierce',dmg:620,rate:1.1,range:210,                          desc:'光の刃で貫く'},
   galaxy:  {name:'銀河',    t:5,c:'#c8a8ff',kind:'beam', dmg:260,          range:200,beams:3,                   desc:'星の帯で焼き払う'},
   poseidon:{name:'海神',    t:5,c:'#3a9cff',kind:'pierce',dmg:560,rate:1,  range:205,slow:.5,slowT:2,           desc:'大波で一直線に押し流す'},
+  deluge:  {name:'大洪水',  t:5,c:'#2f96ff',kind:'pulse',dmg:220,rate:.85, range:165,slow:.55,slowT:1.8,knock:10,desc:'すべてを押し流す大洪水。広く遅くし、押し戻す'}, // 大洋＋渦潮（2026-12-20）
   absolutezero:{name:'絶対零度',t:5,c:'#e0f8ff',kind:'pulse',dmg:160,rate:.8,range:150,slow:.75,slowT:1.5,stop:1.5,desc:'すべてを止める冷気'},
   solarflare:{name:'紅炎',  t:5,c:'#ff7a3a',kind:'pulse',dmg:200,rate:.8,  range:155,dot:70,dotT:3,             desc:'灼熱の炎を噴き上げる'},
   kyoshin: {name:'巨神',    t:5,c:'#d8b080',kind:'pulse',dmg:450,rate:.6,  range:100,knock:20,                  desc:'大地を踏みならし、押し返す'},
@@ -159,6 +161,11 @@ const ITEMS={
   gaia:    {name:'地母神',  t:6,c:'#b8e08a',kind:'pulse',dmg:420,rate:.8,  range:175,slow:.5,slowT:1.5,dot:100,dotT:3,desc:'大地が敵を飲みこむ'},
   chaos:   {name:'混沌',    t:6,c:'#e08aff',kind:'pulse',dmg:500,rate:.8,  range:175,dot:120,dotT:3,slow:.6,slowT:1.2,desc:'炎と氷が渦を巻く'},
   mugen:   {name:'無間地獄',    t:6,c:'#ff4a6a',kind:'trap',                   range:44, slow:.88,slowT:.3,dot:400,dotT:2.5,curse:1.6,knock:8,desc:'罠：抜け出せない地獄'},
+  leviathan:{name:'リヴァイアサン',t:6,c:'#38c4ff',kind:'pulse',dmg:440,rate:.85,range:195,slow:.6,slowT:2,knock:10,desc:'海を統べる巨獣。大潮流で広く飲みこみ、押し戻す'}, // 海神＋大洪水（2026-12-20）
+  dragonking:{name:'竜王',  t:6,c:'#ffb84a',kind:'pierce',dmg:1650,rate:1.2,range:245,dot:280,dotT:3,          desc:'竜の頂点。黄金の炎の息吹で一直線に焼き貫く'}, // 竜＋竜（2026-12-20）
+  ryujin:  {name:'龍神',    t:6,c:'#4ae8d8',kind:'pierce',dmg:1050,rate:1, range:230,slow:.6,slowT:2.2,knock:12,desc:'海と雲を統べる神龍。奔流の息吹で貫き、押し流す'}, // 竜＋海神（2026-12-20）
+  calamitydragon:{name:'災厄竜',t:6,c:'#ff4268',kind:'bolt',dmg:680,rate:1.3,range:225,splash:90,dot:100,dotT:3,curse:1.4,desc:'滅びを呼ぶ紅黒の竜。災いの隕石を降らせ、焼き呪う'}, // 竜＋終焉（2026-12-20）
+  mechadragon:{name:'機竜', t:6,c:'#c8d6e8',kind:'bolt', dmg:760,rate:1.5, range:225,splash:80,chg:5,rust:1,    desc:'鋼の鎧をまとう機械の竜。蓄えた砲火を一斉に放ち、鎧を砕く'}, // 竜＋要塞（2026-12-20）
   // 特別な効果を持つ元素。聖灰・浄めの霧・竜の宝玉は浄めたり宝が残ったりして★が上がり、錆は崩れて★が下がる
   elixir:  {name:'エリクサー',t:6,c:'#ffd8f0',kind:'relic',range:0,heal:5,desc:'砦へ運ぶと灯が 5 もどる'}, // 賢者の石＋世界樹（2026-11-29）
   seihai:  {name:'聖灰',    t:5,c:'#f4e6c8',kind:'relic',range:0,heal:2,desc:'砦へ運ぶと灯が 2 もどる'},
@@ -290,7 +297,7 @@ const ITEMS={
 for(const k in ITEMS)ITEMS[k].id=k;
 /* 呪い：命を削る（毎秒、最大体力の一定割合）。curse の値（1.2〜1.6）から割合を決める。ほかの元素には「受ける傷が増える」効果はない（2026-11-23 に廃止） */
 const DRAIN_K=.05,DRAIN_BOSS=.3,DRAIN_T=4;
-for(const k of['tomb','curse','vampire','wraith','shinso','reaper','abyss','hyakki','naraku','hellmouth','mugen','kosenjo','ninetails','juka','muma','akuryo','akuma','maou']){const d=ITEMS[k];d.drain=+((d.curse-1)*DRAIN_K).toFixed(4);delete d.curse}
+for(const k of['tomb','curse','vampire','wraith','shinso','reaper','abyss','hyakki','naraku','hellmouth','mugen','kosenjo','ninetails','juka','muma','akuryo','akuma','maou','calamitydragon']){const d=ITEMS[k];d.drain=+((d.curse-1)*DRAIN_K).toFixed(4);delete d.curse}
 const RECIPES=[
   // おなじもの同士
   ['fire','fire','flame'],['water','water','river'],['earth','earth','rock'],['wind','wind','gust'],
@@ -298,7 +305,7 @@ const RECIPES=[
   ['bog','bog','mire'],['crater','crater','purgatory'],['frost','frost','permafrost'],
   ['purgatory','mire','hellmouth'],['permafrost','jikuu','stasis'],
   ['swamp','swamp','bog'],['sand','sand','quicksand'],['lava','lava','crater'],
-  ['inferno','inferno','sun'],['mountain','mountain','peak'],['tornado','tornado','typhoon'], // 海＋海＝津波 は、海＋地震＝津波 にした（2026-12-18。音の元素のところ）
+  ['inferno','inferno','sun'],['sea','sea','ocean'],['mountain','mountain','peak'],['tornado','tornado','typhoon'], // 海＋海＝大洋（2026-12-20。津波は海＋地震）
   // ちがうもの同士
   ['fire','water','steam'],['fire','earth','lava'],['fire','wind','bolt'],
   ['water','earth','swamp'],['water','wind','ice'],['earth','wind','sand'],
@@ -309,7 +316,7 @@ const RECIPES=[
   ['flame','rock','iron'],['river','gust','mist'],['rock','sand','golem'],['gust','sand','sandstorm'],['flame','swamp','wisp'],
   ['bolt','rock','magnet'],['swamp','gust','spore'],['flame','gust','heat'],['river','ice','frost'],
   ['iron','magnet','railgun'],['golem','mountain','colossus'],
-  ['star','abyss','stone'],['cataclysm','titan','ragnarok'],['sun','typhoon','phoenix'],['tsunami','peak','dragon'],
+  ['star','abyss','stone'],['cataclysm','titan','ragnarok'],['sun','typhoon','phoenix'],['seaserpent','eruption','dragon'], // 竜は 海蛇＋噴火 にした（2026-12-20。それまでは津波＋霊峰）
   // 図鑑の追加分
   ['lava','water','hotspring'],['steam','gust','raincloud'],['bolt','flame','plasma'],['rock','ice','glacier'],['lava','rock','volcano'],
   ['sand','river','mud'],['gust','bolt','thunderbird'],['flame','ice','blueflame'],['steam','rock','geyser'],['ice','gust','icicle'],['bolt','river','eel'],
@@ -323,6 +330,8 @@ const RECIPES=[
   ['typhoon','typhoon','fujin'],['fujin','thunderlord','fujinraijin'],['foxfire','wraith','ninetails'],['particle','railgun','photon'],
   ['galaxy','galaxy','cosmos'],['poseidon','fujin','kamikaze'],['ninetails','phoenix','rinne'],['kyoshin','yggdrasil','gaia'],['absolutezero','solarflare','chaos'],
   ['naraku','stasis','mugen'],
+  ['ocean','seaserpent','poseidon'],['ocean','uzushio','deluge'],['poseidon','deluge','leviathan'],
+  ['dragon','dragon','dragonking'],['dragon','poseidon','ryujin'],['dragon','ragnarok','calamitydragon'],['dragon','fortress','mechadragon'],
   // もう 1 つの作り方（名前から想像できる組み合わせ）
   ['venom','swamp','bog'],['venom','steam','miasma'],['tomb','shadow','curse'],['tomb','flame','wisp'],['thicket','swamp','spore'],
   ['gem','ice','crystal'],['sand','swamp','quicksand'],['steam','river','mist'],['twilight','shadow','nightfall'],['bat','tomb','vampire'],
@@ -331,7 +340,7 @@ const RECIPES=[
   ['bog','toxin','mire'],['jungle','jungle','forest'],['nightfall','curse','abyss'],['holylight','nightfall','star'],['holylight','inferno','sun'],
   ['holylight','laser','tenkou'],['jungle','mist','jukai'],['raincloud','tornado','typhoon'],['volcano','volcano','eruption'],['glacier','glacier','iceage'],
   ['thunderbird','thunderbird','raijin'],
-  ['forest','jukai','yggdrasil'],['sun','sun','solarflare'],['star','star','galaxy'],['tsunami','tsunami','poseidon'],['raijin','raijin','thunderlord'],
+  ['forest','jukai','yggdrasil'],['sun','sun','solarflare'],['star','star','galaxy'],['raijin','raijin','thunderlord'],
   // 木・光・闇（あとから解放される基本元素）
   ['wood','wood','thicket'],['wood','fire','charcoal'],['wood','water','flower'],['wood','wind','leaves'],
   ['light','light','flash'],['light','fire','ray'],['light','earth','gem'],
