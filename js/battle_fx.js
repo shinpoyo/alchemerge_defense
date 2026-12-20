@@ -4,12 +4,12 @@
 /* ---------------- 攻撃の見た目（元素ごと） ----------------
    VIS：その元素の攻撃をどう描くか。弾の形・当たったときの演出・波動や貫通の形を決める */
 const VIS={
-  fire:'fireball',flame:'fireball',phoenix:'feather',wisp:'ghost',water:'drop',sea:'wave',
+  fire:'fireball',flame:'fireball',phoenix:'feather',wisp:'ghost',water:'drop',sea:'wave',ocean:'wave',
   earth:'rock',rock:'rock',mountain:'rock',peak:'rock',wind:'blade',gust:'blade',sand:'grain',desert:'grain',
   lava:'glob',ice:'shard',engine:'bullet',crystal:'snipe',curse:'hex',iron:'slug',sabi:'slug',fushoku:'slug',spore:'puff',titan:'shell',ragnarok:'meteor',reaper:'scythe',
-  steam:'steam',river:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',uzushio:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
+  steam:'steam',river:'ripple',deluge:'ripple',leviathan:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',uzushio:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
   miasma:'fog',abyss:'fog',mist:'fog',golem:'slam',colossus:'slam',
-  obsidian:'blade2',tsunami:'tide',heat:'heat',railgun:'rail',dragon:'breath',
+  obsidian:'blade2',tsunami:'tide',ryujin:'tide',heat:'heat',railgun:'rail',dragon:'breath',dragonking:'breath',calamitydragon:'meteor',mechadragon:'bullet',
   hotspring:'steam',raincloud:'rain',glacier:'rock',volcano:'glob',blueflame:'fireball',geyser:'geyser',icicle:'blade2',
   tank:'shell',wraith:'ghost',forest:'fog',iceage:'snow',eruption:'glob',katana:'blade2',
   fortress:'shell',hyakki:'fog',yggdrasil:'fog',holysword:'rail',myth:'meteor',
@@ -99,7 +99,7 @@ function pulseFx(v,x,y,R,d){ // まわりへの波動
   const c=d.c;
   switch(v){
     case'steam':for(let i=0;i<10;i++){const a=rnd(TAU),r=rnd(R*.3,R);smoke(x+Math.cos(a)*r,y+Math.sin(a)*r*.8,'#e6ecf6',1,4,11,.9,.55)}ring(x,y,c,R,.4,1.5,10);break;
-    case'ripple':for(let i=0;i<3;i++)FXP({ty:'ring',x,y,color:i?c:'#ffffff',r0:8,r1:R,dur:.5,lw:3-i*.7,t:-i*.11});drops(x,y,c,6,150);break;
+    case'ripple':for(let i=0;i<3;i++)FXP({ty:'ring',x,y,color:i?c:'#ffffff',r0:8,r1:R,dur:.5,lw:3-i*.7,t:-i*.11});drops(x,y,c,d.id==='deluge'?18:6,d.id==='deluge'?220:150);if(d.id==='deluge')FXP({ty:'pool',x,y,r:R,color:c,dur:.75});break;
     case'flames':for(let i=0;i<16;i++){const a=i/16*TAU+rnd(.2),r=R*rnd(.55,1);flameP(x+Math.cos(a)*r,y+Math.sin(a)*r,c,1,3)}ring(x,y,c,R,.35,3,10);FXP({ty:'pool',x,y,r:R,color:'#ff5a1a',dur:.7});break;
     case'rays':FXP({ty:'rays',x,y,r:R,color:c,dur:.4});P(x,y,0,0,.3,R*.9,'#fff3c0');break;
     case'spin':FXP({ty:'spin',x,y,r:R,color:c,dur:.5,a:rnd(TAU),grit:d.id==='sandstorm'});break;
@@ -114,6 +114,7 @@ function pulseFx(v,x,y,R,d){ // まわりへの波動
   }
 }
 function pierceFx(v,x,y,ex,ey,d,a){ // 一直線に貫く攻撃
+  if(d.t===6)return RankSix.cast(d,x,y,Math.hypot(ex-x,ey-y),null,a);
   const c=d.c,L=Math.hypot(ex-x,ey-y);
   switch(v){
     case'blade2':FXP({ty:'proj',x,y,ex,ey,a,color:c,dur:.2});break;
