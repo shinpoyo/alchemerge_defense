@@ -58,7 +58,10 @@ addLang({
   th_meteor:['星雨の高速群（魂集めが有効）','Meteor Rush (Soul Scaling)'],
   th_finale:['全軍総力戦（全系統の集大成）','All-Out Finale (All Families Combined)'],
 });
-const waveHp=w=>HP0*GROW_BY[waveTier()]**(w-1)*STAGES[STAGE].hp*DIFF[NIGHT].hp*modMul('enemyHp',w);
+// ★ごとの威力の見直し（2026-12-21、TIER_POW）で、序盤の★1〜2 は強く、終盤の★4〜6 は弱くなったので、敵の体力もその波でおもに使う★に合わせる
+// その波までに入る魔力（初め約 60、1 波ごとに 38+12×波）から、塔 1 本あたりの★をおおまかに見積もる（1 波目 ★1・5 波目 ★3・10 波目 ★4.5・15 波目 ★5.5・20 波目 ★6）
+const tierHp=w=>{const m=60+38*(w-1)+6*w*(w-1),T=clamp(1+Math.log2(m/80),1,MAX_T),i=Math.floor(T),f=T-i;return TIER_HP[i]**(1-f)*TIER_HP[Math.min(MAX_T,i+1)]**f};
+const waveHp=w=>HP0*GROW_BY[waveTier()]**(w-1)*tierHp(w)*STAGES[STAGE].hp*DIFF[NIGHT].hp*modMul('enemyHp',w);
 function buildWave(w){
   const q=[];let t=0;
   const st=STAGES[STAGE],th=WAVE_THEMES[st.theme]||WAVE_THEMES.basic;
