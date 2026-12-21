@@ -10,7 +10,7 @@ const VIS={
   steam:'steam',river:'ripple',deluge:'ripple',leviathan:'ripple',inferno:'flames',sun:'rays',tornado:'spin',typhoon:'spin',uzushio:'spin',fujin:'spin',kamikaze:'spin',sandstorm:'spin',blizzard:'snow',
   miasma:'fog',abyss:'fog',mist:'fog',golem:'slam',colossus:'slam',
   obsidian:'blade2',tsunami:'tide',ryujin:'tide',heat:'heat',railgun:'rail',dragon:'breath',dragonking:'breath',calamitydragon:'meteor',mechadragon:'bullet',
-  hotspring:'steam',raincloud:'rain',glacier:'rock',volcano:'glob',blueflame:'fireball',geyser:'geyser',icicle:'blade2',
+  raincloud:'rain',glacier:'rock',volcano:'glob',blueflame:'fireball',geyser:'geyser',icicle:'blade2',
   tank:'shell',wraith:'ghost',forest:'fog',iceage:'snow',eruption:'glob',katana:'blade2',
   fortress:'shell',hyakki:'fog',yggdrasil:'fog',holysword:'rail',myth:'meteor',
   icespear:'blade2',foxfire:'ghost',poseidon:'tide',absolutezero:'snow',solarflare:'flames',kyoshin:'slam',ninetails:'ghost',

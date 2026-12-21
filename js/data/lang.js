@@ -188,7 +188,7 @@ const EN={ // 英語の名前と説明
   fushoku:['Corrosion','Rusts armor and pours in poison'],seiiki:['Sanctuary','Silences foes inside and sears them clean'],
   kiyome:['Purifying Mist','Keeps nearby foes silenced'],hougyoku:['Dragon Orb','Foes slain nearby drop double mana'],
   kaname:['Keystone','Drops a heavy sealing stone'],flameward:['Fire Ward','Foes inside take ×1.2 damage from Fire attacks'],waterward:['Water Ward','Foes inside take ×1.2 damage from Water attacks'],earthward:['Earth Ward','Foes inside take ×1.2 damage from Earth attacks'],windward:['Wind Ward','Foes inside take ×1.2 damage from Wind attacks'],voltward:['Lightning Ward','Foes inside take ×1.2 damage from Lightning attacks'],iceward:['Ice Ward','Foes inside take ×1.2 damage from Ice attacks'],poisonward:['Poison Ward','Foes inside take ×1.2 damage from Poison attacks'],darkward:['Dark Ward','Foes inside take ×1.2 damage from Dark attacks'],lightward:['Light Ward','Foes inside take ×1.2 damage from Light attacks'],woodward:['Wood Ward','Foes inside take ×1.2 damage from Wood attacks'],
-  hotspring:['Hot Spring','Trap: boils and slows foes'],raincloud:['Rain Cloud','Wide rain that slows'],plasma:['Plasma','Burning bolt jumps to 4; charges when idle'],
+  raincloud:['Rain Cloud','Wide rain that slows'],plasma:['Plasma','Burning bolt jumps to 4; charges when idle'],
   glacier:['Glacier','Drops ice that chills'],volcano:['Volcano','Rains burning rocks'],mud:['Mud','Trap: slows foes in the mire'],
   thunderbird:['Thunderbird','Strikes 4 from the sky'],blueflame:['Blue Flame','Cold fire burns and chills'],geyser:['Geyser','Blasts foes back; charges when idle'],
   icicle:['Icicle','Pierces a line and chills'],eel:['Eel','Shocks and slows'],
