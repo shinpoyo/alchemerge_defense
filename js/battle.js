@@ -313,6 +313,7 @@ const KALEIDO=[
   {fam:'light',c:'#fff2a0',dmg:310,splash:52},
   {fam:'dark', c:'#c070ff',dmg:250,drain:.0225,splash:38},
 ];
+for(const k of KALEIDO){k.dmg*=TIER_HP[5];if(k.dot)k.dot*=TIER_HP[5]} // ★5 の威力の見直し（2026-12-21、js/data/elements.js の TIER_POW）に合わせる
 const MIRROR_T=4,MIRROR_HI=.5; // 鏡は自分（★4）より★の高い塔を、威力を半分にして映す
 // 鏡：射程内にいる攻撃系タワー（support / trap / mirror 以外）から最もティアが高いものを選ぶ
 function findMirrorSrc(sl,R){

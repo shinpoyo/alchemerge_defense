@@ -400,8 +400,18 @@ const UNLOCK={wood:0,light:1,dark:14,sound:2,time:6,dream:11,soul:3,void:15}; //
 // 並び順では 宵の回廊→木、螺旋の庭→光、十字の辻→闇、双つの門→音、砂時計の峠→時、光の届かぬ森→夢、三叉の谷→魂、星降りの道→無。王の間と最果ての祭壇は空き
 // ★ごとの威力の倍率（2026-11-26）：★が上がるごとの強さの差をなだらかにする。攻撃する塔のダメージ（dmg）と燃やすダメージ（dot）だけにかける。射程・速さ・遅くする効果・値段は変えない
 // それまでは魔力あたりの威力が ★1〜3 でほぼ横ばい、★4 から急に強かった（雑魚が出口の近くで消えて、低い★を並べる意味がなかった）
-const TIER_POW={1:1.2,2:1.15,3:1.05,4:.85,5:.75,6:.55};
-for(const id in ITEMS){const d=ITEMS[id];if(['bolt','pulse','beam','chain','pierce'].includes(d.kind)){const m=TIER_POW[d.t]||1;if(d.dmg)d.dmg*=m;if(d.dot)d.dot*=m}}
+// ★N は「錬成に使う ★N-1 をふたつ並べる」より少し弱くする（2026-12-21。目安は約 0.9 倍）
+// それまでは ★N が ★N-1 ふたつの約 1.1〜1.3 倍で、錬成するほど得だった（それまでの倍率は ★1 1.2・★2 1.15・★3 1.05・★4 .85・★5 .75・★6 .55）
+// ★3 をそのままにして、★1〜2 を強く、★4〜6 を弱くした。TIER_HP はそれまでとの比（同じ★の罠・結界のダメージと、敵の体力の合わせにも使う）
+const TIER_POW={1:2.3,2:1.47,3:1.05,4:.6,5:.4,6:.245};
+const TIER_HP={1:2.3/1.2,2:1.47/1.15,3:1,4:.6/.85,5:.4/.75,6:.245/.55};
+for(const id in ITEMS){const d=ITEMS[id];if(['bolt','pulse','beam','chain','pierce'].includes(d.kind)){const m=TIER_POW[d.t]||1;if(d.dmg)d.dmg*=m;if(d.dot)d.dot*=m}
+  else if(d.kind==='trap'||d.kind==='ward'){const m=TIER_HP[d.t]||1;if(d.dot)d.dot*=m;if(d.boom)d.boom*=m;if(d.dps)d.dps*=m}} // 罠・結界は★ごとの威力の倍率をかけていなかったので、変えた比だけかける
+// 元素ごとの威力の手直し（2026-12-21）：材料ふたつと比べて弱すぎる・強すぎる元素を少しだけ寄せる（効果を持たない、ダメージだけの元素に限る）
+// 例：レーザーは光線ふたつの約 0.4 倍、巨砲は材料ふたつの約 2.6 倍だった。dmg と dot にかける
+const ELEM_POW={laser:1.2,shadow:1.2,sand:1.2,iron:1.2,glass:1.15,obsidian:1.15,
+  kusabue:.8,titan:.8,shakudama:.8,tornado:.8,phoenix:.8,shinshoku:.8,crystal:.8,tank:.85,katana:.85,ragnarok:.85,ray:.85,blackflame:.85};
+for(const id in ELEM_POW){const d=ITEMS[id],m=ELEM_POW[id];if(d.dmg)d.dmg*=m;if(d.dot)d.dot*=m}
 // 系統ごとの威力の倍率（2026-12-07）：あとで解放する系統ほど、ゆるやかに強くする（解放の順に 1 段ごと +3%）
 // それまでは逆に、最初からある系統（炎・水・土・風・雷・氷）がいちばん強く、魂・無などが弱かった
 // 倍率は「最初の系統の塔 4 本＋試す塔 1 本で、本当の波（鎧・主・王入り）を守れる敵の体力」で測り、目標（最初の系統の平均×(1+0.03×段)）に届く値にした
