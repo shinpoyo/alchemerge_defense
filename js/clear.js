@@ -120,6 +120,15 @@ function celebrate(dt){
   if(S.cele<9)for(let i=0;i<(S.cele<4?3:1);i++)if(Math.random()<dt*40)confetti(rnd(W),-10);
   if(Math.random()<dt*10)P(rnd(W),rnd(60,520),0,rnd(-20,-60),rnd(1,2),rnd(3,6),pick(FW),{tw:1,drag:.2});
 }
+function finishCelebration(){
+  // 夜明けと打ち上げ済みの花火を、次の波の準備画面に持ち越さない。
+  S.cele=0;S.dawn=0;S.rocketT=0;S.flash=0;S.shake=0;
+  parts.length=0;
+  // 錬成の完了処理なども fx に入っているので、花火と光の輪だけを除く。
+  for(let i=fx.length-1;i>=0;i--){
+    if(fx[i].ty==='rocket'||fx[i].ty==='ring')fx.splice(i,1);
+  }
+}
 function gameOver(){
   stopBossCue();
   clearRun();S.over=true;S.active=false;S.warn=0;S.hitstop=0;S.shake=18;S.flash=.8;S.flashC='#ff2a4a';
