@@ -72,7 +72,6 @@ const ITEMS={
   vampire: {name:'吸血鬼',  t:3,c:'#e05a7a',kind:'bolt', dmg:20, rate:1.6, range:135,curse:1.3,   desc:'血を吸い、呪う'}, // 名前に合わない効き目を外した（2026-11-29）
   toxin:   {name:'猛毒',    t:3,c:'#a8f04a',kind:'bolt', dmg:6,  rate:1.2, range:125,dot:22,dotT:4,             desc:'強い毒で倒す'},
   gokuen:  {name:'獄炎',    t:3,c:'#b04aff',kind:'bolt', dmg:16, rate:1.1, range:130,splash:35,dot:26,dotT:3,   desc:'地獄の黒い炎'},
-  hotspring:{name:'温泉',   t:3,c:'#7ad8e8',kind:'trap',                   range:36, slow:.45,slowT:.3,dot:16,dotT:2,desc:'罠：茹でて遅くする'}, // 名前から塔より罠が合うので罠にした（2026-11-29）
   raincloud:{name:'雨雲',   t:3,c:'#8aa8d8',kind:'pulse',dmg:10, rate:1.3, range:115,slow:.35,slowT:1.2,      desc:'広く雨を降らせて遅くする'},
   plasma:  {name:'プラズマ',t:3,c:'#ff7ae0',kind:'chain',dmg:24, rate:1,   range:125,chain:4,dot:8,dotT:2,chg:5,desc:'4体に跳ねる稲妻。蓄電し連射'},
   glacier: {name:'氷河',    t:3,c:'#9ad8ff',kind:'bolt', dmg:55, rate:.5,  range:110,splash:45,slow:.45,slowT:1.5,desc:'氷塊を落として凍えさせる'},
@@ -170,7 +169,7 @@ const ITEMS={
   elixir:  {name:'エリクサー',t:6,c:'#ffd8f0',kind:'relic',range:0,heal:5,desc:'砦へ運ぶと灯が 5 もどる'}, // 賢者の石＋世界樹（2026-11-29）
   seihai:  {name:'聖灰',    t:5,c:'#f4e6c8',kind:'relic',range:0,heal:2,desc:'砦へ運ぶと灯が 2 もどる'},
   kayaku:  {name:'火薬',    t:3,c:'#e8503a',kind:'trap', range:30,boom:150,splash:70, desc:'罠：踏まれると大きく爆ぜて、消える'},
-  jirai:   {name:'地雷',    t:4,c:'#d8603a',kind:'trap', range:30,boom:320,splash:72,rearm:2.2, desc:'罠：踏まれると爆ぜる。消えずに、しばらくするとまた爆ぜる'}, // 火薬＋穴（2026-12-07）
+  jirai:   {name:'地雷',    t:4,c:'#d8603a',kind:'trap', range:30,boom:320,splash:72,rearm:2.2, desc:'罠：踏まれると爆ぜる。消えずに、しばらくするとまた爆ぜる'}, // 火薬＋古戦場（2026-12-21。それまでは火薬＋穴）
   jiraigen:{name:'地雷原',  t:5,c:'#e8703a',kind:'trap', range:38,boom:720,splash:92,rearm:1.6, desc:'罠：一面に埋まった地雷。踏まれるたびに広く爆ぜる'}, // 地雷＋地雷（2026-12-07）
   bakudan: {name:'爆弾',    t:4,c:'#ff7a4a',kind:'bolt', dmg:230,rate:.6, range:140,splash:78,fuse:.6, desc:'爆弾を投げこむ。少し遅れて大きく爆ぜる'}, // 火薬＋鉄（2026-12-07）
   daibakuhatsu:{name:'大爆発',t:5,c:'#ff6a3a',kind:'bolt', dmg:560,rate:.5, range:150,splash:105,fuse:.8, desc:'大きな爆弾を投げこむ。少し遅れて、広く爆ぜる'}, // 爆弾＋爆弾（2026-12-07）
@@ -318,7 +317,7 @@ const RECIPES=[
   ['iron','magnet','railgun'],['golem','mountain','colossus'],
   ['star','abyss','stone'],['cataclysm','titan','ragnarok'],['sun','typhoon','phoenix'],['seaserpent','eruption','dragon'], // 竜は 海蛇＋噴火 にした（2026-12-20。それまでは津波＋霊峰）
   // 図鑑の追加分
-  ['lava','water','hotspring'],['steam','gust','raincloud'],['bolt','flame','plasma'],['rock','ice','glacier'],['lava','rock','volcano'],
+  ['steam','gust','raincloud'],['bolt','flame','plasma'],['rock','ice','glacier'],['lava','rock','volcano'],
   ['sand','river','mud'],['gust','bolt','thunderbird'],['flame','ice','blueflame'],['steam','rock','geyser'],['ice','gust','icicle'],['bolt','river','eel'],
   ['engine','iron','tank'],['spore','mist','forest'],['blizzard','glacier','iceage'],['volcano','inferno','eruption'],
   ['thunderbird','inazuma','raijin'],['obsidian','iron','katana'],
@@ -358,7 +357,7 @@ const RECIPES=[
   ['sekken','sekken','awa'],['cement','raincloud','concrete'],['awa','awa','shabondama'],
   // 浄めたり、宝が残ったりするもの（特別な効果。錬成でしか作れない）
   ['shinso','tenkou','seihai'],['stone','yggdrasil','elixir'],['wraith','tenkou','kiyome'],['dragon','holysword','hougyoku'],
-  ['sabi','venom','fushoku'],['charcoal','flame','kayaku'],['kayaku','ana','jirai'],['jirai','jirai','jiraigen'],['kayaku','iron','bakudan'],['bakudan','bakudan','daibakuhatsu'],['star','bakudan','supernova'],['daibakuhatsu','blackhole','bigbang'],['sabi','thorn','barbwire'],['sabi','tomb','kosenjo'],['sabi','twilight','haikyo'],['miasma','bog','ekibyo'],['kiyome','holysword','seiiki'],
+  ['sabi','venom','fushoku'],['charcoal','flame','kayaku'],['kayaku','kosenjo','jirai'],['jirai','jirai','jiraigen'],['kayaku','iron','bakudan'],['bakudan','bakudan','daibakuhatsu'],['star','bakudan','supernova'],['daibakuhatsu','blackhole','bigbang'],['sabi','thorn','barbwire'],['sabi','tomb','kosenjo'],['sabi','twilight','haikyo'],['miasma','bog','ekibyo'],['kiyome','holysword','seiiki'], // 地雷は 火薬＋古戦場（★3どうし。2026-12-21）
   // 誰でも知っている弱点・結末で崩れて、★が下がるもの（吸血鬼＋聖光＝灰 の仲間）
   ['iron','raincloud','sabi'],['iron','yuukyuu','sabi'],['iceage','sun','water'],['golem','raincloud','earth'],
   // 音（基本元素）と、音から作る元素

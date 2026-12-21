@@ -63,7 +63,7 @@ function clearRun(){if(RUN&&FX){RUN=null;save()}}
 const retiredItems=new Map();
 for(const [t,towers,traps] of [
   [2,['rainbow','aurora','firefly','hamon','fossil','nenrin','hidokei','gentou','shinkuu','seijaku','nukegara'],['root']],
-  [3,['diamond','hotaru','seseragi','orgel','raimei','kohaku','chisou','kagee','shinkuuha','mummy'],['pond','thornwall','nendo','doukutsu']],
+  [3,['diamond','hotaru','seseragi','orgel','raimei','kohaku','chisou','kagee','shinkuuha','mummy'],['pond','thornwall','nendo','doukutsu','hotspring']],
   [4,['ryugu','thunderstorm','storm','matsuribayashi','ancient'],['antlion','sekka']],
   [5,['mateki'],['paradise']],
   [6,['genesis'],[]]

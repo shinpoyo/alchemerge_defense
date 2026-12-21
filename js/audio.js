@@ -173,7 +173,7 @@ const FAMOF={fire:'flame',flame:'flame',inferno:'flame',lava:'flame',sun:'flame'
   curse:'dark',reaper:'dark',obsidian:'earth',
   iron:'metal',titan:'metal',engine:'metal',
   star:'light',stone:'light',dragon:'dragon',dragonking:'dragon',calamitydragon:'flame',mechadragon:'metal',
-  hotspring:'water',raincloud:'water',geyser:'water',plasma:'volt',thunderbird:'volt',eel:'volt',raijin:'volt',thunderlord:'volt',eternity:'dark',
+  raincloud:'water',geyser:'water',plasma:'volt',thunderbird:'volt',eel:'volt',raijin:'volt',thunderlord:'volt',eternity:'dark',
   glacier:'ice',icicle:'ice',iceage:'ice',volcano:'flame',eruption:'flame',blueflame:'flame',mud:'earth',
   tank:'metal',katana:'metal',fortress:'metal',wraith:'dark',hyakki:'dark',forest:'poison',yggdrasil:'light',holysword:'light',myth:'light',
   seaserpent:'water',poseidon:'water',fujinraijin:'volt',kamikaze:'wind',particle:'light',photon:'light',galaxy:'light',cosmos:'light',
@@ -193,7 +193,7 @@ Object.assign(FAMOF,{void:'void',kanbatsu:'void',ana:'void',kuukyo:'void',kouya:
 // 鋼・竜の系統はなくした（無系統）。発射音の音色だけは元のまま残す
 const TONE={};for(const k in FAMOF)if(FAMOF[k]==='metal'||FAMOF[k]==='dragon'){TONE[k]=FAMOF[k];delete FAMOF[k]}
 // 2 つの系統を持つ元素（先に書いたほうが音色の系統）。鎧・結界・属性シナジーは、どれか 1 つが当てはまれば働く
-const MULTI={supernova:['light','flame'],bigbang:['flame','void'],blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','flame'],blueflame:['flame','ice'],hotspring:['water','flame'],
+const MULTI={supernova:['light','flame'],bigbang:['flame','void'],blackflame:['flame','dark'],wisp:['flame','dark'],plasma:['volt','flame'],blueflame:['flame','ice'],
   cataclysm:['volt','ice'],typhoon:['wind','water'],uzushio:['water','wind'],sun:['flame','light'],
   forest:['wood','poison'],abyss:['poison','dark'],yggdrasil:['wood','light'],kagerou:['light','flame'],
   photon:['light','volt'],hellmouth:['flame','poison'],chaos:['flame','ice'],fujinraijin:['volt','wind'],eternity:['dark','volt'],mugen:['dark','ice'],
@@ -210,7 +210,7 @@ const SHOT_SOUND={flame:'blaze',dragon:'dragon',water:'water',poison:'poison',ea
 // 攻撃の当たり方と、実際に鳴っている物を分ける。例：連鎖する草笛にも笛の息を残す。
 const MATERIAL={
   fire:'fire',flame:'flame',glass:'glass',
-  steam:'steam',mist:'steam',hotspring:'steam',geyser:'steam',heat:'steam',
+  steam:'steam',mist:'steam',geyser:'steam',heat:'steam',
   sea:'surf',ocean:'surf',tsunami:'surf',deluge:'surf',poseidon:'surf',uzushio:'surf',leviathan:'surf',raincloud:'rain',
   hai:'sand',sand:'sand',sandstorm:'sand',desert:'sand',quicksand:'sand',sunadokei:'sand',kaname:'earth',
   gem:'chime',crystal:'chime',mirror:'chime',obsidian:'blade',katana:'blade',holysword:'blade',

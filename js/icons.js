@@ -126,8 +126,6 @@ const ICON={
     g.fillStyle='#8ad8ff';dot(g,0,-6.5,2.2);g.fillStyle='#ff6a3a';dot(g,0,6.5,2.2);g.lineWidth=1.4;g.beginPath();g.arc(0,0,13,0,TAU);g.stroke()},
   mugen(g,c){g.fillStyle='#14060c';dot(g,0,0,10);for(let i=0;i<8;i++){const a=i/8*TAU;g.save();g.translate(Math.cos(a)*11,Math.sin(a)*11);g.rotate(a+Math.PI/2);g.scale(.32,.32);flame(g);g.fill();g.restore()}
     g.strokeStyle='#a8a0b8';g.lineWidth=2;line(g,-6,-6,6,6);line(g,6,-6,-6,6);g.fillStyle=c;dot(g,0,0,2)},
-  hotspring(g,c){g.fillStyle=rgba(c,.55);g.beginPath();g.ellipse(0,8,13.5,6,0,0,TAU);g.fill();g.lineWidth=1.6;g.stroke();
-    g.strokeStyle='#eef4fb';g.lineWidth=2.2;for(const x of[-6,0,6]){g.beginPath();g.moveTo(x,4);g.bezierCurveTo(x-4,-1,x+4,-5,x,-12);g.stroke()}},
   raincloud(g,c){g.fillStyle='#b9c4dc';cloud(g,-6);g.strokeStyle=c;g.lineWidth=2;for(const[x,y]of[[-8,5],[-2,8],[4,5],[10,8],[-5,12],[7,13]])line(g,x,y,x-2,y+4)},
   plasma(g,c){g.lineWidth=1.8;for(let i=0;i<5;i++){const a=i/5*TAU+.3;g.beginPath();g.moveTo(Math.cos(a)*5,Math.sin(a)*5);
       g.lineTo(Math.cos(a+.35)*9,Math.sin(a+.35)*9);g.lineTo(Math.cos(a-.1)*11.5,Math.sin(a-.1)*11.5);g.lineTo(Math.cos(a+.25)*14,Math.sin(a+.25)*14);g.stroke()}
