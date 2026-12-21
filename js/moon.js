@@ -99,7 +99,7 @@ function moonApply(k){
   S.moon.got.push(k);S.moon.pend=null;UNDO=null;moonBusy=false;$('#moon').classList.remove('chosen');show(null);
   const b=moonBase(k),c=moonColor(k),cx=W/2,cy=260;
   if(b==='kindle')S.lives+=MOON_KINDLE;
-  if(b==='red'){S.lives=Math.max(1,S.lives-MOON_RED_LIVES);S.coreHit=1}
+  if(b==='red'){loseLives(Math.min(MOON_RED_LIVES,S.lives-1));S.coreHit=1} // 灯は 1 より下げない
   if(FX){
     fx.push({ty:'moonbeam',x:cx,y:cy,color:c,t:0,dur:1.6});
     S.flash=.4;S.flashC=c;shake(b==='red'?9:5);
