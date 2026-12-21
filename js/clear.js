@@ -6,19 +6,11 @@ const VICTORY_BEAT=.65; // 王の撃破音と最後の鐘を聴かせてから�
 function victory(){
   S.cleared=true;S.cele=0;S.slowmo=0;
   if(!FX)return;
-  if(!DAILY&&S.lives>=DIFF[NIGHT].lives)grantAch('flawless'); // 今日の挑戦のクリアは数えない（「はじめての夜明け」などと同じ扱い）
-  let gotB=[];
-  if(!DAILY&&S.chal){
-    const k=pkey(),r=prog[k]||(prog[k]={best:maxWave(),clear:true});
-    const cur=new Set(Array.isArray(r.badges)?r.badges:[]);
-    for(const b of BADGES)if(S.chal[b]&&!cur.has(b)){cur.add(b);gotB.push(b)}
-    if(cur.size)r.badges=[...cur];
-    if(gotB.length)save();
-  }
+  checkFeats();
   const game=S;
   setTimeout(()=>{if(S!==game||!S.cleared||S.endless)return;
-    const mv=mvpOf(),bTxt=gotB.length?`<br><span style="color:#ffe9a0">✦ ${TT('badgeGot',gotB.map(b=>TT('badge_'+b)).join('・'))}</span>`:'';
-    $('#t2').innerHTML=spanify(TT('dawn'));$('#clearSub').innerHTML=TT('clearSub',maxWave(),disc.size,TOTAL)+bTxt+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'')+(S.newBase?`<br><em class="nb" style="color:${ITEMS[S.newBase].c}">${TT('baseArrive',nm(ITEMS[S.newBase]))}</em>`:'');
+    const mv=mvpOf();
+    $('#t2').innerHTML=spanify(TT('dawn'));$('#clearSub').innerHTML=TT('clearSub',maxWave(),disc.size,TOTAL)+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'')+(S.newBase?`<br><em class="nb" style="color:${ITEMS[S.newBase].c}">${TT('baseArrive',nm(ITEMS[S.newBase]))}</em>`:'');
     if(S.newBase){shopShow(S.newBase);SHOP.dotT[1]=6}
     show('clear');
     if(S.newBase)baseGetOpen(S.newBase)},1500);

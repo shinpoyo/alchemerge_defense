@@ -26,6 +26,7 @@ function earlyCall(){ // 敵が出切ったあとに次の波を前倒しで呼�
   const eb=earlyBonus(),wb=12+3*S.wave;
   S.mana+=wb+eb;S.manaBump=1;
   for(const e of S.enemies)if(!e.dead)e.prev=1; // 早呼びの代償：いま残っている敵がいなくなるまで一覧から呼び出せない
+  if(S.feat)S.feat.early++;
   if(FX)stats.waves++;
   if(DAILY)dailyRecord(S.wave);
   else if(S.wave>rec().best){prog[pkey()]={best:S.wave,clear:rec().clear||S.wave>=maxWave()};save()}
@@ -243,7 +244,7 @@ function kill(e){
   foeKill(e);
   stats.kills++;if(boss){const pair=e.final&&S.enemies.some(q=>q!==e&&q.final&&!q.dead); // 夜の王が2体のときは、2体目を倒したときに1回と数える
     if(!pair){stats.bosses++;if(e.final)stats.kings++}
-    if(!DAILY){grantAch('firstBoss');if(e.final)grantAch('king')}} // 主・王の実績は、ふつうのステージで倒したときだけ（今日の挑戦は進行に数えない）。合計の数（stats）には挑戦のぶんも入る
+    if(!DAILY)grantAch('firstBoss')} // 主の実績は、ふつうのステージで倒したときだけ（今日の挑戦は進行に数えない）。合計の数（stats）には挑戦のぶんも入る
   checkAch();
   burst(e.x,e.y,e.def.rim,boss?50:10,boss?260:110);burst(e.x,e.y,'#1a1230',6,60,{ty:'d'});
   if(boss){ring(e.x,e.y,'#ff3b6b',140,.7,5);ring(e.x,e.y,'#ffffff',90,.4,2);sparks(e.x,e.y,'#ffd0d8',40,380);shake(12);sfx.bossDown(e.x);S.flash=.3;S.flashC='#ff3b6b';
@@ -258,8 +259,9 @@ function kill(e){
 // 夜の王はためが長く、3.5 秒ごとに 5 の重い一撃（2026-11-25。それまでは 1.1 秒ごとに 2）。王は倒すまで去らない
 const SIEGE_FIRST=1.4,SIEGE_EVERY=1.1,SIEGE_MAX=8,KING_SIEGE_FIRST=2.6,KING_SIEGE_EVERY=3.5,KING_SIEGE_DMG=5;
 const siegeEvery=e=>e.final?KING_SIEGE_EVERY:SIEGE_EVERY;
+function loseLives(n){S.lives-=n;if(S.feat)S.feat.lost+=n} // 灯を失う。あとで回復しても「失った」ことは残る（実績「消えない灯」）
 function siegeHit(e){
-  const dmg=e.final?KING_SIEGE_DMG:1;S.lives-=dmg;S.coreHit=1;e.lunge=1;e.hits++;
+  const dmg=e.final?KING_SIEGE_DMG:1;loseLives(dmg);S.coreHit=1;e.lunge=1;e.hits++;
   if(e.final){shake(16);S.flash=.45;S.flashC='#ff2a4a';sfx.leak();sfx.boom();buzz([60,40,120]);hitStop(HS_BOSS);
     burst(CORE.x,CORE.y,'#ff2a4a',40,280);ring(CORE.x,CORE.y,'#ff2a4a',130,.6,6);ring(CORE.x,CORE.y,'#ffe45c',70,.4,3);floatText(CORE.x-6,CORE.y-40,'−'+dmg,'#ff8a9a',FS.f5)}
   else{shake(6);S.flash=.22;S.flashC='#ff2a4a';sfx.leak();buzz(40);
@@ -269,7 +271,7 @@ function siegeHit(e){
 }
 function leak(e){
   S.leaks[e.type]=(S.leaks[e.type]||0)+1; // 種類ごとに、抜けた数を数える（調整用）
-  e.dead=true;S.lives-=e.def.life;S.coreHit=1;
+  e.dead=true;loseLives(e.def.life);S.coreHit=1;
   shake(8);S.flash=.3;S.flashC='#ff2a4a';sfx.leak();buzz(60);
   burst(CORE.x,CORE.y,'#ff2a4a',24,180);ring(CORE.x,CORE.y,'#ff2a4a',80,.5,4);
   if(S.lives<=0){S.lives=0;if(!S.over)gameOver()} // 陥落と同じ瞬間にほかの影が抜けても、灯は 0 より下げない
@@ -438,12 +440,17 @@ function shotHit0(s){
   }else return;
   if(FX)impact(s);
 }
+function noteFeat(){ // この戦いの記録：波の最中に盤面へ置いてあるもの。波の前に置いて片づけただけのものは数えない
+  const f=S.feat;if(!f)return;let n=0;
+  for(const sl of slots)if(sl.item&&!sl.bench){if(sl.field)n++;const t=ITEMS[sl.item.id].t;if(t>f.top)f.top=t}
+  if(n>f.towers)f.towers=n;
+}
 function update(dt){
   S.time+=dt;
   if(S.fuses&&S.fuses.length){for(const o of S.fuses){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of S.enemies)if(!e.dead&&(e.x-o.x)**2+(e.y-o.y)**2<(o.d.splash+e.r)**2)applyHit(e,o.d,o.m,o.d.c);blast(o.x,o.y,o.d.splash,o.dm,o.d,false);HIT=null}S.fuses=S.fuses.filter(o=>!o.done)}
   if(S.echoes&&S.echoes.length){for(const o of S.echoes){o.t-=dt;if(o.t>0)continue;o.done=true;HIT=o.src||null;for(const e of inRange(o.x,o.y,o.R)){applyHit(e,o.ad,o.m,o.ad.c);hurt(e,o.ad.dmg*o.m*ECHO_POW,o.ad.fam)}HIT=null;if(FX){pulseFx(VIS[o.ad.id],o.x,o.y,o.R*.85,o.ad);sfx.shoot(o.ad,o.x)}}S.echoes=S.echoes.filter(o=>!o.done)}
   if(S.active){
-    S.wt+=dt;
+    S.wt+=dt;if(FX)noteFeat();
     // 主の出現予定と同じ時計を使う。途中で速度変更・一時停止しても表示がずれない。
     if(S.bossAt!==null&&!S.warnFinal&&(!S.warned||S.warn>0)){
       const left=S.bossAt-S.wt;

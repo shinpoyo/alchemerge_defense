@@ -83,13 +83,13 @@ function openDetail(id,from){
   if(d.drain)fx2.push([TT('stCurse'),TT('dDrain',num(d.drain*100),num(d.drain*100*DRAIN_BOSS))]);
   if(d.sil)fx2.push([TT('stSil'),TT('dSil',num(d.sil))]);
   if(d.ward==='sil')fx2.push([TT('stSil'),TT('dWardSil')]);
-  if(d.dps)fx2.push([TT('dWardDpsK'),TT('dWardDps',d.dps)]);
+  if(d.dps)fx2.push([TT('dWardDpsK'),TT('dWardDps',num(d.dps))]);
   if(!noAtk(d))for(const y of SYN)if(y.by.includes(id))fx2.push([TT(y.st),TT('dSynV',y.to.map(f=>TT('f_'+f)).join(LANG==='ja'?'・':' / '),SYN_MUL,num(SYN_T))]); // 属性シナジー：当てた影に状態をかける
   if(d.amp)fx2.push([TT('dAmpK'),TT('dAmpV',TT('f_'+d.amp),AMP_MUL)]);
   if(d.gold)fx2.push([TT('dGoldK'),TT('dGoldV',d.gold)]);
   if(d.heal)fx2.push([TT('dHealK'),TT('dHealV',d.heal)]);
   if(d.rust)fx2.push([TT('dRustK'),TT('dRustV')]);
-  if(d.boom)fx2.push([TT('dBoomK'),d.rearm?TT('dBoomRe',d.boom,d.splash,num(d.rearm)):TT('dBoomV',d.boom,d.splash)]);
+  if(d.boom)fx2.push([TT('dBoomK'),d.rearm?TT('dBoomRe',num(d.boom),d.splash,num(d.rearm)):TT('dBoomV',num(d.boom),d.splash)]);
   if(d.fuse)fx2.push([TT('dFuseK'),TT('dFuseV',num(d.fuse))]);
   if(d.plague)fx2.push([TT('dPlagueK'),TT('dPlagueV',d.plague)]);
   if(d.echo)fx2.push([TT('dEchoK'),TT('dEchoV',num(d.echo),Math.round(ECHO_POW*100))]);
@@ -276,9 +276,8 @@ function openStages(){
     b.className='stg'+(clr?' cleared':'');b.disabled=!open;
     const state=!open||clr?'':r.best?TT('bestWave',r.best):'';
     const gift=!NIGHT&&Object.keys(UNLOCK).find(id=>UNLOCK[id]===i&&!disc.has(id)); // このステージのクリアで届く基本元素（まだ持っていないもの）
-    const bdg=Array.isArray(r.badges)&&r.badges.length?`<span class="gift" style="color:#ffe9a0">${r.badges.map(x=>'✦'+TT('badge_'+x)).join('　')}</span>`:'';
     const th=st.theme&&WAVE_THEMES[st.theme]?`<span class="gift" style="color:${WAVE_THEMES[st.theme].c}">◆ ${TT('th_'+st.theme)}</span>`:'';
-    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span class="stProg">${state}</span>`:''}${th}${bdg}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
+    b.innerHTML=`<canvas width="192" height="200"></canvas><div><b>${sn(st)}</b><span>${snote(st)}${TT('stLen',maxWave(i))}</span>${state?`<span class="stProg">${state}</span>`:''}${th}${gift?`<span class="gift" style="color:${ITEMS[gift].c}">${TT('stageReward',nm(ITEMS[gift]))}</span>`:''}${st.aff?`<span class="gift" style="color:${st.aff.c||'#6ab8ff'}">${affText(st)}</span>`:''}${st.gates?st.gates.map(f=>`<span class="gift" style="color:${ELEM[f].c}">${gateText(f)}</span>`).join(''):''}</div>`;
     b.querySelector('b').insertAdjacentHTML('afterbegin',`<i>${String(index+1).padStart(2,'0')}</i>`);
     stagePreview(b,st);
     b.onclick=()=>{audio();DAILY=null;STAGE=i;reset();show(null);sfx.enter()};
@@ -289,33 +288,52 @@ function openStages(){
   show('stages');
 }
 /* ---------------- 実績 ----------------
-   ok：解除の条件（いまの記録から判定できるもの）。pg：進み具合 [いま, 目標]。arg：説明文に入れる値
-   ok のないもの（flawless）は、その場面で grantAch を呼ぶ。
-   今日の挑戦の扱い：ステージの進行にかかわる実績（主・王・クリア・悪夢・エンドレス・消えない灯）は、今日の挑戦では解除しない。
-   通算の数（撃破・錬成）と図鑑は、挑戦のぶんも統計・図鑑に入るので、そのまま数える。daily10 は挑戦だけの実績 */
+   見出しごとに並べる（ACH_G）。画面にもこの順で出る。項目の意味：
+   ok：解除の条件（いまの記録から判定できるもの）。pg：進み具合 [いま, 目標]。arg：条件の文に入れる値。d：条件の文を分け合うときの文言の名前（ないときは id）
+   win：腕前の実績。クリアした瞬間に、その戦いの記録 S.feat を見て判定する（checkFeats）。keep：戦いの間ずっと守る条件（一度外れると、その戦いではもう取れない）
+   今日の挑戦の扱い：ステージの進行にかかわる実績（夜明け・主・腕前・エンドレス）は、今日の挑戦では解除しない。
+   通算の数（撃破・錬成）と 2 つの図鑑は、挑戦のぶんも統計・図鑑に入るので、そのまま数える。
+   id は保存に残るので、条件をきびしく変えるときは新しい id にする（2026-12-21：王を討つ king は clear1 と同時に取れるので外し、第 30 波 endless30 は beyond10 に替えた） */
 const anyClear=n=>ORDER.some(i=>rec(i,n).clear),clearN=n=>ORDER.filter(i=>rec(i,n).clear).length;
-const bestWaveAll=()=>Object.values(prog).reduce((m,r)=>Math.max(m,r&&r.best||0),0); // ふつうのステージ（通常・悪夢）での最高到達波。今日の挑戦の記録は入れない
-const dailyTop=()=>Object.values(daily).reduce((m,r)=>Math.max(m,r.best),0);
-const T6=Object.values(ITEMS).filter(d=>d.t>=6).map(d=>d.id),ENDLESS_GOAL=30;
-const achCount=(id,get,n)=>({id,arg:()=>[fmtN(n)],ok:()=>get()>=n,pg:()=>[get(),n]});
-const achCodex=(id,q)=>{const n=Math.ceil(TOTAL*q);return{id,arg:()=>[n],ok:()=>disc.size>=n,pg:()=>[disc.size,n]}};
-const ACH=[
-  {id:'firstBoss',ok:()=>anyClear(false)||anyClear(true)}, // クリアしていれば、主も王も倒している。倒したその場での解除は、敵を倒す処理の中（stats.bosses・kings は挑戦のぶんも入るので、ここでは見ない）
-  {id:'king',ok:()=>anyClear(false)||anyClear(true)},
-  {id:'clear1',ok:()=>anyClear(false)||anyClear(true)},
-  {id:'clearAll',arg:()=>[ORDER.length],ok:()=>clearN(false)>=ORDER.length,pg:()=>[clearN(false),ORDER.length]},
-  {id:'night1',ok:()=>anyClear(true)},
-  {id:'abyss1',ok:()=>anyClear(2)},
-  {id:'nightAll',arg:()=>[ORDER.length],ok:()=>clearN(true)>=ORDER.length,pg:()=>[clearN(true),ORDER.length]},
-  achCodex('codex25',.25),achCodex('codex50',.5),achCodex('codex100',1),
-  {id:'star6',ok:()=>T6.some(i=>disc.has(i))},
-  {id:'endless30',arg:()=>[ENDLESS_GOAL],ok:()=>bestWaveAll()>=ENDLESS_GOAL,pg:()=>[bestWaveAll(),ENDLESS_GOAL]},
-  achCount('kills100',()=>stats.kills,100),achCount('kills1000',()=>stats.kills,1000),achCount('kills5000',()=>stats.kills,5000),
-  achCount('merges50',()=>stats.merges,50),achCount('merges300',()=>stats.merges,300),achCount('merges1000',()=>stats.merges,1000),
-  {id:'flawless'},
-  {id:'daily10',arg:()=>[DAILY_GOAL],ok:()=>dailyTop()>=DAILY_GOAL,pg:()=>[dailyTop(),DAILY_GOAL]},
+const beyondTop=()=>Math.max(0,...ORDER.flatMap(i=>[0,1,2].map(n=>rec(i,n).best-maxWave(i)))); // 最後の波を何波こえたか（いちばん遠い記録）。ステージの長さがちがっても同じものさしになる
+const dailyTop=()=>Object.values(daily).reduce((m,r)=>Math.max(m,r.best),0),dailyWins=()=>Object.values(daily).filter(r=>r.clear).length;
+const foesMet=()=>FOE_ORDER.filter(k=>foes.seen[k]!==undefined).length;
+const T6=Object.values(ITEMS).filter(d=>d.t>=6).map(d=>d.id);
+const DAILY_DAYS=7,BRINK_LIVES=3,EARLY_GOAL=5,FEW_TOWERS=3,LOW_RANK=3;
+const achGoal=(id,get,n,d)=>({id,d,arg:()=>[fmtN(n)],ok:()=>get()>=n,pg:()=>[get(),n]});
+const achCodex=(id,q)=>{const n=Math.ceil(TOTAL*q);return{id,d:q<1?'codexQ':id,arg:()=>[n,q*100],ok:()=>disc.size>=n,pg:()=>[disc.size,n]}};
+const ACH_G=[
+  ['dawn',[
+    {id:'clear1',ok:()=>anyClear(0)||anyClear(1)},
+    achGoal('clear5',()=>clearN(0),5,'clearN'),achGoal('clear10',()=>clearN(0),10,'clearN'),achGoal('clearAll',()=>clearN(0),ORDER.length),
+    {id:'night1',ok:()=>anyClear(1)},achGoal('nightAll',()=>clearN(1),ORDER.length),
+    {id:'abyss1',ok:()=>anyClear(2)},achGoal('abyssAll',()=>clearN(2),ORDER.length),
+  ]],
+  ['alch',[
+    achGoal('merges50',()=>stats.merges,50,'merges'),achGoal('merges300',()=>stats.merges,300,'merges'),achGoal('merges1000',()=>stats.merges,1000,'merges'),
+    achCodex('codex25',.25),achCodex('codex50',.5),achCodex('codex75',.75),achCodex('codex100',1),
+    {id:'star6',ok:()=>T6.some(i=>disc.has(i))},
+  ]],
+  ['hunt',[
+    {id:'firstBoss',ok:()=>anyClear(0)||anyClear(1)}, // クリアしていれば、主も倒している。倒したその場での解除は、敵を倒す処理の中（stats.bosses は挑戦のぶんも入るので、ここでは見ない）
+    achGoal('kills100',()=>stats.kills,100,'kills'),achGoal('kills1000',()=>stats.kills,1000,'kills'),achGoal('kills5000',()=>stats.kills,5000,'kills'),achGoal('kills30000',()=>stats.kills,30000,'kills'),
+    achGoal('foesAll',foesMet,FOE_ORDER.length),
+  ]],
+  ['feat',[
+    {id:'flawless',win:f=>!f.lost,keep:1},
+    {id:'brink',arg:()=>[BRINK_LIVES],win:()=>S.lives<=BRINK_LIVES},
+    {id:'early5',arg:()=>[EARLY_GOAL],win:f=>f.early>=EARLY_GOAL,pg:()=>[S.feat.early,EARLY_GOAL]},
+    {id:'few3',arg:()=>[FEW_TOWERS],win:f=>f.towers<=FEW_TOWERS,keep:1},
+    {id:'star3',arg:()=>[LOW_RANK],win:f=>f.top<=LOW_RANK,keep:1},
+    {id:'flawlessA',win:f=>NIGHT===2&&!f.lost,keep:1},
+  ]],
+  ['far',[
+    achGoal('beyond5',beyondTop,5,'beyond'),achGoal('beyond10',beyondTop,10,'beyond'),achGoal('beyond20',beyondTop,20,'beyond'),
+    achGoal('daily10',dailyTop,DAILY_GOAL),achGoal('daily7',dailyWins,DAILY_DAYS),
+  ]],
 ];
-const achName=a=>TT('a_'+a.id),achDesc=a=>TT('ad_'+a.id,...(a.arg?a.arg():[]));
+const ACH=ACH_G.flatMap(g=>g[1]);
+const achName=a=>TT('a_'+a.id),achDesc=a=>TT('ad_'+(a.d||a.id),...(a.arg?a.arg():[]));
 // 画面の上に小さく出す知らせ（実績の解除）。重なったら順に出す
 const toastQ=[];let toastOn=false;
 function toast(head,body){toastQ.push([head,body]);if(!toastOn)toastNext()}
@@ -333,12 +351,18 @@ function grantAch(id,silent){ // silent：知らせを出さずに解除する�
   if(!silent&&FX)toast(TT('achGot'),TT('a_'+id));
 }
 function checkAch(silent){for(const a of ACH)if(!ach[a.id]&&a.ok&&a.ok())grantAch(a.id,silent)}
+function checkFeats(){if(!DAILY&&S.feat)for(const a of ACH)if(a.win&&a.win(S.feat))grantAch(a.id)} // ステージをクリアした瞬間に呼ぶ（腕前の実績）
 function openAch(from){
   if(from)subFrom=from;
-  const got=ACH.filter(a=>ach[a.id]).length,day=t=>new Date(t*1000).toLocaleDateString(LANG==='ja'?'ja-JP':'en-US');
-  $('#hAch').textContent=TT('achTitle');$('#aClose').textContent=TT('close');$('#aCnt').textContent=TT('achCount',got,ACH.length);
-  $('#aBody').innerHTML=ACH.map(a=>{const on=!!ach[a.id],p=!on&&a.pg?a.pg():null;
-    return`<div class="ar${on?' on':''}"><i>${on?'✦':'◇'}</i><div><b>${achName(a)}</b><span>${achDesc(a)}</span></div><em>${on?day(ach[a.id]):p?fmtN(Math.min(p[0],p[1]))+' / '+fmtN(p[1]):''}</em></div>`}).join('');
+  const got=l=>l.filter(a=>ach[a.id]).length,day=t=>new Date(t*1000).toLocaleDateString(LANG==='ja'?'ja-JP':'en-US');
+  const fight=subFrom==='menu'&&S.started&&!S.over&&!S.cleared; // 戦いの途中で開いたときは、腕前の実績をこの戦いでまだ取れるかも出す
+  const side=a=>{ // 右端：解除した日／この戦いで取れるか／進み具合
+    if(ach[a.id])return day(ach[a.id]);
+    if(a.win){if(!fight)return'';if(DAILY||!S.feat||a.keep&&!a.win(S.feat))return TT('achMiss');if(a.keep)return`<u>${TT('achLive')}</u>`}
+    const p=a.pg&&a.pg();return p?fmtN(Math.min(p[0],p[1]))+' / '+fmtN(p[1]):''};
+  $('#hAch').textContent=TT('achTitle');$('#aClose').textContent=TT('close');$('#aCnt').textContent=TT('achCount',got(ACH),ACH.length);
+  $('#aBody').innerHTML=ACH_G.map(([g,l])=>`<div class="dsec ah">${TT('achG_'+g)}<em>${got(l)} / ${l.length}</em></div>`+l.map(a=>{const on=!!ach[a.id];
+    return`<div class="ar${on?' on':''}"><i>${on?'✦':'◇'}</i><div><b>${achName(a)}</b><span>${achDesc(a)}</span></div><em>${side(a)}</em></div>`}).join('')).join('');
   $('#aBody').scrollTop=0;show('ach');shownAt=performance.now();
 }
 $('#aClose').onclick=()=>{sfx.ui();subBack()};

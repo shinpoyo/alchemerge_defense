@@ -384,6 +384,9 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 #flt .ft .b{margin:0;min-height:44px;padding:0 calc(var(--u)*30);background:linear-gradient(180deg,#f0cf7a,#c9a24c);color:#1a1530;border-color:#e8c36a}
 #menu .mrow .b{flex:1 1 0;min-width:0;margin:calc(var(--u)*7);padding-left:0;padding-right:0}
 .en #menu .mrow .b{letter-spacing:.06em}
+#aBody .ah{display:flex;justify-content:space-between;align-items:baseline}
+#aBody .ah:first-child{margin-top:0}
+.ah em{font-style:normal;color:var(--dim);letter-spacing:.04em;font-size:calc(var(--u)*var(--f1))}
 #aCnt{color:var(--dim);font-size:calc(var(--u)*var(--f1));margin-bottom:calc(var(--u)*6)}
 .ar{display:flex;align-items:center;gap:calc(var(--u)*10);padding:calc(var(--u)*7) calc(var(--u)*10);margin-bottom:calc(var(--u)*6);
   background:#0d0b16;border:1px solid #2a2440;border-radius:calc(var(--u)*10);color:var(--dim);line-height:1.45}
@@ -392,6 +395,7 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 .ar b{display:block;color:#8d86a3;font-size:calc(var(--u)*var(--f2));letter-spacing:.06em}
 .ar span{display:block;font-size:calc(var(--u)*var(--f1))}
 .ar em{font-style:normal;flex:none;font-size:calc(var(--u)*var(--f1));color:var(--dim);text-align:right}
+.ar em u{text-decoration:none;color:var(--ink)}
 .ar.on{border-color:#6a5a2e;background:linear-gradient(180deg,#1a1530,#0d0b16)}
 .ar.on i{border-color:var(--gold);color:var(--gold);box-shadow:0 0 calc(var(--u)*10) #e8c36a66 inset}
 .ar.on b{color:#fff3cf}
