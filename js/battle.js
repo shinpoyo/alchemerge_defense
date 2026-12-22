@@ -10,11 +10,15 @@ function startWave(){
   if(S.tut<3)S.tut=3;if(S.wave>=3&&S.tut<9)tutDone();
   S.queue=buildWave(S.wave);
   {const st=STAGES[STAGE];if(S.wave===1&&st.aff&&FX)fx.push({ty:'text',x:W/2,y:130,txt:affText(st),color:st.aff.c||'#6ab8ff',size:13,t:0,dur:5})} // 属性の地：最初の波で弱点を知らせる
-  modRun('waveStart');
   S.wsum=S.queue.reduce((a,q)=>a+ENEMY[q.type].w,0);S.budget=26+9*S.wave;
   const bq=S.queue.find(q=>q.type==='boss');S.bossAt=bq?bq.at:null;S.warnFinal=!!(bq&&bq.final);S.warned=false;
+  waveCall();
+}
+function waveCall(){ // 波の名乗り：夜相などの知らせ、角笛、「第 N 波」
+  modRun('waveStart');
   sfx.wave(S.wave);if(FX)fx.push({ty:'wave',t:0,dur:1.6,n:S.wave});
 }
+const waveBonus=()=>Math.round((12+3*S.wave)*moonWave()*(dailyMut()==='highMana'?1.3:1)); // 波を退けたときの魔力（早呼びでは、同じ額を先に渡す）
 function canEarlyCall(){
   return S.active&&!S.over&&!(S.wave===maxWave()&&!S.endless)&&S.queue.length===0&&S.enemies.length>0;
 }
@@ -23,7 +27,7 @@ function earlyBonus(){
 }
 function earlyCall(){ // 敵が出切ったあとに次の波を前倒しで呼び、ボーナス魔力を得る
   if(!canEarlyCall())return;
-  const eb=earlyBonus(),wb=12+3*S.wave;
+  const eb=earlyBonus(),wb=waveBonus();
   S.mana+=wb+eb;S.manaBump=1;
   for(const e of S.enemies)if(!e.dead)e.prev=1; // 早呼びの代償：いま残っている敵がいなくなるまで一覧から呼び出せない
   if(S.feat)S.feat.early++;
@@ -34,12 +38,11 @@ function earlyCall(){ // 敵が出切ったあとに次の波を前倒しで呼�
   S.wave++;S.wt=0;S.queue=buildWave(S.wave);
   S.wsum=S.queue.reduce((a,q)=>a+ENEMY[q.type].w,0);S.budget=26+9*S.wave;
   const bq=S.queue.find(q=>q.type==='boss');S.bossAt=bq?bq.at:null;S.warnFinal=!!(bq&&bq.final);S.warned=false;
-  sfx.wave(S.wave);
   if(FX){
-    fx.push({ty:'wave',t:0,dur:1.6,n:S.wave});
     floatText(W/2,448,TT('earlyBonus',eb),'#ffe9a0',FS.f2);
     for(let i=0;i<4;i++)fx.push({ty:'mana',x:W-70+rnd(-20,20),y:485,cx:W-90+rnd(-30,30),cy:240,t:-i*.05,dur:.65});
   }
+  if(!moonOffer(S.wave-1))waveCall(); // 退けた扱いにした波に月の恵みがあれば、先に札をえらぶ（名乗りは、えらんだあとに moonApply から）
 }
 function spawnEnemy(q){
   const d=ENEMY[q.type],hp=d.hp*waveHp(S.wave)*q.m*(q.type==='boss'?1:mobHp(S.wave)),final=!!q.final;
@@ -530,7 +533,7 @@ function update(dt){
   if(S.active&&!S.queue.length&&!S.enemies.length&&!S.over)endWave();
 }
 function endWave(){
-  S.active=false;S.warn=0;const bonus=Math.round((12+3*S.wave)*moonWave()*(dailyMut()==='highMana'?1.3:1));S.mana+=bonus;
+  S.active=false;S.warn=0;const bonus=waveBonus();S.mana+=bonus;
   if(FX)stats.waves++;
   if(DAILY)dailyRecord(S.wave);
   else if(S.wave>rec().best){const prev=rec();prog[pkey()]=Object.assign({},prev,{best:S.wave,clear:prev.clear||S.wave>=maxWave()});save()}

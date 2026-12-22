@@ -480,7 +480,7 @@ $('#dAbyss').onclick=()=>{NIGHT=2;sfx.ui();openStages()};
 $('#bStart').onclick=()=>{audio();sfx.ui();openStages()};
 $('#bRetry').onclick=()=>{audio();reset();show(null);sfx.enter()};
 $('#bAgain').onclick=$('#bStages1').onclick=()=>{audio();sfx.ui();S.cleared=false;S.over=true;openStages()};
-$('#bEndless').onclick=()=>{S.endless=true;finishCelebration();show(null);sfx.ui();saveRun()};
+$('#bEndless').onclick=()=>{S.endless=true;finishCelebration();show(null);sfx.ui();saveRun();if(moonOffer())saveRun()}; // 最後の波の月の恵みは、ここで渡す
 function applyLang(){ // 画面の文言を、いまの言語に入れかえる
   const ja=LANG==='ja',set=(id,k,...a)=>{$(id).innerHTML=TT(k,...a)};
   document.documentElement.lang=LANG;document.title=TT('docTitle');$('#stage').classList.toggle('en',!ja);
