@@ -95,7 +95,7 @@ function upgradeWs(t,b){
   if(t!==S.ws+1){sfx.fail();floatText(b.x+b.w/2,SHOP.y-10,TT('wsFirst',t-1),'#b9b1d0',FS.f1);return}
   const cost=wsCost(t);
   if(S.mana<cost){S.manaErr=.5;sfx.fail();floatText(W-110,48,TT('noMana'),'#ff8a9a',FS.f1);return}
-  S.mana-=cost;S.ws=t;S.manaBump=1;sfx.workshop(t);buzz(20);
+  S.mana-=cost;S.ws=t;S.manaBump=1;sfx.workshop(t);buzz(20);tipDone('ws');
   const cx=b.x+b.w/2,cy=b.y+b.h/2;if(FX){burst(cx,cy,'#e8c36a',24,160);ring(cx,cy,'#ffe9a0',60,.5,3);sparks(cx,cy,'#fff',12,220)}
   floatText(W/2,SHOP.y-18,t<6?TT('wsUp2',t,t+1):TT('wsUp',t),'#ffe9a0',FS.f2);floatText(W-74,48,'−'+cost,'#ffb89a',FS.f2);SHOP.scroll[t]=0;
   if(!S.active)saveRun();

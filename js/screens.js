@@ -176,7 +176,7 @@ function openFoe(k){
   const bar=v=>`<span class="bar"><u style="width:${Math.round(clamp(v,.06,1)*100)}%"></u></span>`;
   const tags=kg?[foeTitle(k)]:[foeTitle(k)].concat(d.big?[TT('fBig')]:[],d.fly?[TT('fFly')]:[]);
   let h=`<img class="ebig${kg?' king':''}" alt="" src="${foeImg(k)}" style="--c:${c}"><div class="dh" style="--c:${c}"><div><b>${foeName(k)}</b>${tags.map(t=>`<i>${t}</i>`).join('')}</div></div>`;
-  h+=`<div class="dd">${kg?TT('fKingD',st?sn(st):'？'):TT('fD_'+k)}</div>`;
+  h+=`<div class="dd">${kg?TT('fKingD',st?sn(st):'？'):TT('fD_'+k)}${kg||k==='boss'?'<br>'+TT('fBossT'):''}</div>`;
   if(!kg){const hl=lvOf(d.hp,[.6,1.3,3]),sl=lvOf(d.spd,[32,50,75]);
     h+=`<div class="dsec">${TT('fHabit')}</div><div class="dst" style="--c:${c}"><span>${TT('fHp')}</span><b>${TT('fLv'+hl)}${bar(Math.min(d.hp,4)/4)}</b><span>${TT('fSpd')}</span><b>${TT('fSp'+sl)}${bar(d.spd/85)}</b></div>`}
   if(k==='armored')h+=`<div class="dsec">${TT('fArmSeen')}</div><div class="fchips">${ARMOR_FAMS.map(f=>foes.arm.includes(f)?`<span class="fchip" style="--c:${ELEM[f].c}">${TT('f_'+f)}</span>`:'<span class="fchip no">？</span>').join('')}</div>`;
@@ -528,12 +528,15 @@ $('#mClose').onclick=()=>{sfx.ui();show(null)};
 /* ---------------- 遊び方 ---------------- */
 // 章は 8 つ。ルールと操作だけを書く（敵や札の中身など、遊んで知る楽しみは書かない）
 let helpCh=0,helpFrom=null;
+const slotURL=o=>{const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=144;g.scale(2,2);drawSlotBase(g,{x:36,y:36,...o});return c.toDataURL()}; // 盤面と同じマスの絵
+const helpFig=i=>i===1?`<div class="hfig">${['fire','water','steam'].map((id,k)=>`${k?`<em>${k>1?'→':'＋'}</em>`:''}<span><img alt="" src="${orbURL(id)}">${nm(ITEMS[id])} ${'★'.repeat(ITEMS[id].t)}</span>`).join('')}</div>`
+  :i===2?`<div class="hfig two"><span><img alt="" src="${slotURL({field:true})}">${TT('hfCircle')}</span><span><img alt="" src="${slotURL({path:true})}">${TT('hfTrap')}</span></div>`:'';
 function openHelp(from,ch){
   if(from!==undefined)helpFrom=from;if(ch!==undefined)helpCh=ch;
   $('#hHelp').textContent=TT('helpT');$('#hPrev').textContent=TT('hPrev');$('#hNext').textContent=TT('hNext');$('#hClose').textContent=TT('close');
   let t='';for(let i=0;i<8;i++)t+=`<button class="${i===helpCh?'on':''}" data-i="${i}">${TT('hc'+(i+1))}</button>`;
   $('#hTabs').innerHTML=t;$('#hTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{sfx.ui();openHelp(undefined,+b.dataset.i)});
-  $('#hBody').innerHTML=`<h3>${TT('hc'+(helpCh+1))}</h3><ul>${TT('hb'+(helpCh+1))}</ul>`;$('#hBody').scrollTop=0;
+  $('#hBody').innerHTML=`<h3>${TT('hc'+(helpCh+1))}</h3>${helpFig(helpCh)}<ul>${TT('hb'+(helpCh+1))}</ul>`;$('#hBody').scrollTop=0;
   $('#hPrev').disabled=helpCh===0;$('#hNext').disabled=helpCh===7;
   if(!$('#help').classList.contains('on')){show('help');shownAt=performance.now()}
 }

@@ -8,7 +8,7 @@ const BAND={x:5,y:0,w:W-10,h:64};
 let BAND_HIT=[]; // 帯の中で押せる所 {x,y,w,h,act}
 addLang({
   bandDmg:['威力','Power'],bandRange:['射程','Range'],bandNear:['灯に近い影 {0}','{0} near the light'],bandGain:['この波','This wave'],
-  bandMoon:['月の恵み','Moon gifts'],bandHint:['重ねられる','Can merge'],bandNoHint:['いま重ねられる組み合わせはない','Nothing to merge right now'],
+  bandMoon:['月の恵み','Moon gifts'],bandHint:['重ねられる','Can merge'],bandPairN:['{0} 組','{0} pairs'],bandNoHint:['いま重ねられる組み合わせはない','Nothing to merge right now'],
   bandBtnMoon:['月','Moon'],bandBtnHint:['錬成','Mix'],bandKill:['倒した {0}','{0} defeated'],
 });
 function bandPanel(edge){
@@ -27,18 +27,24 @@ function bandFoe(type,x,y,box,w){ // 影の絵を box の中に収めて描く
   ctx.drawImage(L.body,x-dw/2,y-dh/2,dw,dh);ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(L.glow,x-dw/2,y-dh/2,dw,dh);ctx.restore();
 }
 function bandPairs(){ // 盤面・作業台の元素どうしで、いま重ねられる組み合わせ（作業台どうしを先に、★の高い順）
-  const oc=slots.filter(s=>s.item&&s.item.hide<=0&&!s.item.held),out=[],seen=new Set();
+  const oc=slots.filter(s=>s.item&&s.item.hide<=0&&!s.item.held),best={};
   for(let i=0;i<oc.length;i++)for(let j=i+1;j<oc.length;j++){
     const a=oc[i],b=oc[j],r=tryCombine(a.item,b.item);if(r.fail)continue;
-    const k=[a.item.id,b.item.id].sort().join('+');if(seen.has(k))continue;seen.add(k);
-    out.push({a,b,res:r.id,sc:(a.bench&&b.bench?100:a.bench||b.bench?50:0)+ITEMS[r.id].t});
+    const k=[a.item.id,b.item.id].sort().join('+'),sc=(a.bench&&b.bench?100:a.bench||b.bench?50:0)+ITEMS[r.id].t;
+    if(!best[k]||best[k].sc<sc)best[k]={a,b,res:r.id,sc}; // 同じ組が盤面と作業台の両方で作れるときは、作業台のほうを出す
   }
-  return out.sort((x,y)=>y.sc-x.sc);
+  return Object.values(best).sort((x,y)=>y.sc-x.sc);
+}
+const PAIR_N=3; // 一度に並べる組の数。それより多いときは、左の札で次の組へめくる
+function bandSeat(s,x,y,k){ // 元素がいまある場所を、マスの形で囲んで示す（作業台＝四角、魔法陣＝丸、罠マス＝ひし形）
+  ctx.lineWidth=1.3;ctx.strokeStyle=s.bench?'#8d7fb0':s.path?'#efc477':'#a28af9';ctx.fillStyle=s.bench?'#1c1733':s.path?'#2a1f12':'#1a1440';
+  if(s.bench)rr(ctx,x-k,y-k,k*2,k*2,4);else if(s.path){const q=k*1.25;ctx.beginPath();ctx.moveTo(x,y-q);ctx.lineTo(x+q,y);ctx.lineTo(x,y+q);ctx.lineTo(x-q,y);ctx.closePath()}else{ctx.beginPath();ctx.arc(x,y,k*1.08,0,TAU)}
+  ctx.fill();ctx.stroke();
 }
 // 戦闘中の★6の初発見は帯に出す。一度きりなので、出ている間（2.6 秒。画面を押すと早く消える）は、早見や右端のボタンで選んだ表示より先に見せる
 const bandFound=()=>S.active&&S.banner&&ITEMS[S.banner.id].t===6;
 function drawBand(T,inf,rs,bw=BAND.w){
-  BAND_HIT=[];const{x:bx,y:by,h:bh}=BAND,cy=by+bh/2;
+  BAND_HIT=[];HAND=tipNow=null;const{x:bx,y:by,h:bh}=BAND,cy=by+bh/2;
   if(S.over||(S.cleared&&!S.endless)){bandPanel();return}
   if(inf){ // ① 早見
     const d=ITEMS[inf.id];bandPanel(rgba(d.c,.55));
@@ -61,7 +67,7 @@ function drawBand(T,inf,rs,bw=BAND.w){
   btns.forEach(([k,lab],i)=>{const y=by+6+i*(bH+4),on=S.bandTab===k;
     ctx.fillStyle=on?'#473319':'#30264a';rr(ctx,rx,y,btW,bH,6);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#6e5d91';ctx.lineWidth=1.2;ctx.stroke();
     bandText(lab,rx+btW/2,y+bH/2+.5,FS.f1,on?'#ffe9a0':'#eee8ff','center',btW-6);
-    BAND_HIT.push({x:rx-2,y:y-2,w:btW+4,h:bH+4,act:()=>{sfx.ui();S.bandTab=S.bandTab===k?null:k;S.bandI=k==='hint'?0:null}})});
+    BAND_HIT.push({x:rx-2,y:y-2,w:btW+4,h:bH+4,act:()=>{sfx.ui();S.bandTab=S.bandTab===k?null:k;S.bandI=k==='hint'?0:null;if(k==='hint')tipDone('mix')}})});
   const L=bx+10,R=rx-8;
   if(bandFound()){RankSix.discoveryBand(S.banner,L,R);return}
   if(S.bandTab==='moon'&&hasMoon){ // ③ 月の恵み（押すと説明）
@@ -78,16 +84,24 @@ function drawBand(T,inf,rs,bw=BAND.w){
   if(S.bandTab==='hint'){ // ④ 重ねられる組み合わせ（押した組の元素を光らせる）
     const P=bandPairs();
     if(!P.length){bandText(TT('bandNoHint'),(L+R)/2,cy,FS.f1,'#8d86a3','center',R-L);return}
-    bandText(TT('bandHint'),L,cy,FS.f1*.8,'#8d86a3','left',44);
-    const x0=L+48,cw=Math.min(122,(R-x0)/Math.min(P.length,3)),n=Math.max(1,Math.floor((R-x0)/cw)),sel0=clamp(S.bandI||0,0,P.length-1),oz=Math.min(26,bh*.36);
-    P.slice(0,n).forEach((p,i)=>{const x=x0+i*cw,on=i===sel0;
+    const lw=54,x0=L+lw+4,cw=Math.min(122,(R-x0)/Math.min(P.length,PAIR_N)),sel0=clamp(S.bandI||0,0,P.length-1),oz=Math.min(24,bh*.36);
+    const pg=Math.floor(sel0/PAIR_N),pages=Math.ceil(P.length/PAIR_N);
+    bandText(TT('bandHint'),L+lw/2-2,by+bh*(pages>1?.24:.36),FS.f1*.8,'#b7abce','center',lw);
+    if(pages>1){ // めくる札（押せる広さは帯の高さいっぱい）
+      const y=by+bh*.42,h=bh*.46;
+      ctx.fillStyle='#30264a';rr(ctx,L-2,y,lw,h,6);ctx.fill();ctx.strokeStyle='#6e5d91';ctx.lineWidth=1.2;ctx.stroke();
+      bandText(`${pg+1}/${pages} ›`,L+lw/2-2,y+h/2+.5,FS.f1,'#ffe9a0','center',lw-8);
+      BAND_HIT.push({x:bx,y:by,w:x0-bx,h:bh,act:()=>{sfx.ui();S.bandI=(pg+1)%pages*PAIR_N}});
+    }else bandText(TT('bandPairN',P.length),L+lw/2-2,by+bh*.66,FS.f1,'#ffe9a0','center',lw);
+    P.slice(pg*PAIR_N,(pg+1)*PAIR_N).forEach((p,j)=>{const i=pg*PAIR_N+j,x=x0+j*cw,on=i===sel0;
       ctx.fillStyle=on?'#2a2010':'#0b0918';rr(ctx,x+2,by+7,cw-4,bh-14,10);ctx.fill();ctx.strokeStyle=on?'#e8c36a':'#2c2650';ctx.lineWidth=1.2;ctx.stroke();
-      const u=(cw-4)/6.2;bandOrb(p.a.item.id,x+2+u,cy,oz);bandText('+',x+2+u*2.05,cy,FS.f1*.8,'#c9bff0','center');bandOrb(p.b.item.id,x+2+u*3.1,cy,oz);bandText('→',x+2+u*4.15,cy,FS.f1*.8,'#c9bff0','center');
+      const u=(cw-4)/6.2,k=Math.min(oz*.58,u*.8);bandSeat(p.a,x+2+u,cy,k);bandOrb(p.a.item.id,x+2+u,cy,k*1.72);bandText('+',x+2+u*2.05,cy,FS.f1*.8,'#c9bff0','center');bandSeat(p.b,x+2+u*3.1,cy,k);bandOrb(p.b.item.id,x+2+u*3.1,cy,k*1.72);bandText('→',x+2+u*4.15,cy,FS.f1*.8,'#c9bff0','center');
       if(disc.has(p.res))bandOrb(p.res,x+2+u*5.2,cy,oz*1.1);else{ctx.strokeStyle='#5a5080';ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(x+2+u*5.2,cy,oz*.42,0,TAU);ctx.stroke();ctx.setLineDash([]);bandText('?',x+2+u*5.2,cy+1,FS.f2,'#8d86a3','center')} // まだ見つけていない元素は伏せる
       BAND_HIT.push({x,y:by,w:cw,h:bh,act:()=>{sfx.ui();S.bandI=i}})});
     const p=P[sel0],pu=.5+.5*Math.sin(T*6); // 選んだ組の元素を光らせる
     if(p)for(const s of[p.a,p.b]){ctx.save();ctx.strokeStyle=rgba('#ffe9a0',.55+pu*.45);ctx.lineWidth=2.5;ctx.shadowColor='#ffe9a0';ctx.shadowBlur=10;
       if(s.bench){const ch=LY.pitch-6;rr(ctx,s.x-31,s.y-ch/2,62,ch,12)}else{ctx.beginPath();ctx.arc(s.x,s.y,31,0,TAU)}ctx.stroke();ctx.restore()}
+    if(p&&!S.active&&!(p.a.bench&&p.b.bench)&&!drag){const[f,t]=fits(p.res,p.b)&&(p.a.bench||!fits(p.res,p.a))?[p.a,p.b]:[p.b,p.a];handGuide(f,t,T)} // 盤上の元素もそのまま運んで重ねられることを、指の動きで見せる
     return;
   }
   const step=tutorialStep();

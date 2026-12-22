@@ -41,6 +41,7 @@ function dnumPop(e){
   if(dnums.length>=DNUM_MAX/2&&v<e.max*.08)return;               // 半分うまったら、かすり傷の数字は出さない（群れに波動が当たったときの数字の壁を防ぐ）
   if(dnums.length>=DNUM_MAX){if(v<e.max*.2)return;dnums.shift()} // いっぱいのとき：大きい一撃だけ、いちばん古いものと入れかえる
   const y=e.y-(e.def.fly?16:0);
-  dnums.push({x:e.x+rnd(-e.r,e.r)*.7,y:y-e.r-7,below:y+e.r+9,txt:fmtD(v),t:0,sz:10+Math.round(clamp(v/e.max,0,1)*6),vx:rnd(-9,9),
+  dnums.push({x:e.x+rnd(-e.r,e.r)*.7,y:hpBarAt(e).y-8,below:y+e.r+9, // 体力の帯にかぶらないよう、帯の上から浮かせる
+    txt:fmtD(v),t:0,sz:10+Math.round(clamp(v/e.max,0,1)*6),vx:rnd(-9,9),
     c:weak?'#98a6ba':syn?'#8fe6ff':cur?'#e8b8ff':'#fff6e0'}); // はじかれた＝灰色、シナジーで増えた＝水色、呪いで増えた＝紫、ふつう＝白
 }

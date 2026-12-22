@@ -6,6 +6,8 @@ function tryCombine(a,b){
   if(r)return rankOpen(ITEMS[r].t)?{id:r}:{fail:TT('rankWait')};
   return{fail:TT('noReact')}; // ★の数がちがうものどうしは錬成できない（決まりはタイトル画面と図鑑に書いてある）
 }
+// できたものを置くマス：重ねた先 → 運んできた側 → 空いている作業台（魔法陣どうしで罠ができたときなど、どちらのマスにも置けないもの）
+const mergeDst=(id,to,from)=>fits(id,to)?to:from&&!from.tmp&&fits(id,from)?from:slots.find(s=>s.bench&&!s.item)||null;
 function dropOn(from,to){dropOn0(from,to);if(!S.active)saveRun()}
 const nearCore=(x,y)=>(x-CORE.x)**2+(y-CORE.y)**2<=42*42;
 function explode(sl,d){ // 火薬：まわりの影すべてに大きな威力。罠は消える／地雷・地雷原：消えずに rearm 秒でまた爆ぜられる
@@ -34,6 +36,7 @@ function dropOn0(from,to){
     sfx.place(ITEMS[it.id],to);ring(to.x,to.y,ITEMS[it.id].c,38,.3,2);buzz(8);
     if(!to.bench)S.started=true;
     if(to.field&&S.tut<2)S.tut=2;
+    if(to.path)tipDone('trap');
     return;
   }
   const res=tryCombine(it,to.item);
@@ -41,9 +44,9 @@ function dropOn0(from,to){
     it.shake=.35;to.item.shake=.35;sfx.fail();buzz([10,40,10]);
     floatText(to.x,to.y-34,res.fail,'#b9b1d0',FS.f2);return;
   }
-  // できたものが置けない場所なら、運んできた側のマスに残す
-  const dst=fits(res.id,to)?to:fits(res.id,from)?from:null;
-  if(!dst){it.shake=.35;sfx.fail();floatText(to.x,to.y-34,TT('mergeOnBench'),'#b9b1d0',FS.f2);return}
+  const dst=mergeDst(res.id,to,from);
+  if(!dst){it.shake=.35;S.benchShake=.4;sfx.fail();floatText(to.x,to.y-34,TT('benchFull'),'#b9b1d0',FS.f2);return}
+  if(!to.bench||!from.bench)tipDone('grow');
   const n=mkItem(res.id,dst.x,dst.y);n.hide=.3;n.s=.01;
   const isNew=!disc.has(res.id);
   if(isNew){disc.add(res.id);save()}
@@ -123,7 +126,7 @@ function spawnBase(id,b,to){ // 失敗したら理由（'full'／'mana'）を返
   if(!S.made.has(id)&&ITEMS[id].t>1){S.made.add(id);SHOP.dotT[ITEMS[id].t]=6} // 図鑑から呼んだ元素は、この戦いの間は一覧にも並べる
   const it=mkItem(id,to?ptr.x:b?b.x+b.w/2:free.x,to?ptr.y:b?b.y+b.h/2:free.y);it.s=.4;it.sv=6;free.item=it;
   if(S.tut===3)tutDone();
-  if(to){if(!to.bench)S.started=true;if(to.field&&S.tut<2)S.tut=2}
+  if(to){if(!to.bench)S.started=true;if(to.field&&S.tut<2)S.tut=2;if(to.path)tipDone('trap')}
   else it.fly=.55; // ボタンから作業台へ、光の尾を引いて飛ぶ
   sfx.spawn(Math.max(0,BASES.indexOf(id))+ITEMS[id].t-1);materialCue(ITEMS[id],free.x,.32,to?.04:.22);buzz(10);
   if(FX){sparks(it.rx,it.ry,ITEMS[id].c,10,160);fx.push({ty:'land',x:free.x,y:free.y,color:ITEMS[id].c,t:to?0:-.22,dur:.7})}
@@ -142,8 +145,8 @@ function buyDrop(id,to){
     spawnBase(id,null,to);return}
   const res=tryCombine({id},to.item);
   if(res.fail){to.item.shake=.35;buzz([10,40,10]);return fail(res.fail)}
-  if(!fits(res.id,to))return fail(TT('mergeOnBench'));
-  const tmp={x:to.x,y:to.y,bench:true}; // 呼び出した元素をいったん置く仮のマス
+  if(!mergeDst(res.id,to)){S.benchShake=.4;return fail(TT('benchFull'))}
+  const tmp={x:to.x,y:to.y,bench:true,tmp:true}; // 呼び出した元素をいったん置く仮のマス
   if(!spawnBase(id,null,tmp))dropOn(tmp,to);
 }
 // 戻す：直前の 1 操作（移動・錬成・還す・呼び出し・工房レベル・強化・聖灰）だけを取り消す。

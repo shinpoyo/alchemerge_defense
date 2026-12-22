@@ -25,6 +25,8 @@ const foes={seen:{},kills:{},arm:[],kw:{}};
 try{const f=JSON.parse(localStorage.getItem(SAVE)||'{}').foes;if(f&&typeof f==='object'){
   for(const k of['seen','kills','kw'])if(f[k]&&typeof f[k]==='object'&&!Array.isArray(f[k]))foes[k]=f[k];
   if(Array.isArray(f.arm))foes.arm=f.arm.filter(x=>typeof x==='string')}}catch(e){}
+const TIPS=new Set(); // 手引きの続き（js/guide.js）で、もう出さなくてよい案内の名前。これも保存に足すだけの項目
+try{const d=JSON.parse(localStorage.getItem(SAVE)||'{}');if(Array.isArray(d.tips))for(const k of d.tips)if(typeof k==='string')TIPS.add(k)}catch(e){}
 let dmgOff=false; // ダメージの数字を出さない設定（設定メニューで切りかえ）
 try{dmgOff=!!JSON.parse(localStorage.getItem(SAVE)||'{}').dmgOff}catch(e){}
 let vibOff=false; // 振動させない設定（設定メニューで切りかえ）
@@ -42,7 +44,7 @@ function save(){
       disc:[...disc],madeR:[...madeR],prog,run:RUN,
       stats:{...stats,time:Math.round(stats.time)},ach,daily,foes,
       muted,musicOff,sfxOff,seVol,bgmVol,
-      lang:LANG,tut:TUT>=9?1:0,
+      lang:LANG,tut:TUT>=9?1:0,tips:[...TIPS],
       dmgOff,vibOff,sparkOff,
     }));
   }catch(e){}

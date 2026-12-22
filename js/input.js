@@ -66,7 +66,7 @@ cv.addEventListener('pointerdown',ev=>{
   if(s&&s.item.hide<=0){drag={slot:s,item:s.item,sx:p.x,sy:p.y,moved:false,touch:ev.pointerType==='touch'};s.item.held=true;s.item.sv=5;sfx.pick();buzz(5);
     lpClear();lpT=setTimeout(()=>{if(drag&&!drag.moved){const id=drag.item.id;drag.item.held=false;drag=null;sel=null;buzz(12);openDetail(id,'game')}},LONG_MS);
     return}
-  if(sel){const t=slotAt(p.x,p.y),f=sel;undoable(()=>{if(t)dropOn(f,t);else if(nearCore(p.x,p.y))useRelic(f)});sel=null}
+  if(sel){const t=slotAt(p.x,p.y),f=sel;undoable(()=>{if(t)dropOn(f,t);else if(nearCore(p.x,p.y))useRelic(f);else dropMiss(f.item.id,p.x,p.y)});sel=null}
 });
 cv.addEventListener('pointermove',ev=>{
   if(extraPtr(ev))return;
@@ -102,7 +102,8 @@ function release(ev,cancel){
   if(!drag)return;
   const d=drag;drag=null;d.item.held=false;
   if(cancel)return;
-  if(d.shop){const tb=btn('trash');if(inBtn(tb,p.x,p.y)){sfx.drop();return}undoable(()=>buyDrop(d.shop,dropTarget(d,p)));return} // 一覧からつかんだ元素
+  const miss=to=>!to&&dropMiss(d.item.id,p.x,p.y-(d.touch?TOUCH_LIFT:0)); // 置けない道の上で離した
+  if(d.shop){const tb=btn('trash');if(inBtn(tb,p.x,p.y)){sfx.drop();return}const to=dropTarget(d,p);if(!miss(to))undoable(()=>buyDrop(d.shop,to));return} // 一覧からつかんだ元素
   if(!d.moved){ // タップ：選択の切りかえ、または選択中の元素をここへ
     if(sel&&sel!==d.slot){const f=sel;undoable(()=>dropOn(f,d.slot));sel=null}
     else sel=sel===d.slot?null:d.slot;
@@ -110,7 +111,7 @@ function release(ev,cancel){
   }
   const tb=btn('trash');
   if(inBtn(tb,p.x,p.y)){undoable(()=>sell(d.slot));return}
-  const to=dropTarget(d,p);
+  const to=dropTarget(d,p);if(miss(to))return;
   undoable(()=>to===CORE?useRelic(d.slot):dropOn(d.slot,to));
 }
 cv.addEventListener('pointerup',ev=>{if(!extraPtr(ev))release(ev,false)});

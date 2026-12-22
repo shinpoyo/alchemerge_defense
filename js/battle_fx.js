@@ -38,17 +38,16 @@ function tag(e,key,color){
   if(!FX||e.x<4||e.x>W-4||e.y<54||e.y>FIELD_H-4)return;
   if(S.time-(S.tagT[key]??-9)<.7*(S.speed||1))return;S.tagT[key]=S.time;
   const top=70+Math.min(2,S.enemies.filter(q=>q.type==='boss'&&!q.dead).length)*BOSS_BAR_GAP;
-  const x=clamp(e.x,24,W-24),above=e.y-e.r-12;
+  const x=clamp(e.x,24,W-24),above=hpBarAt(e).y-9;
   // 上端付近、または浮き上がる先に★6の塔がある場合は、敵の下から出して上端詰まりや星・名前被りを防ぐ。
   const near6=slots.some(s=>s.field&&s.item&&ITEMS[s.item.id].t===6&&Math.abs(s.x-x)<55&&above>s.y-25&&above<s.y+62);
   const below=above<top+20||near6;
-  const y0=below?Math.min(FIELD_H-12,Math.max(top+22,e.y+e.r+(near6?30:18))):above;
+  const under=Math.min(FIELD_H-12,Math.max(top+22,e.y+e.r+(near6?30:18))),y0=below?under:above;
   const hit=cy=>fx.some(f=>f.ty==='text'&&f.t<.55&&Math.abs(f.x-x)<44&&Math.abs((f.y-f.t/f.dur*26)-cy)<13);
-  const offs=below?[0,14,28,42,-14]:[0,-14,-28,14,28];
   let y=y0;
   // 同じ位置で重なるときは敵の近くで縦にずらす（上端で横へ遠く飛ばさない）。
-  for(const dy of offs){
-    const cy=y0+dy;
+  // 上に空きがなければ敵の下へ。敵の姿と体力の帯の上には重ねない。
+  for(const cy of below?[under,under+14,under+28,under+42]:[above,above-14,above-28,under,under+14,under+28]){
     if(cy>=top+16&&cy<=FIELD_H-10&&!hit(cy)){y=cy;break}
   }
   floatText(x,y,TT(key),color,FS.f1);

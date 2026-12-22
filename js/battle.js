@@ -4,7 +4,7 @@
 function startWave(){
   if(S.active&&!S.over){openPause();return} // 波の最中に波のボタン／Space を押すと一時停止
   if(S.active||S.over||(S.cleared&&!S.endless))return;
-  saveRun();
+  saveRun();if(FX)tipSkip();
   if(S.wave===0&&FX)stats.plays++; // 最初の波を呼んだときに 1 回と数える（途中保存からの再開は数えない）
   S.wave++;S.active=true;S.wt=0;S.started=true;S.wGain=0;S.wKill=0; // 帯の「波の進み」用
   if(S.tut<3)S.tut=3;if(S.wave>=3&&S.tut<9)tutDone();
