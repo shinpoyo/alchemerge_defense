@@ -1,6 +1,7 @@
 'use strict';
 // 月の恵み（index.html から読みこむ。読みこむ順番に意味があるので、index.html の並びを変えないこと）
 // 最後の波より前の 5 波ごと（エンドレスでも 5 波ごと）に、札を 3 枚見せて 1 枚えらぶ。効果はその戦いのあいだだけ。
+// 早呼びで波を退けた扱いにしたときは、その場で見せる。最後の波の分は、クリアのあとエンドレスで続けるときに見せる。
 // S.moon = {got:[えらんだ札], pend:[まだえらんでいない 3 枚] | null}。札は 'deep' のような名前、加護だけ 'kago:flame' の形
 const MOON_EVERY=5;
 const MOON=[ // name・desc は TX の moon_<id>・moonD_<id>。bad：代償つき
@@ -54,8 +55,8 @@ function moonDeal(){ // 3 枚をえらぶ。同じ札は 2 回出ない（加護
 const moonBase=k=>k.split(':')[0];
 const moonName=k=>{const b=moonBase(k);return b==='kago'?TT('moon_kago',TT('f_'+k.slice(5))):TT('moon_'+b)};
 const moonDesc=k=>{const b=moonBase(k);return b==='kago'?TT('moonD_kago',TT('f_'+k.slice(5))):TT('moonD_'+b)};
-function moonOffer(){ // 波を退けたあとに呼ぶ
-  if(!moonDue(S.wave))return false;
+function moonOffer(w=S.wave){ // 第 w 波を退けたあとに呼ぶ
+  if(!moonDue(w))return false;
   S.moon=S.moon||{got:[],pend:null};
   if(!S.moon.pend){const p=moonDeal();if(!p.length)return false;S.moon.pend=p}
   openMoon();return true;
@@ -106,11 +107,12 @@ function moonApply(k){
     for(let i=0;i<3;i++)fx.push({ty:'ring',x:cx,y:cy,color:i?c:'#ffffff',r0:10,r1:120+i*60,dur:.7+i*.15,lw:4-i,t:-i*.12});
     burst(cx,cy,c,36,260);sparks(cx,cy,'#ffffff',22,340);
     for(let i=0;i<40;i++)P(rnd(20,W-20),rnd(-40,120),rnd(-10,10),rnd(60,160),rnd(1.2,2),rnd(1.6,3.2),i%3?c:'#fffbe8',{ty:'w',drag:.3});
-    fx.push({ty:'text',x:cx,y:cy-6,txt:moonName(k),color:c,size:24,t:0,dur:2.6});
+    fx.push({ty:'text',x:cx,y:cy-(S.active?32:6),txt:moonName(k),color:c,size:24,t:0,dur:2.6}); // 早呼びの途中は、続けて出る「第 N 波」の帯の上に出す
     if(b==='kindle'){for(let i=0;i<16;i++)P(cx,cy,(CORE.x-cx)/.7+rnd(-60,60),(CORE.y-cy)/.7+rnd(-60,60),.7,3,'#ffe9a0',{drag:0});
       setTimeout(()=>{ring(CORE.x,CORE.y,'#ffe9a0',70,.5,4);floatText(CORE.x-6,CORE.y-34,TT('livesUp',MOON_KINDLE),'#ffe9a0',FS.f3)},650)}
     if(b==='red')floatText(CORE.x-6,CORE.y-34,'−'+MOON_RED_LIVES,'#ff8a9a',FS.f3);
   }
-  saveRun();
+  // 早呼びの途中なら、待たせていた次の波の名乗りを出す。敵が残っているので保存はしない（保存すると、その波を飛ばして再開してしまう）
+  if(S.active)waveCall();else saveRun();
 }
 const moonList=()=>moonGot().map(moonName).join('・');
