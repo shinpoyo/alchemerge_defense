@@ -145,7 +145,8 @@ function drawShop(dt){
 }
 // 手引きは帯の中に収める。選択・ドラッグ中の早見と右の切り替えを優先する。
 function tutorialStep(){
-  if(S.tut>=4||S.banner||S.over||S.cleared||S.bandTab||sel||drag)return null;
+  if(S.banner||S.over||S.cleared||S.bandTab||sel||drag)return null;
+  if(S.tut>=4)return tipStep(); // はじめの 4 つのあとは、場面に合わせた一言（guide.js）
   const bench=slots.filter(s=>s.bench&&s.item&&s.item.hide<=0);
   if(S.tut===0){
     for(const from of bench){
@@ -167,12 +168,15 @@ function tutorialStep(){
   return to&&i>=0?{n:3,from:{x:shopBtnX(i)+SHOP.bw/2,y:SHOP.y+SHOP.h/2},to}:null;
 }
 function drawTutorial(step,L,R,T){
-  const {n,from,to}=step,cy=BAND.y+BAND.h/2;
+  const {n,from,to,tip,box}=step,cy=BAND.y+BAND.h/2;
   ctx.save();
-  for(let i=0;i<4;i++){
+  if(tip){
+    tipNow=tip;
+    if(tip==='king')bandFoe('boss',L+11,cy-12,23,S.wave+1);else facet(ctx,L+9,cy-11,4,5,'#f7ce7d');
+  }else for(let i=0;i<4;i++){
     facet(ctx,L+9+i*13,cy-11,4,5,i<=n?'#f7ce7d':'#514767');
   }
-  bandText(TT('tutAction'+n),L+63,cy-11,FS.f1,'#f8d493','left',115);
+  bandText(TT(tip?'tipT_'+tip:'tutAction'+n),L+(tip?26:63),cy-11,FS.f1,'#f8d493','left',115);
   if(!S.active){
     const w=S.wave+1;
     bandText(TT('waveN',w)+'  ·  '+TT('pvFoes',S._pv.total),R,cy-11,FS.f1,'#ddd0ff','right',114);
@@ -180,16 +184,18 @@ function drawTutorial(step,L,R,T){
   }else{
     bandText(TT('bandKill',S.wKill||0)+'    ◆+'+(S.wGain||0),R,cy-11,FS.f1,'#ffe3ac','right',R-L-180);
   }
-  bandText(TT(n===1&&to.path?'tutTrap':'tut'+n),L+1,cy+10,FS.f2*Math.min(LY.k,1.1),'#fff4d6','left',R-L-3);
+  bandText(TT(tip?'tip_'+tip:n===1&&to.path?'tutTrap':'tut'+n),L+1,cy+10,FS.f2*Math.min(LY.k,1.1),'#fff4d6','left',R-L-3);
+  if(box)boxGuide(box,T);
   if(to){
-    if(n===1){
+    if(to.path)for(const s of freeTraps())trapGlow(s,reducedMotion.matches?0:T);
+    else if(to.field){
       const pulse=reducedMotion.matches?0:Math.sin(T*5);
       ctx.strokeStyle=rgba('#ffe9a0',.75+.25*pulse);ctx.lineWidth=2.4;
-      ctx.beginPath();ctx.arc(to.x,to.y,(to.path?22:32)+pulse,0,TAU);ctx.stroke();
+      ctx.beginPath();ctx.arc(to.x,to.y,32+pulse,0,TAU);ctx.stroke();
     }
     // 呼び出しの軌跡は操作部の文字を横切らせない。
     if(n===3){ctx.beginPath();ctx.rect(0,0,W,BAND.y);ctx.rect(0,SHOP.y,W,SHOP.h);ctx.clip()}
-    if(!view.split||n!==1)tutFinger(from.x,from.y,to.x,to.y,reducedMotion.matches?1.32:T,ctx);
+    handGuide(from,to,T);
   }
   ctx.restore();
 }

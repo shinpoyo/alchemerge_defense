@@ -9,7 +9,7 @@
 
 1. 画面下（スマホの横画面では右側）の一覧から **火・水・土・風** を呼び出す（各 魔力 10）
 2. 元素を **重ねる** と新しい元素になる。ちがうもの同士（火＋水＝蒸気）でも、おなじもの同士（水＋水＝川、川＋川＝海）でも変わる
-3. できた元素を **魔法陣** に置くと塔になって戦う。沼などの **罠は道の上** に置く。灯籠などの **支援の塔** は攻撃せず、まわりの塔を強める
+3. できた元素を **魔法陣** に置くと塔になって戦う。沼などの **罠は道の上の罠マス**（ひし形）に置く。道のほかの場所には置けない。灯籠などの **支援の塔** は攻撃せず、まわりの塔を強める
 4. ステージごとに決まった数（**10〜20**）の夜波を退ければクリア。その先はエンドレス
 5. ステージは 15（宵の回廊・凍てつく湖・螺旋の庭・火の山・十字の辻・沈んだ都・双つの門・瘴気の沼・砂時計の峠・光の届かぬ森・白夜の聖堂・三叉の谷・星降りの道・王の間・最果ての祭壇の順）。双つの門・砂時計の峠・三叉の谷では、いつもの敵に混ざって門ごとに系統の敵が出る（弱い系統と効きにくい系統がある）。クリアすると次のステージと、難しい「悪夢」が開く。悪夢でクリアすると、さらに上の「深淵」（敵の体力 2.2 倍・灯 8・くせのある敵 1.5 倍）が開く。見つけた元素はどのステージにも持ち越される
 6. 基本元素の **木・光・闇・音・時・夢・魂・無** は、それぞれ宵の回廊・螺旋の庭・十字の辻・双つの門・砂時計の峠・光の届かぬ森・三叉の谷・星降りの道をクリアすると届く（図鑑の数では開かない）。**音** から作る元素は鎧の影に弱められず、ひるませる・もろくする・まわりの塔を強めるなどの効果を持つ（山彦は少し遅れてもう一度当たる、天地鳴動は攻撃しながら塔を強める）
@@ -30,7 +30,7 @@
 
 ## English
 
-**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (271 elements, 298 recipes), place them on magic circles as towers, and put traps on the road. Fifteen stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
+**Alchemerge Defense** is a merge × tower defense game that runs in the browser. Stack elements to discover new ones (271 elements, 298 recipes), place them on magic circles as towers, and put traps on the trap tiles along the road. Fifteen stages, with Nightmare and Abyss difficulties. No install, no sign-up. Switch the language with the button on the title screen.
 
 ## ファイル
 
@@ -67,6 +67,7 @@
 | `input.js` | 入力（タッチ・マウス） |
 | `screens.js` | 重ね合わせの画面（詳細・図鑑・実績・統計・共有・設定） |
 | `hud.js`・`band.js` | 灯・魔力・波の表示、操作ボタン、最初の手引き、作業台の下の情報 |
+| `guide.js` | 最初の手引きのあとに場面ごとに出す案内、置けない場所で離したときの知らせ、陥落したときの一言 |
 | `cutin.js` | 夜の王の登場、夜波の始まり、元素の新発見 |
 | `field_art.js` | 石畳・魔法陣・入口・灯と、ステージごとの光や雪 |
 | `rank6.js` | ★6 の錬成・発見・攻撃の演出（`RankSix`） |

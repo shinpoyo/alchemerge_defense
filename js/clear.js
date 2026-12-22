@@ -126,7 +126,8 @@ function gameOver(){
   clearRun();S.over=true;S.active=false;S.warn=0;S.hitstop=0;S.shake=18;S.flash=.8;S.flashC='#ff2a4a';
   if(!FX)return;
   save();
+  const note=defeatNote();
   sfx.over();burst(CORE.x,CORE.y,'#ff2a4a',70,320);sparks(CORE.x,CORE.y,'#ffd0d8',50,420);
   for(let i=0;i<4;i++)ring(CORE.x,CORE.y,'#ff2a4a',120+i*90,.6+i*.2,5);
-  setTimeout(()=>{if(!S.over)return;const mv=mvpOf();$('#overSub').innerHTML=TT('overSub',S.wave,curBest())+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'');show('over')},1300);
+  setTimeout(()=>{if(!S.over)return;const mv=mvpOf();$('#overSub').innerHTML=TT('overSub',S.wave,curBest())+(mv?`<br><span style="color:${ITEMS[mv.id].c}">${TT('mvpLine',nm(ITEMS[mv.id]),fmtD(mv.dmg))}</span>`:'');$('#overTip').innerHTML=note;show('over')},1300);
 }

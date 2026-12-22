@@ -226,9 +226,19 @@ function drawEnemy(e){
     const sx=e.drainT>0?8:0,sy=-rv-17-(boss?12:0);ctx.lineCap='round';
     for(const[w,col]of[[3.6,'#07060d'],[1.8,'#c4b0ff']]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(sx-3.5,sy-3.5);ctx.lineTo(sx+3.5,sy+3.5);ctx.moveTo(sx+3.5,sy-3.5);ctx.lineTo(sx-3.5,sy+3.5);ctx.stroke()}}
   if(e.healed>0){const k=e.healed/.6,py=-rv*.9-(1-k)*10;ctx.fillStyle=rgba('#9affc8',Math.min(1,k*1.6));ctx.fillRect(rv*.7-4,py-1.2,8,2.4);ctx.fillRect(rv*.7-1.2,py-4,2.4,8)} // 治してもらった印
-  if(e.hp<e.max){const w=Math.max(18,rv*2.2),k=clamp(e.hp/e.max,0,1);
-    ctx.fillStyle='#000a';ctx.fillRect(-w/2,-rv-9-(boss?12:0),w,3.5);ctx.fillStyle=k>.5?'#b98cff':k>.25?'#ffb070':'#ff3b6b';ctx.fillRect(-w/2,-rv-9-(boss?12:0),w*k,3.5)}
   ctx.restore();
+}
+/* 体力の帯：攻撃の光や粒のあとに重ねる（敵と一緒に描くと、光に隠れて読めなかった）。
+   並んで歩く敵の帯がつながって 1 本に見えないよう、体より少し短くして暗い縁をつける */
+function hpBarAt(e){
+  const spr=!!SPR[sprKey(e)],rv=spr?sprR(e,e.r):e.r,sg=e.P.seg[e.P.seg.length-1],back=e.siege?30:0;
+  return{x:e.x-(sg.bx-sg.ax)/sg.l*back,y:e.y-(sg.by-sg.ay)/sg.l*back-(e.def.fly?16:0)+(spr?sprCY(e,e.r):0)-rv-9-(e.type==='boss'?12:0),w:Math.max(15,rv*1.6)};
+}
+function drawHpBars(){
+  for(let i=S.enemies.length-1;i>=0;i--){const e=S.enemies[i];if(e.dead||e.hp>=e.max||e.x<-10||e.x>W+10)continue; // 先に出た敵（灯に近いことが多い）ほど上に重ねる
+    const{x,y,w}=hpBarAt(e),k=clamp(e.hp/e.max,0,1),x0=x-w/2;
+    ctx.fillStyle='#05040a';ctx.fillRect(x0-1.2,y-1.2,w+2.4,6.4);ctx.fillStyle='#3d3355';ctx.fillRect(x0,y,w,4);
+    ctx.fillStyle=k>.5?'#b98cff':k>.25?'#ffb070':'#ff3b6b';ctx.fillRect(x0,y,Math.max(1,w*k),4);ctx.fillStyle='#ffffff40';ctx.fillRect(x0,y,Math.max(1,w*k),1.2)}
 }
 function zapPath(f){
   ctx.beginPath();
@@ -254,12 +264,9 @@ function presentLandscape(held){
   if(held){
     const p=screenPoint(ptr.x,ptr.y);
     drawHeld(display,held.item,p.x*w/scale,p.y*h/scale-(held.touch?TOUCH_LIFT:0));
-  }else if(S.tut===1&&!S.kingIntro){
-    const step=tutorialStep();
-    if(step&&step.to){
-      const a=screenPoint(step.from.x,step.from.y),b=screenPoint(step.to.x,step.to.y);
-      tutFinger(a.x*w/scale,a.y*h/scale,b.x*w/scale,b.y*h/scale,reducedMotion.matches?1.32:performance.now()/1000,display);
-    }
+  }else if(HAND&&!S.banner&&!S.kingIntro){
+    const a=screenPoint(HAND.from.x,HAND.from.y),b=screenPoint(HAND.to.x,HAND.to.y);
+    tutFinger(a.x*w/scale,a.y*h/scale,b.x*w/scale,b.y*h/scale,reducedMotion.matches?1.32:performance.now()/1000,display);
   }
   display.restore();
 }
@@ -292,11 +299,12 @@ function render(dt){
     if(src&&s!==src){
       let ok=false,unk=false;
       if(!s.item)ok=fits(src.item.id,s);
-      else{const r=tryCombine(src.item,s.item);if(!r.fail&&(fits(r.id,s)||!held?.shop&&fits(r.id,src))){if(disc.has(r.id))ok=true;else if(!sparkOff)unk=true}}
-      if(ok){const pu=.5+.5*Math.sin(ambient*5),c=s.item?'#ffe9a0':ITEMS[src.item.id].c;
+      else{const r=tryCombine(src.item,s.item);if(!r.fail&&mergeDst(r.id,s,held?.shop?null:src)){if(disc.has(r.id))ok=true;else if(!sparkOff)unk=true}}
+      if(ok&&s.path&&!s.item)trapGlow(s,ambient);
+      else if(ok){const pu=.5+.5*Math.sin(ambient*5),c=s.item?'#ffe9a0':ITEMS[src.item.id].c;
         ctx.strokeStyle=rgba(c,s.item?.6+pu*.4:.52+pu*.28);ctx.lineWidth=s.item?2.5:1.6;
         if(s.bench)rr(ctx,s.x-32,s.y-(LY.pitch-4)/2,64,LY.pitch-4,8);
-        else{ctx.beginPath();ctx.arc(s.x,s.y,(s.path&&!s.item?21:30)+pu*1.5,0,TAU)}
+        else{ctx.beginPath();ctx.arc(s.x,s.y,30+pu*1.5,0,TAU)}
         ctx.fillStyle=rgba(c,.1);ctx.fill();ctx.stroke()}
       else if(unk){ // 未発見レシピの予感：淡い金色の点線輪と回る星
         const pu=.5+.5*Math.sin(T*6);
@@ -314,6 +322,7 @@ function render(dt){
     if(it.hide>0){it.hide-=dt;if(it.hide<=0&&it.s<.1){it.s=.3;it.sv=8}continue}
     it.sv+=((1-it.s)*320-it.sv*16)*dt;it.s+=it.sv*dt;it.kick*=Math.exp(-dt*12);if(it.shake>0)it.shake-=dt;
   }
+  if(S.trapHint>0){S.trapHint-=dt;if(!(src&&src.item&&isTrap(src.item.id)))for(const s of freeTraps())trapGlow(s,ambient)} // 罠を道の上で離したあと：置けるひし形を知らせる
   // 塔の足もとの回る輪と射程
   for(const s of slots){const it=s.item;if(!it||!s.field||it.hide>0||it===held?.item)continue;
     const d=ITEMS[it.id];
@@ -342,7 +351,7 @@ function render(dt){
   const rs=held?(target===CORE?null:target):sel;
   if(held&&rs&&rs!==src){
     const r=rs.item&&tryCombine(held.item,rs.item);
-    const valid=r?!r.fail&&(fits(r.id,rs)||!held.shop&&fits(r.id,src)):fits(held.item.id,rs);
+    const valid=r?!r.fail&&!!mergeDst(r.id,rs,held.shop?null:src):fits(held.item.id,rs);
     ctx.save();ctx.translate(rs.x,rs.y);ctx.lineCap='round';
     // 「未発見の予感」がオフなら、未知の組み合わせの成否は事前に示さない。
     const hidden=sparkOff&&r&&!rankOff(rs.item)&&!disc.has(r.id);
@@ -445,6 +454,7 @@ function render(dt){
     else{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k*.7*(p.al||1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(2-k),0,TAU);ctx.fill();ctx.globalCompositeOperation='lighter'}
   }
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  drawHpBars();
   // 画面下の操作部
   drawHud(dt);
   const textTop=63+drawBossBar(dt)*BOSS_BAR_GAP;

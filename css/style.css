@@ -134,6 +134,13 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 .clear .sub{color:#fff3cf;text-shadow:0 0 calc(var(--u)*8) #05040a,0 0 calc(var(--u)*3) #05040a;font-size:calc(var(--u)*var(--f2))}
 .red h1{background:linear-gradient(180deg,#ffd0d0,#d0375a 60%,#5a1024);-webkit-background-clip:text;background-clip:text;
   filter:drop-shadow(0 0 calc(var(--u)*18) #d0375a88)}
+/* 陥落の画面：王の残りの体力と、次にやることの一言 */
+#over .sub{margin-bottom:calc(var(--u)*14)}
+#overTip{max-width:calc(var(--u)*350);margin-bottom:calc(var(--u)*18);font-size:calc(var(--u)*var(--f2));line-height:1.6}
+#overTip:empty{display:none}
+#overTip p{margin:0;padding:calc(var(--u)*8) calc(var(--u)*14);border:1px solid #6a4a52;border-radius:calc(var(--u)*8);background:#1a0c18d9;color:#ffe9d0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere} /* 日本語は句読点で折り返す */
+.dfK{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);margin-bottom:calc(var(--u)*8);color:var(--ink)}
+.dfK b{color:var(--c)}.dfK .bar{margin:0;width:calc(var(--u)*110);height:calc(var(--u)*7)}.dfK i{font-style:normal;color:#ffd0d0;font-variant-numeric:tabular-nums}
 #codex{justify-content:flex-start;padding-top:calc(var(--u)*18)}
 #detail{justify-content:flex-start;padding-top:calc(var(--u)*14);padding-bottom:calc(var(--u)*10)}
 #detail .dnav{display:flex;gap:calc(var(--u)*8);align-items:center}
@@ -256,6 +263,10 @@ button.b.danger{border-color:#d0375a;color:#ffd0d0;background:linear-gradient(18
 #help .sbody ul{margin:0;padding-left:1.2em;line-height:1.8}
 #help .sbody li{margin-bottom:calc(var(--u)*8)}
 #help .sbody b{color:var(--gold)}
+#help .hfig{display:flex;align-items:flex-start;justify-content:center;gap:calc(var(--u)*10);margin:0 0 calc(var(--u)*10);padding:calc(var(--u)*8);border:1px solid #3a3158;border-radius:calc(var(--u)*8);background:#0f0c1d;text-align:center;font-size:calc(var(--u)*var(--f1));line-height:1.4;color:var(--ink)}
+#help .hfig span{flex:0 1 calc(var(--u)*92)}#help .hfig.two span{flex-basis:calc(var(--u)*150)}
+#help .hfig img{display:block;width:calc(var(--u)*56);height:calc(var(--u)*56);margin:0 auto calc(var(--u)*2)}
+#help .hfig em{align-self:center;font-style:normal;color:var(--gold);font-size:calc(var(--u)*var(--f3));margin-bottom:calc(var(--u)*18)}
 #help .dnav{display:flex;gap:calc(var(--u)*8);align-items:center}
 #help .dnav .b{margin-left:0;margin-right:0;padding-left:calc(var(--u)*14);padding-right:calc(var(--u)*14)}
 #help .dnav .b:disabled{opacity:.35;cursor:default}
